@@ -1,5 +1,5 @@
 # the Womb: five chambers of flesh around the midwife
-size 56 46
+size 92 78
 spawn 28 39
 indoor
 fog .13 .02 .03 8 21
@@ -36,9 +36,9 @@ prop slick 24.4 6.2 70 .6
 prop slick 8.4 6 0 1.4
 light 7.6 1.2 6 1.5 .5 .12 6 1
 ring 9 22 5.6 es
-ring 9 38 5 n
-ring 47 22 5.6 ws
-ring 47 38 5 n
+ring 9 38 5 ns
+ring 47 22 5.6 wse
+ring 47 38 5 nse
 gut 28 33.4 28 30.6
 gut 28 13.4 28 11.6
 gut 15.2 22 19.4 22
@@ -92,3 +92,97 @@ light 48 2 22 .8 .2 .5 7 3
 light 47 2 39 .9 .5 .2 7 3
 light 9 2 39 .5 .6 .3 7 1
 light 28 2.6 5 .6 .75 .9 7
+floor gut 60.9 15.9 73.1 28.1 0
+ring 67 22 6.5 wes
+light 67 2.2 22 1 .3 .25 9.5 3
+floor gut 77.4 16.4 88.6 27.6 0
+ring 83 22 6 ws
+light 83 2.2 22 .8 .2 .6 9 3
+floor gut 61.4 34.4 72.6 45.6 0
+ring 67 40 6 nwse
+light 67 2.2 40 .9 .5 .2 9 3
+floor gut 76.9 35.9 89.1 48.1 0
+ring 83 42 6.5 ns
+light 83 2.2 42 1 .3 .25 9.5 3
+floor gut 76.4 55.4 89.6 68.6 0
+ring 83 62 7 nw
+light 83 2.2 62 .5 .6 .4 10 3
+floor gut 59.9 55.9 72.1 68.1 0
+ring 66 62 6.5 nwe
+light 66 2.2 62 1 .3 .25 9.5 3
+floor gut 40.9 53.9 53.1 66.1 0
+ring 47 60 6.5 nwe
+light 47 2.2 60 .8 .2 .5 9.5 3
+floor gut 21.4 54.4 34.6 67.6 0
+ring 28 61 7 we
+light 28 2.2 61 1 .3 .25 10 3
+floor gut 3.4 54.4 14.6 65.6 0
+ring 9 60 6 ne
+light 9 2.2 60 1 .4 .2 9 3
+floor gut 51.8 20 61.2 24 0
+gut 53.2 22 59.8 22
+floor gut 72.8 20 77.8 24 0
+gut 74.2 22 76.4 22
+floor gut 65 27.8 69 34.8 0
+gut 67 29.2 67 33.4
+floor gut 81 27.2 85 36.2 0
+gut 83 28.6 83 34.8
+floor gut 51.2 36 61.8 40 0
+gut 52.6 38 60.4 38
+floor gut 65 45.2 69 56.4 0
+gut 67 46.6 67 55
+floor gut 81 47.8 85 55.8 0
+gut 83 49.2 83 54.4
+floor gut 71.8 60 76.8 64 0
+gut 73.2 62 75.4 62
+floor gut 52.8 59 60.2 63 0
+gut 54.2 61 58.8 61
+floor gut 45 42.2 49 54.2 0
+gut 47 43.6 47 52.8
+floor gut 34.2 58 41.2 62 0
+gut 35.6 60 39.8 60
+floor gut 14.2 58 21.8 62 0
+gut 15.6 60 20.4 60
+floor gut 7 42.2 11 54.8 0
+gut 9 43.6 9 53.4
+prop cyst 66.82 19.99 266.95 
+prop cord 65.91 25.41 176.85 
+prop eyes 70.57 20.7 270.23 
+prop cyst 81.98 22.24 173.41 
+prop cord 82.52 25.14 4.47 
+prop eyes 86.32 20.53 84.17 
+prop cyst 81.54 40.02 266.91 
+prop cord 84.91 38.56 1.84 
+prop eyes 86.34 44.22 183.18 
+prop cyst 69.39 64.76 -2.94 
+prop cord 64.93 61.67 181.4 
+prop eyes 69.28 61.77 276.43 
+prop cyst 46.38 58.15 176.67 
+prop cord 46.52 61.94 268.54 
+prop eyes 49.56 59.93 178.23 
+prop cyst 29.05 58.23 2.24 
+prop cord 28.78 61.82 272.95 
+prop eyes 31.46 61.92 85.42 
+prop cyst 8.71 59.98 -2.48 
+prop cord 11.12 63.56 4.94 
+prop eyes 5.6 58.42 82.28 
+prop cyst 84.34 63.92 0.81 
+prop cord 80.74 63.96 266.09 
+prop eyes 83.37 59.35 1.98 
+prop ribs 56.5 22 90 
+prop ribs 67 31.5 0 
+prop ribs 56 38 90 
+prop ribs 47 48 0 
+prop ribs 67 51 0 
+prop ribs 9 48 0 
+obj s_womb5 cyst 70 25 0 | Вздутие
+obj s_womb6 cyst 86 45 0 | Вздутие
+obj s_womb7 cyst 63 65 0 | Вздутие
+obj s_womb8 cyst 31 64 0 | Вздутие
+obj s_womb9 cyst 6 62 0 | Вздутие
+foe brood3 fleshling 65 20 0 67 38
+foe brood4 fleshling 83 40 0 83 24
+foe brood4 cultist 81 44 0 83 60
+foe brood5 fleshling 28 59 0 45 60
+foe brood5 cultist 26 62 0 11 60
+foe brood6 fleshling 66 60 0 81 62

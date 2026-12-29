@@ -1,3 +1,4 @@
+const locks = require('./scenes.js').locks;
 // The whole script of the campaign. node tools/story.js writes src/main/resources/assets/wodtabletop/story.json
 const S = {};
 S.patrons = {
@@ -363,7 +364,7 @@ S.epilogue = {
   dead_midwife: 'Повитухи больше нет. Но в роддомах города иногда гаснет свет, и кто-то поёт.', dead_army: 'Дом Джованни прислал счёт. Мёртвые с крыши Олимпа теперь работают на складе.', friends: 'В приюте святой Агаты за вас держат место у печки. Подальше от окна.', shades_free: 'Шестой морг закрыли на ремонт. Сторож говорит, там наконец тихо.', womb_out: 'Вы больше не спите спиной к стене. Стены это помнят.', veteran: '{player_name} сыт чужими победами: кровь стала старше самого тела.',
   dead_marcus: 'Маркуса похоронили без имени. Новое лицо никто не узнал.', dead_rocks: 'В «Кровавом бархате» новый бармен. Он ничего не помнит и правильно делает.', dead_broker: 'Крысы метро ищут нового короля. Они уже нашли ваш запах.', evidence_burned: 'Записи клиники исчезли. Кто-то за столом это сделал.', hermit_friend: 'Отшельник в лесу разговаривает с луной о вас. Хорошее.', scout_friend: 'Ива оставила на вашей двери алую букву. Это приглашение.', photo_free: 'Фотограф открыл выставку «Бледные люди». Критики в восторге.',
 };
-const trail = require('./trail.js'), items = require('./items.js'), more = items(S, () => trail(S)); require('./hunger.js')(S); require('./barrel.js')(S); require('./hearth.js')(S);
+const trail = require('./trail.js'), items = require('./items.js'), more = items(S, () => trail(S)); require('./hunger.js')(S); require('./barrel.js')(S); require('./hearth.js')(S); require('./depth.js')(S, locks);
 require('fs').writeFileSync(require('path').join(__dirname, '../src/main/resources/assets/wodtabletop/story.json'), JSON.stringify(S));
 // every reference must lead somewhere
 const N = S.nodes, bad = more;

@@ -1,4 +1,4 @@
-size 52 40
+size 84 68
 spawn 3.5 20
 rain
 fog .06 .07 .12 13 30
@@ -16,8 +16,10 @@ wall concrete 8 22 8 24 4
 wall concrete 8 18 13 18 4
 wall concrete 8 22 13 22 4
 box concrete 13 3.6 50 4 .9 2
-box concrete 13 36 50 36.4 .9 2
-box concrete 50 3.6 50.4 36.4 .9 2
+box concrete 13 36 24.5 36.4 .9 2
+box concrete 27.5 36 50 36.4 .9 2
+box concrete 50 3.6 50.4 28.5 .9 2
+box concrete 50 31.5 50.4 36.4 .9 2
 box concrete 12.6 3.6 13 18 .9 2
 box concrete 12.6 22 13 36.4 .9 2
 prop vent 19 15
@@ -58,3 +60,260 @@ obj s_roof2 crate 30 6 20 | Кофр охраны
 obj s_roof3 crate 45 34 | Багаж пилота
 alt roof_fuse 14.2 31 90
 alt roof_fuse 20 4.8
+floor roof 50 4 82 36 2
+floor roof 13 36 82 66 2
+box concrete 50.4 3.6 82.4 4 .9 2
+box concrete 82 4 82.4 66.4 .9 2
+box concrete 13 66 82 66.4 .9 2
+box concrete 12.6 36.4 13 66.4 .9 2
+floor carpet 54 14.2 80 16.8 2
+door d_roof1 metal 54 15.5 z | Пентхаус
+floor carpet 54 6 62.67 14.2 2
+door d_roof2 wood 57.1 14.2 x | Кабинет
+floor carpet 62.67 6 71.33 14.2 2
+wall plaster 62.67 6 62.67 14.2 3.2 2
+floor concrete 71.33 6 80 14.2 2
+door d_roof3 metal 77.09 14.2 x | Серверная
+wall plaster 71.33 6 71.33 14.2 3.2 2
+floor carpet 54 16.8 62.67 25 2
+door d_roof4 wood 59.67 16.8 x | Салон
+floor planks 62.67 16.8 71.33 25 2
+wall plaster 62.67 16.8 62.67 25 3.2 2
+floor carpet 71.33 16.8 80 25 2
+door d_roof5 wood 76.17 16.8 x | Спальня
+wall plaster 71.33 16.8 71.33 20.1 3.2 2
+wall plaster 71.33 21.7 71.33 25 3.2 2
+wall plaster 54 14.2 56.35 14.2 3.2 2
+wall plaster 57.85 14.2 67.57 14.2 3.2 2
+wall plaster 69.57 14.2 76.34 14.2 3.2 2
+wall plaster 77.84 14.2 80 14.2 3.2 2
+wall plaster 54 16.8 58.92 16.8 3.2 2
+wall plaster 60.42 16.8 66.94 16.8 3.2 2
+wall plaster 68.94 16.8 75.42 16.8 3.2 2
+wall plaster 76.92 16.8 80 16.8 3.2 2
+wall glass 54 6 80 6 3.4 2
+wall glass 54 25 57.33 25 3.4 2
+wall glass 59.33 25 80 25 3.4 2
+wall glass 54 6 54 14.75 3.4 2
+wall glass 54 16.25 54 25 3.4 2
+wall glass 80 6 80 25 3.4 2
+light 58 4.6 15.5 .7 .65 .5 5.5 1
+light 66 4.6 15.5 .7 .65 .5 5.5 0
+light 74 4.6 15.5 .7 .65 .5 5.5 0
+prop desk 55.66 6.62 0 
+prop cabinet 57.83 6.52 0 
+prop shelf 59.99 6.47 0 
+prop painting 55.43 13.88 180 
+prop cabinet 60.54 13.68 180 
+prop shelf 54.47 9.59 90 
+prop plant 54.52 11.44 90 
+prop desk 62.05 8.78 -90 
+prop cabinet 62.15 10.74 -90 
+prop desk 62.05 12.94 -90 
+prop table 57.42 10.74 90 
+light 58.33 4.7 10.1 .9 .7 .4 7.4 0
+obj s_roof4 cabinet 61.81 6.52 0 | Шкаф с папками
+prop painting 63.95 6.32 0 
+prop statue 65.46 6.72 0 
+prop painting 67.38 6.32 0 
+prop plant 68.73 6.52 0 
+prop statue 70.03 6.72 0 
+prop painting 64.08 13.88 180 
+prop statue 63.39 7.29 90 
+prop painting 62.99 10.51 90 
+prop statue 70.61 8.38 -90 
+prop painting 71.01 9.85 -90 
+prop painting 71.01 11.62 -90 
+prop statue 64.96 11.64 90 
+prop rug 68.48 10.87 90 
+light 67 4.7 10.1 .9 .7 .45 7.4 1
+obj s_roof5 cabinet 65.77 13.68 180 | Витрина
+civs 1 63.47 6.8 70.53 13.4
+prop server 72.38 6.67 0 
+prop server 73.49 6.67 0 
+prop monitor 75.23 6.52 0 
+prop server 76.59 6.67 0 
+prop pipes 78.38 6.42 0 
+prop server 72.59 13.53 180 
+prop server 74.22 13.53 180 
+prop monitor 75.7 13.68 180 
+prop monitor 71.85 10.04 90 
+prop server 72 11.32 90 
+prop server 79.33 7.33 -90 
+prop server 79.33 8.46 -90 
+prop monitor 79.48 10.2 -90 
+prop server 79.33 11.92 -90 
+prop server 75.22 10.34 0 
+light 75.67 4.7 10.1 .2 .8 .4 7.4 0
+prop couch 55.53 17.47 0 
+prop piano 57.92 17.42 0 
+prop candles 54.93 24.58 180 
+prop shelf 54.47 20.2 90 
+prop candles 54.42 22.28 90 
+prop plant 62.15 17.85 -90 
+prop couch 62 19.56 -90 
+prop piano 62.05 21.89 -90 
+prop painting 62.35 23.75 -90 
+prop rug 56.79 21.38 90 
+prop table 59.55 20.37 90 
+light 58.33 4.7 20.9 .9 .45 .3 7.4 0
+obj s_roof6 cabinet 56.08 24.48 180 | Буфет
+civs 2 54.8 17.6 61.87 24.2
+prop vending 70.48 17.42 0 
+prop tv 63.82 24.48 180 
+prop couch 65.63 24.33 180 
+prop counter 68.36 24.38 180 
+prop speaker 70.3 24.38 180 
+prop couch 63.34 18.35 90 
+prop vending 63.29 20.71 90 
+prop tv 63.19 22.36 90 
+prop table 66.68 20.39 90 
+prop barstool 69.15 19.39 90 
+light 67 4.7 20.9 .9 .3 .4 7.4 0
+obj s_roof7 fridge 66.04 17.42 0 | Холодильник за стойкой
+foe g1 patron 67 20.9 0 67.94 15.5
+prop bed 72.54 18.02 0 
+prop wardrobe 74.13 17.37 0 
+prop bed 78.29 18.02 0 
+prop desk 73.05 24.38 180 
+prop bed 75.35 23.78 180 
+prop wardrobe 77.31 24.43 180 
+prop mirror 79.12 24.63 180 
+prop wardrobe 79.43 19.54 -90 
+prop mirror 79.63 21.09 -90 
+prop tv 79.48 22.4 -90 
+prop rug 76.31 21.32 90 
+light 75.67 4.7 20.9 .9 .55 .35 7.4 1
+obj s_roof8 crate 79.23 23.76 -90 | Чемодан под кроватью
+floor metal 17 52.2 44 54.8 2
+door d_roof6 metal 23.75 44 x | Технический этаж
+door d_roof7 metal 44 53.5 z | Технический этаж
+floor metal 17 44 30.5 52.2 2
+door d_roof8 wood 26.14 52.2 x | Котельная
+floor concrete 30.5 44 44 52.2 2
+door d_roof9 wood 37.17 52.2 x | Мастерская
+wall plaster 30.5 44 30.5 52.2 3.2 2
+floor concrete 17 54.8 26 63 2
+floor concrete 26 54.8 35 63 2
+door d_roof10 wood 31.62 54.8 x | Казарма
+wall plaster 26 54.8 26 63 3.2 2
+floor concrete 35 54.8 44 63 2
+door d_roof11 wood 39.84 54.8 x | Серверная
+wall plaster 35 54.8 35 63 3.2 2
+wall plaster 17 52.2 25.39 52.2 3.2 2
+wall plaster 26.89 52.2 36.42 52.2 3.2 2
+wall plaster 37.92 52.2 44 52.2 3.2 2
+wall plaster 17 54.8 18.98 54.8 3.2 2
+wall plaster 20.98 54.8 30.87 54.8 3.2 2
+wall plaster 32.37 54.8 39.09 54.8 3.2 2
+wall plaster 40.59 54.8 44 54.8 3.2 2
+wall concrete 17 44 23 44 3.4 2
+wall concrete 24.5 44 44 44 3.4 2
+wall concrete 17 63 44 63 3.4 2
+wall concrete 17 44 17 63 3.4 2
+wall concrete 44 44 44 52.75 3.4 2
+wall concrete 44 54.25 44 63 3.4 2
+light 21 4.6 53.5 .7 .65 .5 5.5 0
+light 29 4.6 53.5 .7 .65 .5 5.5 1
+light 37 4.6 53.5 .7 .65 .5 5.5 0
+prop pipes 20.6 44.42 0 
+prop pipes 26.51 44.42 0 
+prop boiler 28.53 44.82 0 
+prop pipes 18.66 51.78 180 
+prop barrel 20.17 51.63 180 
+prop generator 22.09 51.48 180 
+prop barrel 17.57 45.02 90 
+prop generator 17.72 46.56 90 
+prop boiler 17.82 50.74 90 
+prop pipes 30.08 47.55 -90 
+prop barrel 29.93 49.44 -90 
+prop generator 29.78 50.8 -90 
+light 23.75 4.7 48.1 1 .4 .15 9 0
+obj s_roof9 barrel 18.79 44.57 0 | Бочка с золой
+prop workbench 32.11 44.67 0 
+prop shelf 34.67 44.47 0 
+prop barrel 36.2 44.57 0 
+prop generator 38.02 44.72 0 
+prop workbench 40.16 44.67 0 
+prop locker 42.21 44.52 0 
+prop shelf 32.23 51.73 180 
+prop barrel 34.37 51.63 180 
+prop locker 39.67 51.68 180 
+prop workbench 41.46 51.53 180 
+prop generator 31.22 46.14 90 
+prop workbench 31.17 48.19 90 
+prop locker 31.02 50.24 90 
+prop shelf 43.53 45.87 -90 
+prop barrel 43.43 47.93 -90 
+prop generator 43.28 49.3 -90 
+prop workbench 35.11 48.16 0 
+light 37.25 4.7 48.1 .9 .6 .3 9 0
+obj s_roof10 crate 43.23 50.94 -90 | Верстак с двойным дном
+foe g2 patron 37.25 48.1 0 37.17 53.5
+prop pallet 24.17 55.62 0 
+prop locker 18.2 62.48 180 
+prop trash 19.21 62.33 180 
+prop shelf 22.59 62.53 180 
+prop barrel 24.84 62.43 180 
+prop pallet 17.82 56.02 90 
+prop crate 17.77 57.49 90 
+prop locker 17.52 59.17 90 
+prop trash 17.67 60.67 90 
+prop shelf 25.53 56.35 -90 
+prop barrel 25.43 58.09 -90 
+prop pallet 25.18 59.66 -90 
+prop crate 20.58 59.93 0 
+light 21.5 4.7 58.9 .6 .6 .5 7.55 0
+obj s_roof11 crate 25.23 61.34 -90 | Нераспечатанный ящик
+prop bed 27.32 56.02 0 
+prop locker 28.36 55.32 0 
+prop bed 30.02 56.02 0 
+prop locker 27.13 62.48 180 
+prop bed 28.81 61.78 180 
+prop locker 29.92 62.48 180 
+prop table 31.72 62.18 180 
+prop bed 33.59 61.78 180 
+prop locker 26.52 59.07 90 
+prop table 26.82 60.69 90 
+prop locker 34.48 55.83 -90 
+prop bed 33.78 57.1 -90 
+prop locker 34.48 58.63 -90 
+prop table 34.18 59.78 -90 
+light 30.5 4.7 58.9 .6 .6 .5 7.55 0
+obj s_roof12 crate 26.77 57.92 90 | Сундук у койки
+foe g2 patron 30.5 58.9 0 31.62 53.5
+prop server 37.33 55.47 0 
+prop monitor 38.44 55.32 0 
+prop server 36.16 62.33 180 
+prop monitor 37.82 62.48 180 
+prop pipes 41.04 62.58 180 
+prop server 43.24 62.33 180 
+prop server 35.67 55.93 90 
+prop monitor 35.52 57.49 90 
+prop server 35.67 59.21 90 
+prop pipes 35.42 61.17 90 
+prop server 43.33 56.06 -90 
+prop monitor 43.48 57.16 -90 
+prop server 43.33 58.26 -90 
+prop pipes 43.58 60.54 -90 
+prop server 38.93 58.77 90 
+light 39.5 4.7 58.9 .2 .8 .4 7.55 0
+prop vent 57.93 40.4 267.63 
+prop plant 67.96 34.85 0.24 
+prop bench 77.62 34.96 85.34 
+prop vent 61.02 30.41 -4.39 
+prop antenna 60.47 36.82 -5.84 
+prop crate 67.79 31.67 2.28 
+prop vent 51.74 54.58 95.43 
+prop crate 56.2 62.47 -3.21 
+prop vent 67.99 61.58 88.01 
+prop antenna 54.78 45.89 181.25 
+prop pallet 77.69 61.15 264.08 
+prop generator 73.81 50.62 1.33 
+prop pipes 52.46 49.62 182.13 
+prop plant 55.19 52.4 82.43 
+prop vent 71.41 54.26 183.38 
+light 66 5 34 .5 .55 .8 9 0
+light 62 5 56 .6 .5 .7 9 0
+foe terrace patron 60 50 0 74 60
+foe terrace patron 70 54 0 54 40

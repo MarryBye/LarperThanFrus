@@ -1,0 +1,73 @@
+# the house of Marcus: street, hall, corridor, his flat to the south, the neighbour and the hidden room to the north
+size 44 36
+spawn 5 31
+rain
+fog .07 .07 .1 11 25
+ambient .24 .23 .28
+moon .22 .26 .38
+floor asphalt 0 27 44 36
+floor sidewalk 0 24 44 27
+floor tile 8 17 16 24
+floor concrete 8 14 36 17
+floor planks 16 17 36 24
+floor carpet 8 5 20 14
+floor planks 20 5 36 14
+wall brick 8 24 11.25 24 4
+wall brick 12.75 24 36 24 4
+wall brick 8 5 8 24 4
+wall brick 8 5 36 5 4
+wall brick 36 5 36 24 4
+wall plaster 16 17 16 24 3
+wall plaster 16 17 22.25 17 3
+wall plaster 23.75 17 36 17 3
+wall plaster 8 14 13.25 14 3
+wall plaster 14.75 14 28.25 14 3
+wall plaster 29.75 14 36 14 3
+wall plaster 20 5 20 14 3
+wall plaster 27 17 27 19.4 3
+wall plaster 27 22 27 24 3
+door flat_front wood 12 24 x | Подъезд
+door flat_door wood 23 17 x | Дверь без номера
+door flat_neigh wood 14 14 x | Соседская дверь
+door flat_room wood 29 14 x | Узкая дверь
+exit exit_flat car 4 34.4 90 | Машина котерии
+prop lamp 14 25.4
+prop lamp 32 25.4
+prop car 24 33.6 90
+prop puddle 18 29
+prop dumpster 41 25.6 90
+prop hydrant 28 26
+prop shelf 34.6 17.5
+prop couch 21 23.3 180
+prop table 21 20.6
+prop desk 10 6
+prop table 14 9
+prop barstool 13 10
+prop shelf 18.6 5.6
+prop couch 9.4 11.6 90
+prop bed 34.6 7 180
+prop desk 24 5.8
+prop crate 9.2 23
+prop graffiti 8.2 20 90
+npc babka granny 12 8 0 | Нина Павловна
+obj flat_wall shelf 30 23.6 180 | Стена фотографий
+obj flat_tape monitor 34.8 20.6 -90 | Автоответчик
+obj flat_bed bed 22.6 7.4 | Детская кровать
+obj s_flat1 cabinet 17 18.2 90 | Шкаф
+obj s_flat2 crate 34.8 22.8 | Коробка с пластинками
+obj s_flat3 barrel 34.8 13 | Бочка с тряпками
+obj s_flat4 crate 38 30 20 | Ящик у обочины
+alt flat_wall 24.6 23.6 180
+alt flat_tape 27.6 6 0
+alt flat_tape 18 22.6 90
+foe search patron 25 20 90 18.6 20
+foe search patron 31 20 270
+foe hidden patron 31 10 180 24 11
+light 14 3.6 25.4 .8 .6 .35 6 1
+light 32 3.6 25.4 .8 .6 .35 6
+light 12 2.6 20 .8 .75 .5 6 1
+light 24 2.6 15.5 .7 .7 .5 6 1
+light 14 2.4 9 1 .7 .35 6
+light 21 2.2 21 .9 .6 .3 6
+light 31 2.2 21 .9 .3 .2 5 1
+light 28 2.2 9 .4 .5 .9 6

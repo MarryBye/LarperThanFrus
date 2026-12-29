@@ -11,7 +11,7 @@ public class Lines {
             Random r = new Random(5); int n = 0;
             for (int i = 0; i < 400000 && n < 4000; i++) {
                 double x0 = r.nextDouble() * s.w, z0 = r.nextDouble() * s.d, x1 = x0 + r.nextDouble() * 24 - 12, z1 = z0 + r.nextDouble() * 24 - 12, d = Math.hypot(x1 - x0, z1 - z0);
-                if (d < 2 || d > 12 || !s.walkable(x0, z0) || !s.walkable(x1, z1)) continue;
+                if (d < 2 || d > 12 || !s.walkable(x0, z0) || !s.walkable(x1, z1) || !free(s, x0, z0)) continue; // nobody stands with his face in the end of a wall
                 n++;
                 int c = s.aim(x0, z0, x1, z1, 1.75, false); lv[c]++; low[s.aim(x0, z0, x1, z1, 1.75, true)]++;
                 if (c < 3) { // an independent check with small steps: at least one of the rays must stay in the air
@@ -52,6 +52,9 @@ public class Lines {
         }
         if (bad > 0) System.exit(1);
     }
+    /** A palm of air around the head. */
+    static boolean free(Scene s, double x, double z) { double y = s.height(x, z) + 1.5; return air(s, x - .1, y, z, x + .1, y, z) && air(s, x, y, z - .1, x, y, z + .1); }
+
     static boolean air(Scene s, double x0, double y0, double z0, double x1, double y1, double z1) {
         for (double t = 0; t <= 1; t += 0.004) { double x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, z = z0 + (z1 - z0) * t;
             for (Scene.Box b : s.boxes) if (b.door == null && x > b.x0 + .01 && x < b.x1 - .01 && z > b.z0 + .01 && z < b.z1 - .01 && y > b.y0 + .01 && y < b.y1 - .01) return false; }

@@ -1,4 +1,4 @@
-size 60 42
+size 92 74
 spawn 5 36
 rain
 fog .05 .08 .1 10 23
@@ -105,3 +105,514 @@ alt stash_clinic 13.4 38.8
 alt stash_clinic 47.4 31
 alt clinic_fridge 38 17.6 90
 alt doctor 41 18 90
+floor planks 60 28 92 42 0
+floor planks 0 42 92 74 0
+floor concrete 60 2 92 28 0
+floor tile 64 14.2 90 16.8 0
+door d_clinic1 metal 68.33 26 x | Корпус Б
+door d_clinic2 metal 64 15.5 z | Корпус Б
+floor tile 64 5 72.67 14.2 0
+door d_clinic3 wood 66.99 14.2 x | Палата
+floor tile 72.67 5 81.33 14.2 0
+door d_clinic4 wood 76.64 14.2 x | Лаборатория
+wall plaster 72.67 5 72.67 14.2 3.2 0
+floor tile 81.33 5 90 14.2 0
+door d_clinic5 metal 86.64 14.2 x | Операционная
+wall plaster 81.33 5 81.33 14.2 3.2 0
+floor tile 64 16.8 72.67 26 0
+floor tile 72.67 16.8 81.33 26 0
+door d_clinic6 wood 76.82 16.8 x | Палата
+wall plaster 72.67 16.8 72.67 26 3.2 0
+floor tile 81.33 16.8 90 26 0
+door d_clinic7 wood 85.94 16.8 x | Прачечная
+wall plaster 81.33 16.8 81.33 26 3.2 0
+wall plaster 64 14.2 66.24 14.2 3.2 0
+wall plaster 67.74 14.2 75.89 14.2 3.2 0
+wall plaster 77.39 14.2 85.89 14.2 3.2 0
+wall plaster 87.39 14.2 90 14.2 3.2 0
+wall plaster 64 16.8 68.17 16.8 3.2 0
+wall plaster 70.17 16.8 76.07 16.8 3.2 0
+wall plaster 77.57 16.8 85.19 16.8 3.2 0
+wall plaster 86.69 16.8 90 16.8 3.2 0
+wall plaster 64 5 90 5 3.4 0
+wall plaster 64 26 67.58 26 3.4 0
+wall plaster 69.08 26 90 26 3.4 0
+wall plaster 64 5 64 14.75 3.4 0
+wall plaster 64 16.25 64 26 3.4 0
+wall plaster 90 5 90 26 3.4 0
+light 68 2.6 15.5 .7 .65 .5 5.5 0
+light 76 2.6 15.5 .7 .65 .5 5.5 0
+light 84 2.6 15.5 .7 .65 .5 5.5 0
+prop drip 66.17 5.42 0 
+prop cabinet 67.16 5.52 0 
+prop sink 69.94 5.52 0 
+prop monitor 71.59 5.52 0 
+prop gurney 65.31 12.98 180 
+prop gurney 69.65 12.98 180 
+prop sink 70.66 13.68 180 
+prop drip 64.42 6.86 90 
+prop cabinet 64.52 7.76 90 
+prop gurney 65.22 8.89 90 
+prop sink 64.52 10.41 90 
+prop monitor 64.52 11.6 90 
+prop drip 72.25 5.77 -90 
+prop cabinet 72.15 7.16 -90 
+prop gurney 71.45 8.27 -90 
+prop sink 72.15 9.67 -90 
+prop monitor 72.15 11.06 -90 
+prop gurney 71.45 12.54 -90 
+prop gurney 68.22 9.09 0 
+light 68.33 2.7 9.6 .6 .9 .8 7.84 1
+civs 2 64.8 5.8 71.87 13.4
+prop desk 74.36 5.62 0 
+prop monitor 75.91 5.52 0 
+prop fridge 78.96 5.62 0 
+prop server 80.17 5.67 0 
+prop sink 73.6 13.68 180 
+prop cabinet 78.95 13.68 180 
+prop sink 73.19 7.72 90 
+prop desk 73.29 9.77 90 
+prop monitor 73.19 11.81 90 
+prop server 80.66 7.76 -90 
+prop sink 80.81 9.21 -90 
+prop desk 80.71 10.86 -90 
+prop monitor 80.81 13 -90 
+prop optable 75.67 9.96 0 
+light 77 2.7 9.6 .5 .9 .7 7.84 0
+obj s_clinic7 fridge 77.57 5.62 0 | Холодильник с пробами
+prop cabinet 82.49 5.52 0 
+prop monitor 84.04 5.52 0 
+prop drip 84.8 5.42 0 
+prop sink 85.77 5.52 0 
+prop cabinet 88.83 5.52 0 
+prop monitor 82.5 13.68 180 
+prop drip 83.65 13.78 180 
+prop sink 84.81 13.68 180 
+prop monitor 88.67 13.68 180 
+prop drip 81.75 5.81 90 
+prop sink 81.85 7.24 90 
+prop cabinet 81.85 8.48 90 
+prop cabinet 81.85 10.11 90 
+prop monitor 81.85 11.68 90 
+prop drip 81.75 12.68 90 
+prop cabinet 89.48 7.78 -90 
+prop monitor 89.48 9.19 -90 
+prop drip 89.58 10.44 -90 
+prop cabinet 89.48 12.84 -90 
+prop optable 86.77 8.66 0 
+light 85.67 2.7 9.6 .8 1 1 7.84 0
+foe wing surgeon 85.67 9.6 0 86.64 15.5
+prop bench 65.62 17.32 0 
+prop plant 71.23 17.32 0 
+prop bench 70.54 25.48 180 
+prop bench 64.52 19.34 90 
+prop tv 64.52 21.61 90 
+prop bench 64.52 23.4 90 
+prop bench 72.15 18.24 -90 
+prop plant 72.15 20.1 -90 
+prop bench 72.15 21.6 -90 
+prop tv 72.15 23.46 -90 
+prop bench 67.8 21.96 90 
+prop bench 70.15 22.45 90 
+light 68.33 2.7 21.4 .7 .8 .9 7.84 1
+civs 2 64.8 17.6 71.87 25.2
+prop gurney 73.69 18.02 0 
+prop drip 74.77 17.22 0 
+prop sink 78.54 17.32 0 
+prop gurney 73.74 24.78 180 
+prop drip 75.06 25.58 180 
+prop cabinet 76.26 25.48 180 
+prop gurney 77.9 24.78 180 
+prop sink 79.59 25.48 180 
+prop drip 73.09 20.47 90 
+prop gurney 80.11 17.91 -90 
+prop drip 80.91 19.09 -90 
+prop cabinet 80.81 20.42 -90 
+prop gurney 80.11 22 -90 
+prop sink 80.81 23.55 -90 
+prop monitor 80.81 24.86 -90 
+prop gurney 76.82 20.73 0 
+light 77 2.7 21.4 .6 .9 .8 7.84 0
+obj s_clinic8 cabinet 73.19 23.11 90 | Шкаф с препаратами
+foe wing orderly 77 21.4 0 76.82 15.5
+foe wing orderly 77.9 21.4 90 76.82 15.5
+prop washer 82.45 17.42 0 
+prop washer 83.74 17.42 0 
+prop washer 82.4 25.38 180 
+prop washer 84 25.38 180 
+prop sink 85.46 25.48 180 
+prop shelf 87.36 25.53 180 
+prop washer 81.95 18.85 90 
+prop shelf 81.8 21.82 90 
+prop washer 81.95 23.91 90 
+prop washer 89.38 17.85 -90 
+prop sink 89.48 19.21 -90 
+prop shelf 89.53 21.49 -90 
+prop washer 89.38 23.46 -90 
+prop washer 89.38 24.62 -90 
+prop bench 85.83 21.35 0 
+light 85.67 2.7 21.4 .7 .8 .9 7.84 0
+obj s_clinic9 crate 87.99 17.57 0 | Корзина с чужим бельём
+civs 1 82.13 17.6 89.2 25.2
+floor concrete 3 56.7 40 59.3 0
+door d_clinic8 metal 9.17 46 x | Склад №4
+door d_clinic9 metal 40 58 z | Склад №4
+floor concrete 3 46 15.33 56.7 0
+floor concrete 15.33 46 27.67 56.7 0
+door d_clinic10 wood 20.68 56.7 x | Гараж
+wall concrete 15.33 46 15.33 50.55 3.2 0
+wall concrete 15.33 52.15 15.33 56.7 3.2 0
+floor carpet 27.67 46 40 56.7 0
+door d_clinic11 wood 34.35 56.7 x | Кабинет
+wall concrete 27.67 46 27.67 56.7 3.2 0
+floor concrete 3 59.3 12.25 70 0
+floor concrete 12.25 59.3 21.5 70 0
+door d_clinic12 wood 17.8 59.3 x | Казарма
+wall concrete 12.25 59.3 12.25 70 3.2 0
+floor concrete 21.5 59.3 30.75 70 0
+door d_clinic13 wood 24.91 59.3 x | Камера
+wall concrete 21.5 59.3 21.5 70 3.2 0
+floor metal 30.75 59.3 40 70 0
+door d_clinic14 wood 33.58 59.3 x | Котельная
+wall concrete 30.75 59.3 30.75 70 3.2 0
+wall concrete 3 56.7 7.36 56.7 3.2 0
+wall concrete 9.36 56.7 19.93 56.7 3.2 0
+wall concrete 21.43 56.7 33.6 56.7 3.2 0
+wall concrete 35.1 56.7 40 56.7 3.2 0
+wall concrete 3 59.3 7.55 59.3 3.2 0
+wall concrete 9.55 59.3 17.05 59.3 3.2 0
+wall concrete 18.55 59.3 24.16 59.3 3.2 0
+wall concrete 25.66 59.3 32.83 59.3 3.2 0
+wall concrete 34.33 59.3 40 59.3 3.2 0
+wall metal 3 46 8.42 46 3.4 0
+wall metal 9.92 46 40 46 3.4 0
+wall metal 3 70 40 70 3.4 0
+wall metal 3 46 3 70 3.4 0
+wall metal 40 46 40 57.25 3.4 0
+wall metal 40 58.75 40 70 3.4 0
+light 7 2.6 58 .7 .65 .5 5.5 1
+light 15 2.6 58 .7 .65 .5 5.5 1
+light 23 2.6 58 .7 .65 .5 5.5 0
+light 31 2.6 58 .7 .65 .5 5.5 1
+prop shelf 6.35 46.47 0 
+prop crate 11.83 46.77 0 
+prop locker 13.37 46.52 0 
+prop shelf 6.04 56.23 180 
+prop locker 12.98 56.18 180 
+prop trash 14.5 56.03 180 
+prop crate 3.77 47.09 90 
+prop barrel 3.57 51.56 90 
+prop pallet 3.82 53.35 90 
+prop crate 3.77 55.26 90 
+prop locker 14.81 47.12 -90 
+prop barrel 14.76 54.11 -90 
+prop crate 8.66 49.68 90 
+prop pallet 11.57 53.77 90 
+light 9.17 2.7 51.35 .6 .6 .5 9 0
+foe g2 patron 9.17 51.35 0 8.36 58
+foe g2 patron 10.07 51.35 90 8.36 58
+prop workbench 16.92 46.67 0 
+prop tires 18.88 46.67 0 
+prop locker 20.04 46.52 0 
+prop barrel 21.09 46.57 0 
+prop shelf 22.62 46.47 0 
+prop generator 24.55 46.72 0 
+prop tires 16.58 56.03 180 
+prop locker 17.57 56.18 180 
+prop barrel 18.51 56.13 180 
+prop generator 22.57 55.98 180 
+prop workbench 24.57 56.03 180 
+prop tires 26.54 56.03 180 
+prop barrel 15.9 48.16 90 
+prop tires 27 47.25 -90 
+prop locker 27.15 48.29 -90 
+prop barrel 27.1 49.4 -90 
+prop shelf 27.2 50.96 -90 
+prop generator 26.95 53.27 -90 
+prop car 21.68 50.64 90 
+light 21.5 2.7 51.35 .7 .7 .6 9 1
+prop desk 29.41 46.62 0 
+prop shelf 33.97 46.47 0 
+prop plant 35.94 46.52 0 
+prop safe 39.05 46.62 0 
+prop desk 29.11 56.08 180 
+prop cabinet 30.86 56.18 180 
+prop shelf 36.62 56.23 180 
+prop desk 28.29 48.75 90 
+prop cabinet 28.19 51.05 90 
+prop desk 28.29 53.23 90 
+prop cabinet 28.19 55.02 90 
+prop plant 39.48 49.37 -90 
+prop painting 39.68 51 -90 
+prop safe 39.38 52.2 -90 
+prop desk 39.38 53.67 -90 
+prop cabinet 39.48 55.62 -90 
+prop table 34.42 49.87 90 
+light 33.83 2.7 51.35 .9 .7 .4 9 0
+obj s_clinic10 cabinet 32.03 46.52 0 | Шкаф с папками
+civs 1 28.47 46.8 39.2 55.9
+prop crate 4.14 60.07 0 
+prop shelf 6.2 59.77 0 
+prop locker 4.11 69.48 180 
+prop trash 5.55 69.33 180 
+prop crate 7.26 69.23 180 
+prop shelf 9.68 69.53 180 
+prop barrel 11.29 69.43 180 
+prop trash 3.67 65.49 90 
+prop crate 3.77 66.89 90 
+prop barrel 11.68 60.52 -90 
+prop pallet 11.43 61.99 -90 
+prop crate 11.48 64.09 -90 
+prop trash 11.58 66.8 -90 
+prop crate 11.48 68.16 -90 
+prop crate 6.21 65.65 0 
+prop pallet 8.38 63.15 90 
+light 7.63 2.7 64.65 .6 .6 .5 8.77 0
+obj s_clinic11 crate 3.77 61.78 90 | Нераспечатанный ящик
+prop bed 13.44 60.52 0 
+prop locker 14.86 59.82 0 
+prop table 19.6 60.12 0 
+prop locker 13.32 69.48 180 
+prop bed 14.89 68.78 180 
+prop locker 16.32 69.48 180 
+prop table 17.61 69.18 180 
+prop bed 18.88 68.78 180 
+prop locker 19.95 69.48 180 
+prop bed 13.47 62.64 90 
+prop locker 12.77 63.68 90 
+prop bed 13.47 65.05 90 
+prop locker 12.77 66.3 90 
+prop table 13.07 67.49 90 
+prop locker 20.98 60.28 -90 
+prop bed 20.28 61.37 -90 
+prop locker 20.98 62.43 -90 
+prop bed 20.28 65.69 -90 
+prop locker 20.98 66.71 -90 
+prop locker 20.98 69.29 -90 
+prop table 17.06 64.47 0 
+light 16.88 2.7 64.65 .6 .6 .5 8.77 0
+civs 2 13.05 60.1 20.7 69.2
+prop bed 22.83 60.52 0 
+prop graffiti 27.09 59.62 0 
+prop bed 28.84 60.52 0 
+prop cage 22.73 69.18 180 
+prop graffiti 24.59 69.68 180 
+prop bed 26.57 68.78 180 
+prop toilet 28.01 69.43 180 
+prop graffiti 21.82 60.62 90 
+prop bed 22.72 62.74 90 
+prop toilet 22.07 63.96 90 
+prop cage 22.32 65.74 90 
+prop graffiti 21.82 67.33 90 
+prop graffiti 30.43 63.68 -90 
+prop bed 29.53 65.44 -90 
+prop toilet 30.18 67.08 -90 
+prop cage 29.93 68.8 -90 
+light 26.13 2.7 64.65 .4 .5 .5 8.77 0
+foe g2 orderly 26.13 64.65 0 24.91 58
+prop barrel 35.92 59.87 0 
+prop generator 37.19 60.02 0 
+prop boiler 31.94 69.18 180 
+prop boiler 33.74 69.18 180 
+prop pipes 35.63 69.58 180 
+prop barrel 37.19 69.43 180 
+prop generator 38.46 69.28 180 
+prop pipes 31.17 60.84 90 
+prop boiler 31.57 65.15 90 
+prop pipes 31.17 67.41 90 
+prop generator 39.28 60.69 -90 
+prop pipes 39.58 63.09 -90 
+prop boiler 39.18 65.49 -90 
+prop boiler 39.18 66.84 -90 
+light 35.38 2.7 64.65 1 .4 .15 8.77 0
+floor tile 50 57.7 88 60.3 0
+door d_clinic15 metal 81.67 48 x | Портовая гостиница
+door d_clinic16 metal 50 59 z | Портовая гостиница
+floor planks 50 48 62.67 57.7 0
+floor tile 62.67 48 75.33 57.7 0
+door d_clinic17 wood 69.34 57.7 x | Кухня
+wall plaster 62.67 48 62.67 52.05 3.2 0
+wall plaster 62.67 53.65 62.67 57.7 3.2 0
+floor tile 75.33 48 88 57.7 0
+door d_clinic18 wood 80.98 57.7 x | Лавка
+wall plaster 75.33 48 75.33 57.7 3.2 0
+floor carpet 50 60.3 59.5 70 0
+door d_clinic19 wood 55.61 60.3 x | Спальня
+floor tile 59.5 60.3 69 70 0
+door d_clinic20 wood 63.61 60.3 x | Прачечная
+wall plaster 59.5 60.3 59.5 70 3.2 0
+floor concrete 69 60.3 78.5 70 0
+wall plaster 69 60.3 69 64.35 3.2 0
+wall plaster 69 65.95 69 70 3.2 0
+floor metal 78.5 60.3 88 70 0
+door d_clinic21 metal 84.95 60.3 x | Оружейная
+wall plaster 78.5 60.3 78.5 70 3.2 0
+wall plaster 50 57.7 56.32 57.7 3.2 0
+wall plaster 58.32 57.7 68.59 57.7 3.2 0
+wall plaster 70.09 57.7 80.23 57.7 3.2 0
+wall plaster 81.73 57.7 88 57.7 3.2 0
+wall plaster 50 60.3 54.86 60.3 3.2 0
+wall plaster 56.36 60.3 62.86 60.3 3.2 0
+wall plaster 64.36 60.3 74.04 60.3 3.2 0
+wall plaster 76.04 60.3 84.2 60.3 3.2 0
+wall plaster 85.7 60.3 88 60.3 3.2 0
+wall brick 50 48 55.33 48 3.4 0
+wall brick 57.33 48 80.92 48 3.4 0
+wall brick 82.42 48 88 48 3.4 0
+wall brick 50 70 88 70 3.4 0
+wall brick 50 48 50 58.25 3.4 0
+wall brick 50 59.75 50 70 3.4 0
+wall brick 88 48 88 70 3.4 0
+light 54 2.6 59 .7 .65 .5 5.5 0
+light 62 2.6 59 .7 .65 .5 5.5 0
+light 70 2.6 59 .7 .65 .5 5.5 1
+light 78 2.6 59 .7 .65 .5 5.5 0
+light 86 2.6 59 .7 .65 .5 5.5 0
+prop counter 51.65 48.62 0 
+prop speaker 53.51 48.62 0 
+prop tv 58.77 48.52 0 
+prop couch 60.78 48.67 0 
+prop speaker 51.37 57.08 180 
+prop couch 53.28 57.03 180 
+prop vending 55.09 57.08 180 
+prop counter 60.61 57.08 180 
+prop vending 50.62 51.87 90 
+prop tv 50.52 53.08 90 
+prop tv 62.15 54.71 -90 
+prop table 53.01 52.81 0 
+prop table 55.7 53.33 0 
+prop barstool 60.66 51.46 90 
+light 56.33 2.7 52.85 .9 .3 .4 9 0
+civs 3 50.8 48.8 61.87 56.9
+prop stove 63.97 48.62 0 
+prop fridge 65.74 48.62 0 
+prop sink 66.79 48.52 0 
+prop counter 68.78 48.62 0 
+prop shelf 71.25 48.47 0 
+prop stove 72.99 48.62 0 
+prop stove 74.24 48.62 0 
+prop fridge 63.78 57.08 180 
+prop sink 64.92 57.18 180 
+prop counter 66.91 57.08 180 
+prop stove 71.52 57.08 180 
+prop stove 73.2 57.08 180 
+prop fridge 74.63 57.08 180 
+prop sink 63.19 49.1 90 
+prop sink 74.81 50.42 -90 
+prop counter 74.71 52.21 -90 
+prop counter 66.32 53.4 0 
+light 69 2.7 52.85 .8 .8 .7 9 0
+obj s_clinic12 fridge 74.71 55.19 -90 | Морозильник
+civs 1 63.47 48.8 74.53 56.9
+prop shelf 76.98 48.47 0 
+prop counter 79.59 48.62 0 
+prop fridge 84.18 48.62 0 
+prop vending 76.53 57.08 180 
+prop shelf 78.89 57.23 180 
+prop shelf 83.98 57.23 180 
+prop fridge 86.23 57.08 180 
+prop vending 75.95 49.38 90 
+prop shelf 75.8 51.24 90 
+prop counter 75.95 53.6 90 
+prop fridge 87.38 49.29 -90 
+prop shelf 87.53 51.16 -90 
+prop vending 87.38 52.82 -90 
+prop shelf 87.53 54.85 -90 
+prop shelf 81.15 53.01 90 
+prop shelf 84.6 53.96 0 
+light 81.67 2.7 52.85 .8 .9 .8 9 1
+civs 1 76.13 48.8 87.2 56.9
+prop bed 51.06 61.52 0 
+prop wardrobe 52.52 60.87 0 
+prop mirror 54 60.67 0 
+prop painting 58.44 60.62 0 
+prop desk 51.43 69.38 180 
+prop bed 53.24 68.78 180 
+prop wardrobe 54.67 69.43 180 
+prop mirror 56.01 69.63 180 
+prop painting 50.32 61.78 90 
+prop desk 50.62 64.05 90 
+prop bed 51.22 65.74 90 
+prop wardrobe 50.57 67.52 90 
+prop tv 58.98 61.65 -90 
+prop bed 58.28 63.09 -90 
+prop painting 59.18 65.07 -90 
+prop desk 58.88 67.15 -90 
+prop bed 58.28 69.01 -90 
+prop rug 54.58 65.83 0 
+light 54.75 2.7 65.15 .9 .55 .35 8.42 0
+civs 1 50.8 61.1 58.7 69.2
+prop washer 60.41 60.92 0 
+prop washer 67.69 60.92 0 
+prop shelf 63.63 69.53 180 
+prop washer 65.8 69.38 180 
+prop shelf 59.97 63.25 90 
+prop washer 60.12 65.21 90 
+prop washer 60.12 66.85 90 
+prop washer 60.12 68.18 90 
+prop shelf 68.53 61.81 -90 
+prop washer 68.38 63.51 -90 
+prop sink 68.48 67.8 -90 
+prop bench 63.58 65.3 90 
+light 64.25 2.7 65.15 .7 .8 .9 8.42 0
+obj s_clinic13 crate 65.6 61.07 0 | Корзина с чужим бельём
+prop crate 70.21 61.07 0 
+prop shelf 71.94 60.77 0 
+prop crate 77.3 61.07 0 
+prop locker 69.88 69.48 180 
+prop trash 71.25 69.33 180 
+prop crate 72.9 69.23 180 
+prop shelf 75.02 69.53 180 
+prop locker 69.52 62.71 90 
+prop shelf 69.47 67.59 90 
+prop crate 77.73 63.31 -90 
+prop trash 77.83 65.71 -90 
+prop crate 77.73 67.1 -90 
+prop crate 75.21 65.86 90 
+prop pallet 72.42 64.87 0 
+light 73.75 2.7 65.15 .6 .6 .5 8.42 0
+obj s_clinic14 crate 77.73 69.02 -90 | Нераспечатанный ящик
+foe g3 patron 73.75 65.15 0 75.04 59
+prop locker 79.4 60.82 0 
+prop crate 83.4 61.07 0 
+prop shelf 81.04 69.53 180 
+prop crate 82.92 69.23 180 
+prop locker 84.59 69.48 180 
+prop workbench 86.05 69.33 180 
+prop shelf 78.97 63.47 90 
+prop crate 79.27 65.5 90 
+prop locker 79.02 66.7 90 
+prop workbench 79.17 68.24 90 
+prop shelf 87.53 62.16 -90 
+prop crate 87.23 64.5 -90 
+prop workbench 87.33 67.86 -90 
+prop locker 87.48 69.34 -90 
+prop crate 81.97 63.51 0 
+light 83.25 2.7 65.15 .7 .7 .8 8.42 1
+obj s_clinic15 crate 82.02 61.07 0 | Оружейный ящик
+prop container 64.52 37 177.77 
+prop pallet 76.05 43.04 -5.62 
+prop container 82.14 37.86 178.32 
+prop crate 74.34 32.63 179.77 
+prop trash 88.23 43.58 4.5 
+prop container 70.2 36.26 187.9 
+prop crate 44.87 47.85 176.27 
+prop barrel 43.72 50.58 276.78 
+prop pallet 45.13 57.56 266.58 
+prop trash 44.59 61.41 274.71 
+prop lamp 5 43.5 0 
+light 5 3.6 43.5 .8 .6 .35 6.5 0
+prop lamp 20 43.5 0 
+light 20 3.6 43.5 .8 .6 .35 6.5 0
+prop lamp 35 43.5 0 
+light 35 3.6 43.5 .8 .6 .35 6.5 0
+prop lamp 50 43.5 0 
+light 50 3.6 43.5 .8 .6 .35 6.5 1
+prop lamp 65 43.5 0 
+light 65 3.6 43.5 .8 .6 .35 6.5 1
+prop lamp 80 43.5 0 
+light 80 3.6 43.5 .8 .6 .35 6.5 1
+civs 4 6 40 60 45
+civs 3 60 30 90 46
+alt doctor 68 22 180
+alt stash_clinic 45 64

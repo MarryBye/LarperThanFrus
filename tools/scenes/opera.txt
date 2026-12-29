@@ -1,0 +1,71 @@
+# the old opera: street, foyer, hall with the stage, the cash office
+size 50 42
+spawn 5 37
+rain
+fog .1 .06 .08 12 26
+ambient .27 .22 .24
+moon .24 .22 .34
+floor asphalt 0 34 50 42
+floor sidewalk 0 31 50 34
+floor carpet 8 23 42 31
+floor planks 8 9 32 23
+floor planks 11 3 29 9 1
+ramp stairs 29 5 32 9 1 0 x
+floor tile 32 9 42 23
+wall stone 8 31 23.25 31 5
+wall stone 26.75 31 42 31 5
+wall stone 8 3 8 31 5
+wall stone 42 9 42 31 5
+wall stone 8 3 32 3 5
+wall stone 32 3 32 9 5
+wall stone 32 9 42 9 5
+wall velvet 8 23 19.25 23 4
+wall velvet 20.75 23 36.25 23 4
+wall velvet 37.75 23 42 23 4
+wall velvet 32 9 32 23 4
+wall velvet 8 9 11 9 4
+door op_hall wood 20 23 x | Вход в зал
+door op_office metal 37 23 x | Касса
+exit exit_opera car 4 40 90 | Машина котерии
+prop lamp 14 32.4
+prop lamp 36 32.4
+prop statue 22 32 180
+prop statue 28 32 180
+prop car 26 39 90
+prop puddle 14 36
+prop pew 14 14 180
+prop pew 14 16.4 180
+prop pew 14 18.8 180
+prop pew 25 14 180
+prop pew 25 16.4 180
+prop pew 25 18.8 180
+prop candles 12 4
+prop candles 28 4
+prop pillar 12 27
+prop pillar 38 27
+prop couch 10 30 180
+prop couch 40 25 180
+prop desk 37 12
+prop shelf 34 9.8
+prop shelf 40 9.8
+prop crate 9.4 10.4
+npc elza thirsty 28 8 220 | Эльза
+npc orsini maestro 20 5.6 0 | Маэстро Орсини
+obj op_ledger monitor 37 11.2 | Кассовая книга
+obj op_box couch 30.8 21.6 -90 | Ложа Принца
+obj s_opera1 safe 40.8 14 -90 | Сейф
+obj s_opera2 crate 33.6 21.6 | Коробка с масками
+obj s_opera3 cabinet 9 24.2 90 | Гардероб
+obj s_opera4 barrel 46 35 | Бочка у входа
+alt op_ledger 33.6 14 90
+alt op_box 9.6 21.6 90
+foe cash patron 36 18 90 40 18
+foe cash patron 34 26 270 24 27
+foe cash patron 39.4 20 270
+light 14 3.6 32.4 .8 .6 .35 6 1
+light 36 3.6 32.4 .8 .6 .35 6
+light 25 3.4 27 1 .75 .4 9
+light 38 2.6 26 1 .6 .3 5 1
+light 20 4 6 1 .85 .6 9
+light 20 3 16 .7 .25 .25 9
+light 37 2.6 15 .7 .85 .6 7

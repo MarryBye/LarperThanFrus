@@ -27,13 +27,15 @@ final class Gfx {
 
     // ---------------------------------------------------------------- shader
 
-    private static final String VERT = "#version 120\n" + "uniform vec2 res; uniform vec4 fogv; uniform vec4 focus; uniform vec3 amb, moon; uniform vec4 lp[10]; uniform vec3 lc[10]; uniform float emit;\n"
+    private static final String VERT = "#version 120\n" + "uniform vec2 res; uniform vec4 fogv; uniform vec4 focus; uniform vec3 amb, moon; uniform vec4 lp[10]; uniform vec3 lc[10]; uniform float emit, flatten, lax;\n"
         + "varying vec3 light; varying vec3 uvw; varying float fog; varying vec2 pos;\n"
-        + "void main(){ vec4 w=gl_ModelViewMatrix*gl_Vertex; pos=w.xz; vec4 c=gl_ProjectionMatrix*w; if(c.w>0.1){ vec2 p=c.xy/c.w; c.xy=floor(p*res+0.5)/res*c.w; }\n"
-        + " vec3 n=normalize(mat3(gl_ModelViewMatrix)*gl_Normal); vec3 l=amb*(0.75+0.25*n.y)+moon*max(dot(n,normalize(vec3(-0.5,0.8,0.45))),0.0);\n"
+        + "void main(){ vec4 w=gl_ModelViewMatrix*gl_Vertex; pos=w.xz; vec4 c=gl_ProjectionMatrix*w; vec3 n=normalize(mat3(gl_ModelViewMatrix)*gl_Normal);\n"
+        // a corner moved to a whole pixel takes the depth its own plane has there, or flat things lying close to each other cut one another to triangles
+        + " if(c.w>0.1){ vec2 p=c.xy/c.w, s=floor(p*res+0.5)/res; vec3 u=mix(n,vec3(0.0,1.0,0.0),flatten); vec4 q=vec4(u,-dot(u,w.xyz))*gl_ProjectionMatrixInverse; float d=-dot(q.xy,s-p), m=0.0015/c.w; d=lax<0.5 && abs(q.z)*m>abs(d) ? d/q.z : 0.0; c.xy=s*c.w; c.z+=d*c.w; }\n"
+        + " vec3 l=amb*(0.75+0.25*n.y)+moon*max(dot(n,normalize(vec3(-0.5,0.8,0.45))),0.0);\n"
         + " for(int i=0;i<10;i++){ vec3 d=lp[i].xyz-w.xyz; float a=max(0.0,1.0-length(d)/max(lp[i].w,0.01)); l+=lc[i]*a*(0.35+0.65*max(dot(n,normalize(d+vec3(0.0,0.001,0.0))),0.0))*1.5; }\n"
         + " light=mix(l,vec3(1.0),emit)*gl_Color.rgb; float dist=length((w.xyz-focus.xyz)*vec3(1.0,focus.w,1.0)); fog=clamp((dist-fogv.x)/(fogv.y-fogv.x),0.0,1.0); fog=max(fog*fog*(3.0-2.0*fog)*fogv.w,fogv.z);\n"
-        + " float q=max(c.w,0.1); uvw=vec3(gl_MultiTexCoord0.xy*q,q); gl_Position=c; }";
+        + " uvw=vec3(gl_MultiTexCoord0.xy,1.0); gl_Position=c; }";
     private static final String FRAG = "#version 120\n" + "uniform sampler2D tex; uniform vec3 fogc; uniform vec4 tint; uniform float sieve;\n" + "varying vec3 light; varying vec3 uvw; varying float fog; varying vec2 pos; uniform vec4 cam; uniform vec4 hole[4]; uniform vec4 spot[4];\n"
         + "float bayer(vec2 p){ vec2 a=floor(mod(p,2.0)); vec2 b=floor(mod(p/2.0,2.0)); return (mod(2.0*a.x+3.0*a.y,4.0)*4.0+mod(2.0*b.x+3.0*b.y,4.0))/16.0-0.47; }\n"
         + "void main(){ if(cam.z>0.5) for(int i=0;i<4;i++){ float a=dot(pos-spot[i].xy,cam.xy); if(a>0.3 && distance(gl_FragCoord.xy,hole[i].xy)/max(hole[i].z,0.01)+bayer(gl_FragCoord.xy)*0.3<1.0) discard; }\n"

@@ -1,0 +1,60 @@
+size 52 40
+spawn 3.5 20
+rain
+fog .06 .07 .12 13 30
+ambient .22 .23 .33
+moon .35 .4 .6
+floor concrete 1 16 8 24
+ramp stairs 8 18 13 22 0 2 x
+floor roof 13 4 50 36 2
+floor helipad 36 12 48 28 2.4
+wall concrete 1 16 1 24 4
+wall concrete 1 16 8 16 4
+wall concrete 1 24 8 24 4
+wall concrete 8 16 8 18 4
+wall concrete 8 22 8 24 4
+wall concrete 8 18 13 18 4
+wall concrete 8 22 13 22 4
+box concrete 13 3.6 50 4 .9 2
+box concrete 13 36 50 36.4 .9 2
+box concrete 50 3.6 50.4 36.4 .9 2
+box concrete 12.6 3.6 13 18 .9 2
+box concrete 12.6 22 13 36.4 .9 2
+prop vent 19 15
+prop vent 19 25
+prop vent 25 20 45
+prop vent 26 9
+prop vent 26 31
+prop vent 32 13.4
+prop vent 32 27
+prop vent 39 8
+prop vent 39 32
+prop crate 22 11
+prop crate 22 29.4
+prop crate 33.6 19 10
+prop antenna 47 6
+prop antenna 47 33
+prop sign_olymp 31 35.4 0
+prop puddle 28 24
+prop puddle 17 9
+prop heli 43.5 20 90
+prop skyline 26 20
+obj roof_fuse cabinet 14 5 | Щиток прожекторов
+npc marcus marcus 38 20 270 | Маркус
+foe guards patron 21 20 270 21 13
+foe guards patron 29 16 270 29 8
+foe extra patron 29 26 270 29 33
+foe guards patron 35 24 270 35 30
+foe guards boss 36.8 17.6 270
+light 4 3.4 20 .8 .7 .5 6 1
+light 37 3.4 13 1 .1 .1 6 3
+light 47 3.4 13 1 .1 .1 6 3
+light 37 3.4 27 1 .1 .1 6 3
+light 47 3.4 27 1 .1 .1 6 3
+light 24 6 20 .5 .55 .8 10
+light 31 4 34 .9 .7 .2 7
+obj s_roof1 crate 15 33.6 | Ящик строителей
+obj s_roof2 crate 30 6 20 | Кофр охраны
+obj s_roof3 crate 45 34 | Багаж пилота
+alt roof_fuse 14.2 31 90
+alt roof_fuse 20 4.8

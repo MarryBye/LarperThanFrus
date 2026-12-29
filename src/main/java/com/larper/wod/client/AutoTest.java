@@ -41,7 +41,7 @@ public class AutoTest {
             .register(this);
         MC.gameSettings.pauseOnLostFocus = false;
         MC.gameSettings.renderDistanceChunks = 4;
-        MC.gameSettings.limitFramerate = 30;
+        MC.gameSettings.limitFramerate = Integer.getInteger("wod.fps", 30);
         MC.gameSettings.enableVsync = false;
     }
 
@@ -69,6 +69,7 @@ public class AutoTest {
     @SubscribeEvent
     public void onFrame(TickEvent.RenderTickEvent e) {
         if (e.phase != TickEvent.Phase.END || shot == null) return;
+        if (shot.startsWith("80_")) gallery(Integer.parseInt(shot.substring(3)));
         ScreenShotHelper.saveScreenshot(MC.mcDataDir, role + "_" + shot + ".png", MC.displayWidth, MC.displayHeight, MC.getFramebuffer());
         shot = null;
     }
@@ -211,6 +212,12 @@ public class AutoTest {
         }
         sinceScene++;
         JsonObject me = me();
+        if (sinceScene % 300 == 299 && ending == null) { // a game that stands still tells why
+            StringBuilder b = new StringBuilder("still in " + sc + " for " + sinceScene + ": flying " + Stage.flying() + ", dialog " + (dialog == null ? "no" : s(dialog, "t")) + ", loot " + (loot != null) + ", leaving " + b(me, "leaving") + ", fight " + (fight() == null ? "no" : "round " + i(fight(), "round") + " cur " + i(fight(), "cur") + (inFight() ? " with me" : " without me")) + ";");
+            for (Puppet p : PUPPETS.values()) if (p.hero >= 0 || fight() != null && (p.side == 1 || p.id == i(fight(), "cur"))) b.append(" #").append(p.id).append(' ').append(p.name).append(p == mine() ? "(me)" : "").append(p.down() ? " down" : "").append(" flags ").append(p.flags).append(" at ").append((int) p.tx).append(',').append((int) p.tz);
+            for (Scene.Thing t : Stage.shown.things) if (t.kind.equals("exit")) b.append("; exit ").append(t.id).append(VISIBLE.contains(t.id) ? " seen" : " unseen");
+            say(b.toString());
+        }
         if (ending != null) {
             if (sinceScene == 90) {
                 say("ENDING " + s(ending, "id") + " voice " + Audio.voiceState + " lines " + Audio.spoken);
@@ -289,7 +296,8 @@ public class AutoTest {
             return;
         }
         if ((m.flags & 8) != 0 || r.nextInt(4) > 0) return;
-        for (Puppet p : PUPPETS.values()) if (p.hero >= 0 && p.down() && p != m) {
+        for (Puppet p : PUPPETS.values()) if (p.hero >= 0 && p.down() && p != m && r.nextInt(3) == 0) { // may be refused by one who is weak himself
+            if (r.nextInt(3) == 0) send("a", "mend");
             send("a", "do", "id", "#" + p.id, "act", "raise");
             return;
         }
@@ -548,6 +556,178 @@ public class AutoTest {
         if (s == 890) bye(0);
     }
 
+    private static final String[] ALL = { "club", "metro", "forest", "clinic", "roof", "station", "opera", "pavilion", "aurora", "crypt", "flat", "morgue", "refuge", "womb", "last:prince", "last:dawn" };
+
+    /** look 290..293: four places from ALL, beginning with K * 4: the whole plan and six halts in the rooms at the edge. */
+    private void plans(int s, int first) {
+        if (s == 0) jump("bots");
+        if (s == 50) Audio.skip();
+        int k = (s - 90) / 200, q = (s - 90) % 200;
+        if (s < 90) return;
+        if (first == 4) {
+            if (s == 90) jump("refuge");
+            if (s == 170) jump("strange");
+            if (s == 180) for (Puppet p : PUPPETS.values()) if (p.model.equals("gargoyle")) go(p.x, p.z + 1, 8, 0);
+            if (s == 200) shoot("91_front");
+            if (s == 202) Stage.yaw = Stage.wantYaw = 150;
+            if (s == 220) shoot("91_back");
+            if (s == 222) bye(0);
+            return;
+        }
+        if (first == 5) { // a guard who talks first, a passer-by and the way to the last hour
+            Puppet g = null, c = null;
+            for (Puppet p : PUPPETS.values()) {
+                if (p.key.equals("watch") && !p.down() && g == null) g = p;
+                if (p.key.startsWith("civ") && !p.down() && p.seen && c == null) c = p;
+            }
+            if (s == 90) jump("club");
+            if (s == 170) Audio.skip();
+            if (s == 180) jump("guard");
+            if (s == 200) shoot("92_warn");
+            if (s == 200) say("guard " + (g != null));
+            if (s == 205 && g != null) send("a", "do", "id", "#" + g.id, "act", "talk");
+            if (s == 240) shoot("92_words");
+            if (s == 244) send("a", "leave");
+            if (s == 250) jump("metro");
+            if (s == 330) Audio.skip();
+            if (s == 335) jump("passer");
+            if (s == 360) say("passer-by " + (c != null));
+            if (s == 360 && c != null) WodClient.screen.about = "#" + c.id;
+            if (s == 372) shoot("92_menu");
+            if (s == 374) WodClient.screen.about = null;
+            if (s == 376 && c != null) send("a", "do", "id", "#" + c.id, "act", "talk");
+            if (s == 410) shoot("92_civ");
+            if (s == 414) jump("roof");
+            if (s == 480) jump("done:prince");
+            if (s == 520) shoot("92_vote");
+            if (s >= 520 && s < 900 && s % 40 == 0) send("a", "vote", "n", 0);
+            if (s == 700) shoot("92_way_" + s);
+            if (s == 704) bye(0);
+            return;
+        }
+        if (k > 3) {
+            bye(0);
+            return;
+        }
+        String to = ALL[first * 4 + k], n = "90_" + to.replace("last:", "last_");
+        if (q == 0) jump(to);
+        if (q == 40) Audio.skip();
+        if (q == 60) go(Stage.shown.w / 2F, Stage.shown.d / 2F, 76, 0);
+        if (q == 74) {
+            shoot(n + "_plan");
+            say(to + " people " + PUPPETS.size() + ", frames a second " + MC.debug.split(",")[0]);
+        }
+        double[][] at = { { 0.2, 0.2 }, { 0.5, 0.2 }, { 0.8, 0.25 }, { 0.8, 0.75 }, { 0.5, 0.8 }, { 0.22, 0.78 } };
+        for (int i = 0; i < 6; i++) {
+            if (q == 80 + i * 18) go(Stage.shown.w * at[i][0], Stage.shown.d * at[i][1], 17, 25);
+            if (q == 94 + i * 18) {
+                shoot(n + "_" + i);
+                say(to + " " + i + ": " + MC.debug.split(",")[0]);
+            }
+        }
+    }
+
+    /** Twenty things of the backpack on a page, each from the front and from behind. */
+    private static void gallery(int page) {
+        MC.getFramebuffer()
+            .bindFramebuffer(true);
+        org.lwjgl.opengl.GL11.glClearColor(0.42F, 0.45F, 0.5F, 1);
+        org.lwjgl.opengl.GL11.glClear(org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT);
+        List<String> l = new ArrayList<>(new java.util.TreeSet<>(Things.all()));
+        float w = MC.displayWidth / 8F, h = MC.displayHeight / 5F;
+        for (int i = page * 20; i < Math.min(l.size(), page * 20 + 20); i++) for (int k = 0; k < 2; k++) Things.draw(l.get(i), ((i % 4) * 2 + k) * w, i % 20 / 4 * h, w, h, Things.yaw(l.get(i)) + (k == 0 ? 0 : 160), k == 0 ? 8 : 24, 1.1F, "", false);
+        if (page == 0) Wod.LOG.info("[autotest] things " + l);
+    }
+
+    /** Every place from above, step by step: a picture may depend neither on the order of equal depths nor on the grain of the depth buffer, and hardly on whether corners move to whole pixels. */
+    private void audit() {
+        float keep = now;
+        List<Object[]> worst = new ArrayList<>();
+        dt = 1;
+        PUPPETS.clear();
+        for (String p : "club metro forest clinic roof womb morgue refuge flat station opera pavilion aurora crypt hearth court pier".split(" ")) {
+            Stage.load(p);
+            for (Scene.Thing t : Stage.shown.things) {
+                Stage.KNOWN.add(t.id);
+                VISIBLE.add(t.id);
+            }
+            List<Object[]> here = new ArrayList<>();
+            int views = 0, equal = 0, grain = 0, snap = 0, old = 0;
+            for (int yaw = 20; yaw < 360; yaw += 115) for (double x = 5; x < Stage.shown.w; x += 9) for (double z = 5; z < Stage.shown.d; z += 9) {
+                Stage.follow = false;
+                Stage.tilt = 0;
+                now = keep;
+                go(x, z, 10 + views % 3 * 4, yaw);
+                dt = 1;
+                Stage.frame();
+                dt = 0;
+                int[] a = see(), b;
+                Stage.equal = org.lwjgl.opengl.GL11.GL_LESS;
+                b = see();
+                Stage.equal = org.lwjgl.opengl.GL11.GL_LEQUAL;
+                int e = blots(a, b, 1);
+                Stage.near = 0.0513F;
+                int g = blots(a, see(), 1);
+                Stage.near = 0.05F;
+                Stage.snap = false;
+                int[] c = see();
+                int n = blots(a, c, 1);
+                Stage.snap = true;
+                Stage.lax = true;
+                old += blots(see(), c, 1);
+                Stage.lax = false;
+                views++;
+                equal += e;
+                grain += g;
+                snap += n;
+                here.add(new Object[] { e + g + n, p + " " + x + " " + z + " yaw " + yaw + " dist " + (10 + (views - 1) % 3 * 4) + ": equal " + e + " grain " + g + " snap " + n, a, n > e ? c : b, p });
+                here.sort((q, w) -> (Integer) w[0] - (Integer) q[0]);
+                if (here.size() > 3) here.remove(3);
+            }
+            say("AUDIT " + p + " views " + views + ": equal " + equal + ", grain " + grain + ", snap " + snap + ", before " + old);
+            worst.addAll(here);
+        }
+        java.util.Map<Object, Integer> n = new java.util.HashMap<>();
+        for (Object[] q : worst) if (n.merge(q[4], 1, Integer::sum) < 4 && (Integer) q[0] > 0) {
+            say("AUDIT worst " + q[1]);
+            int w = Stage.fbo.framebufferWidth, h = Stage.fbo.framebufferHeight;
+            java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(w * 2, h, 1);
+            for (int i = 0; i < w * h; i++) for (int k = 0; k < 2; k++) im.setRGB(i % w + k * w, h - 1 - i / w, k == 0 ? ((int[]) q[2])[i] : ((int[]) q[2])[i] == ((int[]) q[3])[i] ? ((int[]) q[2])[i] >> 2 & 0x3f3f3f : 0xffff00);
+            try {
+                javax.imageio.ImageIO.write(im, "png", new java.io.File(MC.mcDataDir, "audit_" + q[4] + n.get(q[4]) + ".png"));
+            } catch (java.io.IOException x) {
+                say("FAIL " + x);
+            }
+        }
+        bye(0);
+    }
+
+    private int[] see() {
+        Stage.frame();
+        int w = Stage.fbo.framebufferWidth, h = Stage.fbo.framebufferHeight;
+        java.nio.IntBuffer b = org.lwjgl.BufferUtils.createIntBuffer(w * h);
+        Stage.fbo.bindFramebuffer(false);
+        org.lwjgl.opengl.GL11.glReadPixels(0, 0, w, h, org.lwjgl.opengl.GL12.GL_BGRA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, b);
+        MC.getFramebuffer()
+            .bindFramebuffer(true);
+        int[] a = new int[w * h];
+        b.get(a);
+        return a;
+    }
+
+    /** Pixels that differ, together with everything around them. */
+    private static int blots(int[] a, int[] b, int r) {
+        int w = Stage.fbo.framebufferWidth, h = Stage.fbo.framebufferHeight, n = 0;
+        boolean[] d = new boolean[a.length];
+        for (int i = 0; i < a.length; i++) d[i] = Math.abs((a[i] >> 16 & 255) - (b[i] >> 16 & 255)) + Math.abs((a[i] >> 8 & 255) - (b[i] >> 8 & 255)) + Math.abs((a[i] & 255) - (b[i] & 255)) > 24;
+        for (int y = r; y < h - r; y++) for (int x = r; x < w - r; x++) {
+            boolean all = true;
+            for (int i = -r; i <= r && all; i++) for (int k = -r; k <= r && all; k++) all = d[(y + i) * w + x + k];
+            if (all) n++;
+        }
+        return n;
+    }
+
     /** The line of fire: over an open one, two behind something and one behind a wall. */
     private void range(int s) {
         String[] at = { "metro", "clinic", "club" };
@@ -731,8 +911,22 @@ public class AutoTest {
         String[] sc = { "club", "metro", "forest", "clinic", "roof", "womb", "morgue", "refuge", "flat", "station", "opera", "pavilion", "aurora", "crypt" };
         String[] part = System.getProperty("wod.scenes", "0,5").split(",");
         int from = Integer.parseInt(part[0]), to = Integer.parseInt(part[1]);
+        if (from >= 290) { // every place from far above, then a walk through the new parts
+            plans(s - 60, from - 290);
+            return;
+        }
         if (from == 23) { // closer than any player gets
             wear(s - 60);
+            return;
+        }
+        if (from == 28) {
+            for (int k = 0; k < 4; k++) if (s == 63 + k * 5) shoot("80_" + k);
+            if (s == 85) bye(0);
+            return;
+        }
+        if (from == 27) {
+            if (s == 60) jump("club");
+            if (s == 150) audit();
             return;
         }
         if (from == 25) {

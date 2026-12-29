@@ -1,0 +1,122 @@
+size 60 50
+spawn 6 44
+fog .1 .12 .17 7 20
+ambient .2 .23 .32
+moon .32 .4 .62
+floor grass 0 24 60 50
+floor grass 0 0 46 24
+floor dirt 2 40 26 46
+floor dirt 22 24 27 42
+floor dirt 22 16 34 24
+floor stone 34 10 46 24
+ramp stairs 46 12 52 15 0 -3 x
+floor stone 52 8 60 20 -3
+wall ruin 34 10 34 15.5 4
+wall ruin 34 18.5 34 24 2.6
+wall ruin 34 10 46 10 5
+wall ruin 34 24 46 24 1.6
+wall ruin 46 15 46 24 4
+wall ruin 46 10 46 12 5
+wall ruin 46 12 52 12 3.6 -3
+wall ruin 46 15 52 15 3.6 -3
+wall ruin 52 8 60 8 3 -3
+wall ruin 52 20 60 20 3 -3
+wall ruin 60 8 60 20 3 -3
+wall ruin 52 15 52 20 3 -3
+wall ruin 52 8 52 12 3 -3
+exit exit_forest car 4 47.5 90 | Машина котерии
+obj ghoul_car car 14 38 20 | Брошенный седан
+prop altar 43.4 17 90
+prop pew 38 14 90
+prop pew 38 20 90
+prop pew 40.4 14 90
+prop pew 40.4 20 85
+prop candles 43.4 11
+prop candles 58.8 9
+prop statue 35.4 11.2
+prop tomb 28 10
+prop tomb 30 12.4 10
+prop tomb 28 13.4 -8
+prop tomb 25.4 11 5
+prop tomb 24.6 14 -12
+prop tomb 30.6 8 4
+prop tomb 27.4 7 -5
+prop crypt 20 8
+prop fence 24 5 0
+prop fence 28 5 4
+prop fence 32 27 0
+prop fence 37 27 0
+prop fence 42 27 6
+prop deadtree 4 6 20
+prop deadtree 10 11 70
+prop deadtree 7 20 130 1.2
+prop deadtree 14 17 10
+prop deadtree 3 29 80
+prop deadtree 10 28 200 1.3
+prop deadtree 16 26 40
+prop deadtree 18 33 90
+prop deadtree 30 32 15 1.1
+prop deadtree 36 31 60
+prop deadtree 33 39 120
+prop deadtree 41 35 170 1.2
+prop deadtree 47 29 33
+prop deadtree 53 33 80
+prop deadtree 57 27 140
+prop deadtree 50 41 10 1.3
+prop deadtree 43 44 50
+prop deadtree 35 47 110
+prop deadtree 56 46 70
+prop deadtree 27 47.6 20
+prop deadtree 13 48.6 0
+prop deadtree 16 4 45
+prop deadtree 38 4 77
+prop deadtree 44 5 10
+prop deadtree 22 21 55
+prop bush 12 23
+prop bush 20 28
+prop bush 31 26
+prop bush 45 40
+prop bush 39 41
+prop bush 8 36
+prop bush 21 38
+prop rubble 36 22 20
+prop rubble 45 11 80
+prop barrel 58.8 18.6
+prop crate 57.6 18.9 15
+prop bed 53.4 18.4 90
+obj chapel_chest crate 58.6 13 | Сундук Маркуса
+obj grave tomb 32 6 | Свежая могила
+stash stash_forest rubble 20 11 | Плита склепа
+trap trap_f1 trap 24.6 30 | Капкан
+trap trap_f2 trap 28 20 | Капкан
+trap trap_f3 trap 50 13.4 | Ржавая растяжка
+npc leshek leshek 22 33 200 | Лэшик Стефаненко
+npc rnd1_hermit hermit 30.5 17 220 | Отец Безымянный
+npc deer1 deer 46 34 10 | Олень
+npc deer2 deer 36 36 200 | Олень
+npc deer3 deer 9 15 80 | Олень
+foe rnd2_hunt hunter 38 17 270 30 19
+light 43.4 1.8 11 1 .6 .25 6 1
+light 58.8 -1.6 9 1 .5 .2 7 1
+light 14 1.2 40 .9 .8 .5 4 1
+light 40 6 17 .25 .35 .7 11
+light 20 2 10 .2 .5 .45 5 1
+trees 70 11
+obj s_forest1 crate 36 23 | Ящик паломников
+obj s_forest2 barrel 24 48 | Бочка лесника
+obj s_forest3 rubble 52 46 | Груда камней
+obj s_forest4 crate 5 22 10 | Охотничий схрон
+obj s_forest5 cabinet 53.2 8.6 | Шкаф в подвале
+obj s_forest6 rubble 23 3 | Осыпь у ограды
+alt stash_forest 17 9.6
+alt stash_forest 40.6 22.4
+alt grave 33.4 3.4
+alt grave 25 3
+alt ghoul_car 18.4 43 70
+alt chapel_chest 58.4 16.4
+alt chapel_chest 54.4 19
+alt trap_f1 24.6 34
+alt trap_f2 31 21
+alt rnd1_hermit 17 20 90
+alt deer1 40 45 10
+alt deer2 28 36 200

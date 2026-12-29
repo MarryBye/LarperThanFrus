@@ -70,7 +70,7 @@ public final class Fight {
             if (a.down || a.side == Actor.NEUTRAL || in.contains(a)) continue;
             for (Actor q : first) {
                 double d = a.dist(q);
-                if (d < (a.hero != null && a.sneak ? 0 : a.hero != null ? 5 : 6) || d < 13 && !(a.hero != null && a.sneak) && s.scene.sees(a.x, a.z, q.x, q.z)) {
+                if (d < (a.hero != null && a.sneak ? 0 : a.hero != null ? 10 : 6) || d < (a.hero != null ? 20 : 13) && !(a.hero != null && a.sneak) && s.scene.sees(a.x, a.z, q.x, q.z)) {
                     in.add(a);
                     break;
                 }
@@ -182,8 +182,8 @@ public final class Fight {
                     break;
                 }
                 if (s.scene.name.equals("roof")) {
-                    if (round == 6) s.gmLine("hurry");
-                    if (round > 14) {
+                    if (round == 9) s.gmLine("hurry");
+                    if (round > 20) {
                         s.finish("escaped");
                         return;
                     }
@@ -282,48 +282,80 @@ public final class Fight {
     /** Has already looked for a better place this turn. */
     private boolean moved;
 
-    /** The nearest one the Beast can get at, whoever it is. */
-    private Actor prey(Actor a) {
-        List<Actor> l = new ArrayList<>();
-        for (Actor q : s.actors) if (q != a && !q.down && !("marcus".equals(q.key) && q.side == Actor.NEUTRAL) && a.dist(q) < 18) l.add(q);
-        Collections.sort(l, (p, q) -> Double.compare(a.dist(p) + (p.hidden ? 8 : 0), a.dist(q) + (q.hidden ? 8 : 0)));
-        for (Actor q : l) {
-            if (a.dist(q) < 1.9 && s.scene.open(a.x, a.z, q.x, q.z)) return q;
-            List<float[]> p = s.scene.path(a.x, a.z, q.x, q.z);
-            if (!p.isEmpty() && q.dist(p.get(p.size() - 1)[0], p.get(p.size() - 1)[1]) < 1.6 || gate(a, q) != null) return q;
-        }
-        return null;
+    /** Everybody with blood in him, wherever he is; those who hide only when there is nobody else. */
+    private List<Actor> alive(Actor a) {
+        List<Actor> l = new ArrayList<>(), dark = new ArrayList<>();
+        for (Actor q : s.actors) if (q != a && !q.down && !("marcus".equals(q.key) && q.side == Actor.NEUTRAL)) (q.hidden ? dark : l).add(q);
+        return l.isEmpty() ? dark : l;
     }
 
-    /** A turn of the Beast: claws first, and sooner or later it drinks. */
+    /** The way to the nearest of them on foot; the Beast does not forget whom it follows. */
+    private Scene.Trail scent(Actor a, List<Actor> l) {
+        if (a.prey != null && l.contains(a.prey)) {
+            boolean closer = false;
+            for (Actor q : l) closer |= q != a.prey && a.dist(q) < 2.5 && a.dist(a.prey) > 4;
+            Scene.Trail t = closer ? null : s.scene.trail(a.x, a.z, Collections.singletonList(new double[] { a.prey.x, a.prey.z }));
+            if (t != null) return t;
+        }
+        List<double[]> at = new ArrayList<>();
+        for (Actor q : l) at.add(new double[] { q.x, q.z });
+        Scene.Trail t = s.scene.trail(a.x, a.z, at);
+        Actor was = a.prey;
+        a.prey = t == null ? null : l.get(t.goal);
+        if (a.prey != was) {
+            a.balked = 0;
+            a.trail = 1e9F;
+            if (a.prey != null && a.dist(a.prey) > 6) s.log(a.name + " чует кровь: " + a.prey.name + ".");
+        }
+        return t;
+    }
+
+    /** A turn of the Beast: to the nearest blood through every door, claws first, and sooner or later it drinks. */
     private void rage(Actor a) {
         if (++stuck > 6) {
             next();
             return;
         }
-        Actor t = prey(a);
-        if (t == null) { // nobody around: rats are blood too
+        List<Actor> l = alive(a);
+        Scene.Trail way = scent(a, l);
+        if (stuck == 1 && !l.isEmpty()) {
+            boolean reach = a.prey != null && a.dist(a.prey) < 1.9 && s.scene.open(a.x, a.z, a.prey.x, a.prey.z);
+            a.balked = way == null || !reach && way.length > a.trail - 0.5F ? a.balked + 1 : 0;
+            if (way != null) a.trail = way.length;
+            if (way == null || a.balked > 1) { // no way at all, or somebody stands in it: over the heads and the walls
+                if (a.prey == null) for (Actor q : l) if (a.prey == null || a.dist(q) < a.dist(a.prey)) a.prey = q;
+                leap(a, a.prey);
+                return;
+            }
+        }
+        Actor t = a.prey;
+        if (t == null || l.isEmpty()) { // nobody alive in the whole place: rats are blood too
             s.anim(a, "feed");
             s.log(a.name + " ловит в темноте крысу и пьёт досуха.");
             s.calm(a);
             wait = 20;
             return;
         }
-        boolean reach = a.dist(t) < 1.9 && s.scene.open(a.x, a.z, t.x, t.z);
-        if (act > 0 && reach) {
+        if (act > 0 && a.dist(t) < 1.9 && s.scene.open(a.x, a.z, t.x, t.z)) {
             act = bonus = 0;
             move = 0;
-            if (a.fury > 2 || s.rnd.nextInt(100) < (a.fury == 1 ? 20 : 55)) {
-                if (attack(a, t, 0, 0, true, "feed") > 0) s.later(16, () -> {
-                    if (a.beast && !a.down) s.calm(a);
-                });
-            } else attack(a, t, 0, 0, false, "claw");
+            boolean meek = t.side == Actor.NEUTRAL; // he does not even fight back
+            boolean feed = meek || a.fury > 2 || s.rnd.nextInt(100) < (a.fury == 1 ? 20 : 55);
+            int n = attack(a, t, meek ? 6 : 0, 0, feed, feed ? "feed" : "claw");
+            s.later(16, () -> {
+                if (!a.beast || a.down) return;
+                if (feed && n > 0 && meek && !t.down) s.damage(t, t.hp, a);
+                if (t.down && t.hero == null) s.log(a.name + " пожирает жертву: " + t.name + ".");
+                if (feed && n > 0 || t.down && t.hero == null) s.calm(a);
+            });
             return;
         }
-        Scene.Thing gate = act > 0 ? gate(a, t) : null;
+        Scene.Thing gate = act > 0 && way != null && way.door != null ? s.scene.thing(way.door) : null;
         if (gate != null && a.dist(gate.x, gate.z) <= 2.2) {
             act--;
             wait = 16;
+            a.balked = 0;
+            a.trail = 1e9F;
             a.face(gate.x, gate.z);
             s.anim(a, "claw");
             s.fx("k", "sound", "s", "bang");
@@ -341,6 +373,30 @@ public final class Fight {
             return;
         }
         next();
+    }
+
+    /** One jump that ends beside the prey, whatever was between. */
+    private void leap(Actor a, Actor t) {
+        a.balked = 0;
+        a.trail = 1e9F;
+        float[] to = null;
+        for (double r = 0.8; r < 1.85 && to == null; r += 0.2) for (int k = 0; k < 16 && to == null; k++) {
+            double b = k * Math.PI / 8, x = t.x + Math.sin(b) * r, z = t.z + Math.cos(b) * r;
+            if (!s.scene.walkable(x, z) || !s.scene.open(x, z, t.x, t.z)) continue;
+            boolean busy = false;
+            for (Actor q : s.actors) busy |= q != a && !q.down && q.dist(x, z) < (r > 1.3 ? 0.3 : 0.6);
+            if (!busy) to = new float[] { (float) x, (float) z };
+        }
+        if (to == null) to = new float[] { (float) t.x, (float) t.z };
+        a.path.clear();
+        a.face(t.x, t.z);
+        a.x = to[0];
+        a.z = to[1];
+        s.anim(a, "beast");
+        s.fx("k", "sound", "s", "bang");
+        s.log(a.name + " одним прыжком оказывается рядом с жертвой: " + t.name + ".");
+        s.dirty = true;
+        wait = 14;
     }
 
     private void think(Actor a) {
@@ -381,6 +437,11 @@ public final class Fight {
         if (act > 0 && (reach || shoot)) {
             act--;
             if (a.hero == null && !a.look.isEmpty() && s.rnd.nextInt(4) == 0 && trick(a, t, d)) return;
+            Actor m = s.ward;
+            if (a.hero == null && !a.beast && m != null && !m.down && s.rnd.nextInt(4) == 0 && (a.gun ? a.dist(m) < 10 && shade(s, a, m) < 3 : a.dist(m) < 1.9 && s.scene.open(a.x, a.z, m.x, m.z))) { // they have come for him
+                attack(a, m, 0, 0, false, a.gun ? "shoot" : "attack");
+                return;
+            }
             attack(a, t, 0, 0, false, shoot && !reach ? "shoot" : a.damage > 2 ? "claw" : "attack");
             return;
         }
@@ -420,6 +481,14 @@ public final class Fight {
 
     private boolean chief(Actor a) {
         return a.magic.contains(" ");
+    }
+
+    /** Whether a foreign will takes hold of this head at all. */
+    private boolean mind(Actor t) {
+        float k = Session.through(t, "mind");
+        if (k >= 1 || s.rnd.nextFloat() < k) return true;
+        s.log(t.name + ": чужая воля соскальзывает с него.");
+        return false;
     }
 
     /** Takes turns away. The old ones shake it off every other time. */
@@ -479,7 +548,7 @@ public final class Fight {
                 hurt |= q.a.side == Actor.ENEMY && !q.a.down && q.a.hp * 5 < q.a.max * 3;
             }
             for (Actor q : foes) buffed |= q.hero.buffs.size() > (q.hero.clan == 1 ? 1 : 0);
-            if (id.equals("anoint") && !hurt || id.equals("primium") && !buffed || (id.equals("birth") || id.equals("dead") || id.equals("rats") || id.equals("second")) && called >= 1 + s.heroes.size() / 2) continue;
+            if (id.equals("anoint") && !hurt || id.equals("primium") && !buffed || (id.equals("birth") || id.equals("dead") || id.equals("rats") || id.equals("edict") || id.equals("second")) && called >= 1 + s.heroes.size() / 2) continue;
             a.ready.put(id, round + v.get("cd")
                 .getAsInt());
             Actor t = foes.get(0);
@@ -491,7 +560,7 @@ public final class Fight {
             s.log(a.name + ": " + Story.str(v, "n") + "! (" + Story.str(v, "art") + ")");
             String[] f = Story.str(v, "fx")
                 .split(" ");
-            boolean wide = "quake faith anoint mass majesty primium birth dead rats oil swap second".contains(id);
+            boolean wide = "quake faith anoint mass majesty primium birth dead rats oil swap second howl stone edict".contains(id);
             s.fx("k", "power", "id", a.id, "to", wide ? -1 : t.id, "s", f[0], "c", Integer.parseInt(f[1], 16), "big", true);
             unleash(a, t, id, foes);
             return true;
@@ -602,6 +671,25 @@ public final class Fight {
                 break;
             case "dead":
                 add(s.call(a, "shade"));
+                break;
+            case "howl":
+                for (Actor q : foes) if (!stands(q, "Воля", 2)) {
+                    q.hero.buff("fear", 2);
+                    s.log(q.name + " хочет бежать. Просто бежать.");
+                }
+                break;
+            case "stone":
+                a.guard = 3;
+                break;
+            case "carve":
+                if (!stands(t, "Сила", 2)) {
+                    s.wound(t, pow(a, 2), true, a);
+                    t.hero.buff("weak", 2);
+                    s.sync(t.hero);
+                }
+                break;
+            case "edict":
+                for (int i = 0; i <= s.heroes.size() / 4; i++) add(s.call(a, "court"));
                 break;
             case "rats":
                 add(s.call(a, "ratghoul"));
@@ -741,6 +829,7 @@ public final class Fight {
         a.face(b.x, b.z);
         int n = strike(s, a, b, dice, more, pierce, how);
         if (n < 0) act = bonus = 0;
+        if (b == s.ward) return n;
         if (b.side == Actor.NEUTRAL && !a.beast) s.hostile(b);
         add(b);
         return n;
@@ -801,13 +890,17 @@ public final class Fight {
         String base = held != null ? held.base : a.look.split("[,.]")[0];
         boolean whole = a.claws || a.beast || how.equals("feed") || how.equals("claw") || shot && Gear.burns(base) || b.human && (shot || Gear.cuts(base));
         if (r.messy && h != null) s.seen(a, "расправу", 12);
+        String kind = a.claws || a.beast || how.equals("feed") || how.equals("claw") ? "" : shot && Gear.burns(base) ? "fire" : shot ? "gun" : how.equals("throw") || Gear.cuts(base) ? "blade" : h != null && held == null ? "fist" : "blunt";
+        float skin = Session.through(b, kind);
         s.later(shot ? 4 : 8, () -> {
             if (shot) s.fx("k", "shot", "id", a.id, "to", b.id, "miss", n <= 0);
             if (n <= 0) {
                 s.fx("k", "miss", "id", b.id);
                 return;
             }
-            int dmg = Math.round((n + (a.beast ? h == null ? a.damage + 2 : 3 + h.level / 3 : (shot ? a.shot : a.damage) + (a.claws ? 2 : 0)) + more + dark + (r.messy ? 1 : 0)) * a.force) - (pierce || a.claws ? 0 : Math.max(0, b.armor - thin));
+            int sure = h == null || a.beast ? n : Math.min(n, Session.SOFT) + Math.max(0, n - Session.SOFT + 1) / 2;
+            int dmg = Math.round((sure + (a.beast ? h == null ? a.damage + 2 : 3 + h.level / 3 : (shot ? a.shot : a.damage) + (a.claws ? 2 : 0)) + more + dark + (r.messy ? 1 : 0)) * a.force * skin) - (pierce || a.claws ? 0 : Math.max(0, b.armor - thin));
+            if (h != null) s.feel(b, kind, skin);
             s.wound(b, dmg, whole, a);
             if (h != null && !shot && h.bonus("leech") > 0 && !a.down && a.hp < a.max) s.damage(a, -h.bonus("leech"), null);
         });
@@ -945,7 +1038,7 @@ public final class Fight {
                         s.fx("k", "fire", "x", x, "z", z);
                         for (Actor q : new ArrayList<>(s.actors)) if (!q.down && q.dist(x, z) < 2.6 && s.scene.open(x, z, q.x, q.z) && !"marcus".equals(q.key)) {
                             s.hostile(q);
-                            s.damage(q, q.human ? 4 : 5, me);
+                            s.burn(q, q.human ? 4 : 5, me);
                         }
                     });
                 }
@@ -1064,9 +1157,11 @@ public final class Fight {
                         return;
                     }
                     bonus--;
-                    daze(to, 1);
                     me.face(to.x, to.z);
-                    s.log(me.name + ": «Стой». " + to.name + " не в силах пошевелиться.");
+                    if (mind(to)) {
+                        daze(to, 1);
+                        s.log(me.name + ": «Стой». " + to.name + " не в силах пошевелиться.");
+                    }
             }
             s.pay(h, i);
             s.sync(h);
@@ -1100,7 +1195,7 @@ public final class Fight {
                 Session.Roll r = s.roll(h, h.name, "Помешательство: Смекалка", me.wit + h.prof[4], 2);
                 if (r.beast && s.beast(h)) break;
                 s.fx("k", "disc", "id", me.id, "clan", 1, "to", to.id);
-                if (r.won && daze(to, 0)) {
+                if (r.won && mind(to) && daze(to, 0)) {
                     to.mad = true;
                     s.log(to.name + " смеётся и видит врагов повсюду.");
                 } else s.damage(to, 1, me);
@@ -1242,7 +1337,7 @@ public final class Fight {
                 Session.Roll r = s.roll(h, h.name, "Сглаз: Смекалка", me.wit + h.prof[4], 2);
                 to.scared = 2;
                 if (r.beast && s.beast(h)) return;
-                if (r.won && daze(to, 0)) to.mad = true;
+                if (r.won && mind(to) && daze(to, 0)) to.mad = true;
                 break;
             }
             case "akimbo":
@@ -1305,14 +1400,14 @@ public final class Fight {
                 s.anim(me, "cast");
                 Session.Roll r = s.roll(h, h.name, "Гипноз: " + (me.wit > me.cha ? "Смекалка" : "Харизма"), Math.max(me.wit, me.cha) + h.prof[4], 2);
                 if (r.beast && s.beast(h)) break;
-                if (r.won && daze(to, 2)) s.log(to.name + " смотрит в пустоту и ждёт приказа.");
+                if (r.won && mind(to) && daze(to, 2)) s.log(to.name + " смотрит в пустоту и ждёт приказа.");
                 break;
             }
             case "entrance": {
                 s.anim(me, "cast");
                 Session.Roll r = s.roll(h, h.name, "Очарование: Харизма", me.cha + h.prof[4], 2);
                 if (r.beast && s.beast(h)) break;
-                if (r.won && daze(to, 0)) {
+                if (r.won && mind(to) && daze(to, 0)) {
                     to.charm = true;
                     s.log(to.name + " заслоняет собой того, кого любит. Любит вас.");
                 }

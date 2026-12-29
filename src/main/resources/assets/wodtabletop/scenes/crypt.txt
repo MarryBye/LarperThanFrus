@@ -1,5 +1,5 @@
 # below the wine cellar of the Prince: barrels, a gate, a hall with a chained sarcophagus
-size 40 46
+size 72 78
 spawn 20 41
 fog .04 .02 .03 9 22
 ambient .2 .16 .18
@@ -8,9 +8,11 @@ floor stone 12 26 28 44
 floor stone 16 20 24 26
 floor stone 8 3 32 20
 floor carpet 18 5 22 26 .01
-wall stone 12 44 28 44 4
+wall stone 12 44 14.25 44 4
+wall stone 15.75 44 28 44 4
 wall stone 12 26 12 44 4
-wall stone 28 26 28 44 4
+wall stone 28 26 28 35.25 4
+wall stone 28 36.75 28 44 4
 wall stone 12 26 16 26 4
 wall stone 24 26 28 26 4
 wall stone 16 20 16 26 4
@@ -21,7 +23,8 @@ wall stone 16 23 19.25 23 4
 wall stone 20.75 23 24 23 4
 wall gothic 8 3 32 3 5
 wall stone 8 3 8 20 5
-wall stone 32 3 32 20 5
+wall stone 32 3 32 11.25 5
+wall stone 32 12.75 32 20 5
 door cr_gate metal 20 23 x | Решётка
 exit exit_crypt trapdoor 24.6 42 | Ступени наверх
 prop barrel 13 30
@@ -62,3 +65,512 @@ light 20 2.6 24.6 1 .5 .2 6 4
 light 20 3.4 8 1 .15 .1 9 3
 light 12 3 12 .9 .45 .25 7 4
 light 28 3 12 .9 .45 .25 7 4
+floor stone 32.15 10.8 36 13.2 0
+wall stone 32.15 10.8 36 10.8 3 0
+wall stone 32.15 13.2 36 13.2 3 0
+floor stone 28.15 34.8 33 37.2 0
+wall stone 28.15 34.8 33 34.8 3 0
+wall stone 28.15 37.2 33 37.2 3 0
+floor stone 13.8 44.15 16.2 50 0
+wall stone 13.8 44.15 13.8 50 3 0
+wall stone 16.2 44.15 16.2 50 3 0
+floor stone 36 10.7 70 13.3 0
+floor stone 36 3 47.33 10.7 0
+door d_crypt1 wood 39.44 10.7 x | Усыпальница
+floor planks 47.33 3 58.67 10.7 0
+door d_crypt2 wood 51.72 10.7 x | Библиотека
+wall stone 47.33 3 47.33 6.05 3.2 0
+wall stone 47.33 7.65 47.33 10.7 3.2 0
+floor stone 58.67 3 70 10.7 0
+door d_crypt3 wood 63.44 10.7 x | Усыпальница
+wall stone 58.67 3 58.67 10.7 3.2 0
+floor stone 36 13.3 47.33 21 0
+door d_crypt4 wood 41.83 13.3 x | Погреб
+floor stone 47.33 13.3 58.67 21 0
+door d_crypt5 wood 53.72 13.3 x | Молельня
+wall stone 47.33 13.3 47.33 16.35 3.2 0
+wall stone 47.33 17.95 47.33 21 3.2 0
+floor metal 58.67 13.3 70 21 0
+door d_crypt6 metal 64.81 13.3 x | Оружейная
+wall stone 58.67 13.3 58.67 21 3.2 0
+wall stone 36 10.7 38.69 10.7 3.2 0
+wall stone 40.19 10.7 50.97 10.7 3.2 0
+wall stone 52.47 10.7 62.69 10.7 3.2 0
+wall stone 64.19 10.7 70 10.7 3.2 0
+wall stone 36 13.3 41.08 13.3 3.2 0
+wall stone 42.58 13.3 52.97 13.3 3.2 0
+wall stone 54.47 13.3 64.06 13.3 3.2 0
+wall stone 65.56 13.3 70 13.3 3.2 0
+wall stone 36 3 70 3 3.4 0
+wall stone 36 21 70 21 3.4 0
+wall stone 36 3 36 11 3.4 0
+wall stone 36 13 36 21 3.4 0
+wall stone 70 3 70 21 3.4 0
+light 40 2.6 12 .7 .65 .5 5.5 0
+light 48 2.6 12 .7 .65 .5 5.5 0
+light 56 2.6 12 .7 .65 .5 5.5 0
+light 64 2.6 12 .7 .65 .5 5.5 0
+prop statue 38.53 3.72 0 
+prop candles 40.15 3.42 0 
+prop coffin 41.55 4.22 0 
+prop coffin 45.06 4.22 0 
+prop candles 37.18 10.28 180 
+prop coffin 42.49 9.48 180 
+prop statue 44.13 9.98 180 
+prop candles 45.55 10.28 180 
+prop candles 36.42 9.41 90 
+prop statue 46.61 9.34 -90 
+light 41.67 2.7 6.85 .7 .4 .25 8.5 1
+obj s_crypt4 coffin 43.11 4.22 0 | Незакрытый гроб
+foe g1 elders 41.67 6.85 0 39.44 12
+prop shelf 49.14 3.47 0 
+prop shelf 52.04 3.47 0 
+prop desk 54.75 3.62 0 
+prop shelf 56.94 3.47 0 
+prop shelf 55.65 10.23 180 
+prop shelf 47.8 4.55 90 
+prop desk 58.05 7.11 -90 
+prop table 50.38 7.04 90 
+prop rug 55.27 7.51 90 
+light 53 2.7 6.85 .9 .6 .3 8.5 0
+prop coffin 59.78 4.22 0 
+prop candles 62.18 3.42 0 
+prop coffin 63.48 4.22 0 
+prop rubble 65.14 3.82 0 
+prop statue 68.89 3.72 0 
+prop coffin 61.66 9.48 180 
+prop coffin 65.3 9.48 180 
+prop statue 66.49 9.98 180 
+prop candles 68.25 10.28 180 
+prop coffin 59.89 6.44 90 
+prop candles 59.09 9.66 90 
+prop rubble 69.18 6.09 -90 
+prop coffin 68.78 8.08 -90 
+prop statue 69.28 9.76 -90 
+light 64.33 2.7 6.85 .7 .4 .25 8.5 0
+prop winerack 37.5 13.82 0 
+prop barrel 39.4 13.87 0 
+prop shelf 45.92 13.77 0 
+prop winerack 37.59 20.48 180 
+prop barrel 39.19 20.43 180 
+prop crate 40.32 20.23 180 
+prop winerack 42.19 20.48 180 
+prop shelf 44.35 20.53 180 
+prop crate 36.77 16.15 90 
+prop winerack 36.52 18.11 90 
+prop winerack 46.81 19.62 -90 
+prop barrel 44.22 18.13 0 
+light 41.67 2.7 17.15 .8 .5 .2 8.5 0
+foe g1 ratghoul 41.67 17.15 0 41.83 12
+foe g1 ratghoul 42.57 17.15 90 41.83 12
+prop altar 51.57 14.02 0 
+prop statue 55.71 14.02 0 
+prop candles 57.04 13.72 0 
+prop candles 49.39 20.58 180 
+prop statue 51.17 20.28 180 
+prop candles 52.93 20.58 180 
+prop altar 54.85 20.28 180 
+prop statue 48.05 14.49 90 
+prop cross 47.75 19.18 90 
+prop candles 47.75 20.14 90 
+prop candles 58.25 16.09 -90 
+prop altar 57.95 17.98 -90 
+prop pew 53.12 17.44 0 
+light 53 2.7 17.15 .9 .6 .3 8.5 0
+obj s_crypt5 crate 57 20.23 180 | Ящик для пожертвований
+prop shelf 61.17 13.77 0 
+prop crate 62.87 14.07 0 
+prop locker 68.24 13.82 0 
+prop crate 59.85 20.23 180 
+prop locker 61.24 20.48 180 
+prop workbench 62.81 20.33 180 
+prop locker 64.68 20.48 180 
+prop shelf 66.33 20.53 180 
+prop crate 68.13 20.23 180 
+prop locker 69.3 20.48 180 
+prop workbench 59.34 14.77 90 
+prop locker 59.19 16.83 90 
+prop shelf 59.14 18.34 90 
+prop locker 69.48 14.17 -90 
+prop locker 69.48 17.38 -90 
+prop crate 66.17 16.49 90 
+light 64.33 2.7 17.15 .7 .7 .8 8.5 0
+floor stone 33 34.7 70 37.3 0
+floor stone 33 26 45.33 34.7 0
+door d_crypt7 wood 36.85 34.7 x | Усыпальница
+floor stone 45.33 26 57.67 34.7 0
+door d_crypt8 wood 49.74 34.7 x | Усыпальница
+wall stone 45.33 26 45.33 34.7 3.2 0
+floor planks 57.67 26 70 34.7 0
+door d_crypt9 metal 66.17 34.7 x | Архив
+wall stone 57.67 26 57.67 34.7 3.2 0
+floor concrete 33 37.3 45.33 46 0
+door d_crypt10 wood 39.3 37.3 x | Камера
+floor stone 45.33 37.3 57.67 46 0
+door d_crypt11 wood 49.9 37.3 x | Погреб
+wall stone 45.33 37.3 45.33 46 3.2 0
+floor stone 57.67 37.3 70 46 0
+door d_crypt12 wood 61.51 37.3 x | Усыпальница
+wall stone 57.67 37.3 57.67 46 3.2 0
+wall stone 33 34.7 36.1 34.7 3.2 0
+wall stone 37.6 34.7 48.99 34.7 3.2 0
+wall stone 50.49 34.7 65.42 34.7 3.2 0
+wall stone 66.92 34.7 70 34.7 3.2 0
+wall stone 33 37.3 38.55 37.3 3.2 0
+wall stone 40.05 37.3 49.15 37.3 3.2 0
+wall stone 50.65 37.3 60.76 37.3 3.2 0
+wall stone 62.26 37.3 70 37.3 3.2 0
+wall stone 33 26 70 26 3.4 0
+wall stone 33 46 70 46 3.4 0
+wall stone 33 26 33 35 3.4 0
+wall stone 33 37 33 46 3.4 0
+wall stone 70 26 70 46 3.4 0
+light 37 2.6 36 .7 .65 .5 5.5 0
+light 45 2.6 36 .7 .65 .5 5.5 1
+light 53 2.6 36 .7 .65 .5 5.5 0
+light 61 2.6 36 .7 .65 .5 5.5 1
+prop statue 35.36 26.72 0 
+prop candles 37.09 26.42 0 
+prop rubble 40.07 26.82 0 
+prop coffin 42.16 27.22 0 
+prop statue 43.39 26.72 0 
+prop candles 44.63 26.42 0 
+prop coffin 34.09 33.48 180 
+prop statue 39.6 33.98 180 
+prop candles 41.25 34.28 180 
+prop coffin 43.01 33.48 180 
+prop statue 33.72 28.4 90 
+prop coffin 34.22 31.74 90 
+prop statue 44.61 28.57 -90 
+prop candles 44.91 30.1 -90 
+prop coffin 44.11 31.47 -90 
+prop rubble 44.51 33.45 -90 
+prop sarcophagus 39.45 30.52 0 
+light 39.17 2.7 30.35 .7 .4 .25 9 0
+obj s_crypt6 coffin 34.22 30.02 90 | Незакрытый гроб
+prop statue 47.9 26.72 0 
+prop coffin 51.01 27.22 0 
+prop rubble 52.89 26.82 0 
+prop coffin 54.83 27.22 0 
+prop statue 56.11 26.72 0 
+prop candles 46.36 34.28 180 
+prop coffin 48.07 33.48 180 
+prop coffin 52.11 33.48 180 
+prop statue 53.66 33.98 180 
+prop candles 55.43 34.28 180 
+prop coffin 56.92 33.48 180 
+prop rubble 46.15 27.39 90 
+prop coffin 46.55 29.53 90 
+prop statue 46.05 31.22 90 
+prop coffin 56.45 29.44 -90 
+prop statue 56.95 31.09 -90 
+light 51.5 2.7 30.35 .7 .4 .25 9 1
+foe bones gargoyle 51.5 30.35 0 49.74 36
+prop shelf 59.56 26.47 0 
+prop shelf 63.9 26.47 0 
+prop shelf 68.64 26.47 0 
+prop shelf 59.53 34.23 180 
+prop cabinet 61.23 34.18 180 
+prop shelf 63.24 34.23 180 
+prop cabinet 58.19 27.19 90 
+prop shelf 58.14 29.58 90 
+prop cabinet 58.19 31.37 90 
+prop shelf 58.14 33.16 90 
+prop shelf 69.53 27.88 -90 
+prop cabinet 69.48 29.73 -90 
+prop shelf 69.53 32.01 -90 
+prop shelf 63.3 31.49 0 
+prop shelf 61.57 29.29 0 
+light 63.83 2.7 30.35 .7 .6 .4 9 0
+obj s_crypt7 cabinet 67.98 34.18 180 | Ящик картотеки
+prop bed 34.38 38.52 0 
+prop toilet 35.63 37.87 0 
+prop cage 37.05 38.12 0 
+prop toilet 41.34 37.87 0 
+prop bed 34.11 44.78 180 
+prop toilet 35.2 45.43 180 
+prop cage 36.36 45.18 180 
+prop graffiti 38.08 45.68 180 
+prop bed 39.64 44.78 180 
+prop toilet 40.79 45.43 180 
+prop cage 42.15 45.18 180 
+prop toilet 33.57 40.27 90 
+prop cage 33.82 41.91 90 
+prop graffiti 33.32 43.99 90 
+prop toilet 44.76 38.33 -90 
+prop cage 44.51 39.93 -90 
+prop graffiti 45.01 41.85 -90 
+prop bed 44.11 43.62 -90 
+prop toilet 44.76 44.96 -90 
+light 39.17 2.7 41.65 .4 .5 .5 9 0
+foe bones ratghoul 39.17 41.65 0 39.3 36
+prop winerack 47.22 37.82 0 
+prop winerack 52.3 37.82 0 
+prop shelf 54.79 37.77 0 
+prop barrel 46.33 45.43 180 
+prop crate 47.85 45.23 180 
+prop winerack 50.16 45.48 180 
+prop shelf 52.87 45.53 180 
+prop winerack 55.7 45.48 180 
+prop crate 46.1 38.7 90 
+prop winerack 45.85 41.04 90 
+prop shelf 45.8 43.44 90 
+prop barrel 57.1 38.37 -90 
+prop crate 56.9 39.94 -90 
+prop winerack 57.15 41.85 -90 
+prop barrel 49.84 42.1 90 
+light 51.5 2.7 41.65 .8 .5 .2 9 1
+obj s_crypt8 crate 56.9 44.05 -90 | Ящик вина
+prop coffin 58.74 38.52 0 
+prop coffin 63.38 38.52 0 
+prop rubble 65.28 38.12 0 
+prop coffin 67.18 38.52 0 
+prop statue 68.44 38.02 0 
+prop coffin 58.75 44.78 180 
+prop rubble 60.84 45.18 180 
+prop coffin 62.92 44.78 180 
+prop statue 64.53 45.28 180 
+prop candles 65.77 45.58 180 
+prop coffin 67.33 44.78 180 
+prop rubble 68.85 45.18 180 
+prop candles 58.09 41.01 90 
+prop coffin 58.89 42.56 90 
+prop candles 69.58 41.52 -90 
+prop coffin 68.78 43.11 -90 
+light 63.83 2.7 41.65 .7 .4 .25 9 0
+foe bones elders 63.83 41.65 0 61.51 36
+foe bones elders 64.73 41.65 90 61.51 36
+floor stone 5 61.2 60 63.8 0
+floor gravel 5 50 18.75 61.2 0
+door d_crypt13 wood 13.51 61.2 x | Нора
+floor stone 18.75 50 32.5 61.2 0
+door d_crypt14 wood 26.76 61.2 x | Усыпальница
+wall stone 18.75 50 18.75 61.2 3.2 0
+floor stone 32.5 50 46.25 61.2 0
+door d_crypt15 wood 37.25 61.2 x | Молельня
+wall stone 32.5 50 32.5 61.2 3.2 0
+floor stone 46.25 50 60 61.2 0
+door d_crypt16 wood 54.4 61.2 x | Погреб
+wall stone 46.25 50 46.25 61.2 3.2 0
+floor concrete 5 63.8 16 75 0
+door d_crypt17 wood 9.67 63.8 x | Камера
+floor gravel 16 63.8 27 75 0
+wall stone 16 63.8 16 68.6 3.2 0
+wall stone 16 70.2 16 75 3.2 0
+floor tile 27 63.8 38 75 0
+door d_crypt18 metal 32.23 63.8 x | Операционная
+wall stone 27 63.8 27 75 3.2 0
+floor stone 38 63.8 49 75 0
+door d_crypt19 wood 44.64 63.8 x | Усыпальница
+wall stone 38 63.8 38 75 3.2 0
+floor planks 49 63.8 60 75 0
+door d_crypt20 wood 53.31 63.8 x | Библиотека
+wall stone 49 63.8 49 75 3.2 0
+wall stone 5 61.2 12.76 61.2 3.2 0
+wall stone 14.26 61.2 26.01 61.2 3.2 0
+wall stone 27.51 61.2 36.5 61.2 3.2 0
+wall stone 38 61.2 53.65 61.2 3.2 0
+wall stone 55.15 61.2 60 61.2 3.2 0
+wall stone 5 63.8 8.92 63.8 3.2 0
+wall stone 10.42 63.8 21.01 63.8 3.2 0
+wall stone 23.01 63.8 31.48 63.8 3.2 0
+wall stone 32.98 63.8 43.89 63.8 3.2 0
+wall stone 45.39 63.8 52.56 63.8 3.2 0
+wall stone 54.06 63.8 60 63.8 3.2 0
+wall stone 5 50 14 50 3.4 0
+wall stone 16 50 60 50 3.4 0
+wall stone 5 75 60 75 3.4 0
+wall stone 5 50 5 75 3.4 0
+wall stone 60 50 60 75 3.4 0
+light 9 2.6 62.5 .7 .65 .5 5.5 0
+light 17 2.6 62.5 .7 .65 .5 5.5 0
+light 25 2.6 62.5 .7 .65 .5 5.5 0
+light 33 2.6 62.5 .7 .65 .5 5.5 0
+light 41 2.6 62.5 .7 .65 .5 5.5 0
+light 49 2.6 62.5 .7 .65 .5 5.5 0
+light 57 2.6 62.5 .7 .65 .5 5.5 0
+prop rubble 6.45 50.82 0 
+prop barrel 8.3 50.57 0 
+prop rubble 9.75 50.82 0 
+prop barrel 17.44 50.57 0 
+prop trash 8.3 60.53 180 
+prop pipes 10.3 60.78 180 
+prop rubble 16.04 60.38 180 
+prop trash 17.93 60.53 180 
+prop pipes 5.42 51.65 90 
+prop rubble 5.82 53.66 90 
+prop rubble 5.82 57.18 90 
+prop trash 5.67 58.77 90 
+prop barrel 18.18 53.24 -90 
+prop rubble 17.93 55.1 -90 
+prop trash 18.08 57.07 -90 
+prop rubble 12.99 55.05 90 
+light 11.88 2.7 55.6 .4 .6 .4 9 0
+obj s_crypt9 crate 5.89 60.43 180 | Гнездо из тряпья
+foe low ratghoul 11.88 55.6 0 13.51 62.5
+prop coffin 20.15 51.22 0 
+prop statue 21.3 50.72 0 
+prop coffin 24.64 51.22 0 
+prop rubble 26.13 50.82 0 
+prop coffin 27.77 51.22 0 
+prop rubble 20.13 60.38 180 
+prop coffin 22.14 59.98 180 
+prop statue 23.94 60.48 180 
+prop rubble 28.88 60.38 180 
+prop coffin 30.91 59.98 180 
+prop candles 19.17 52.45 90 
+prop rubble 19.57 55.48 90 
+prop coffin 19.97 57.22 90 
+prop statue 19.47 58.96 90 
+prop coffin 31.28 51.23 -90 
+prop rubble 31.68 53.35 -90 
+prop coffin 31.28 55.04 -90 
+prop statue 31.78 56.59 -90 
+prop candles 32.08 57.88 -90 
+prop sarcophagus 27.25 55.69 0 
+light 25.63 2.7 55.6 .7 .4 .25 9 0
+obj s_crypt10 coffin 29.19 51.22 0 | Незакрытый гроб
+prop statue 33.64 50.72 0 
+prop candles 34.78 50.42 0 
+prop altar 36.8 50.72 0 
+prop cross 38.33 50.42 0 
+prop candles 39.31 50.42 0 
+prop candles 42.29 50.42 0 
+prop altar 43.93 50.72 0 
+prop candles 33.6 60.78 180 
+prop statue 34.68 60.48 180 
+prop cross 39.68 60.78 180 
+prop candles 41.21 60.78 180 
+prop statue 42.32 60.48 180 
+prop candles 43.54 60.78 180 
+prop candles 32.92 52 90 
+prop statue 33.22 53.26 90 
+prop candles 32.92 54.51 90 
+prop altar 33.22 56.14 90 
+prop cross 32.92 57.77 90 
+prop candles 32.92 59.22 90 
+prop candles 45.83 50.99 -90 
+prop altar 45.53 53.05 -90 
+prop cross 45.83 54.82 -90 
+prop candles 45.83 55.95 -90 
+prop statue 45.53 57.18 -90 
+prop pew 38.12 56.51 90 
+prop pew 35.63 55.16 90 
+prop pew 41.01 54.68 0 
+light 39.38 2.7 55.6 .9 .6 .3 9 0
+obj s_crypt11 crate 45.48 58.78 -90 | Ящик для пожертвований
+foe low cultist 39.38 55.6 0 37.25 62.5
+foe low cultist 40.27 55.6 90 37.25 62.5
+prop winerack 48 50.52 0 
+prop barrel 50.09 50.57 0 
+prop winerack 53.34 50.52 0 
+prop winerack 58.63 50.52 0 
+prop barrel 47.23 60.63 180 
+prop crate 48.82 60.43 180 
+prop winerack 50.68 60.68 180 
+prop barrel 57.76 60.63 180 
+prop shelf 46.72 54.33 90 
+prop winerack 46.77 57.05 90 
+prop barrel 46.82 58.71 90 
+prop shelf 59.53 54.42 -90 
+prop winerack 59.48 56.57 -90 
+prop barrel 59.43 58.09 -90 
+prop crate 59.23 59.4 -90 
+prop barrel 50.74 54.18 90 
+light 53.13 2.7 55.6 .8 .5 .2 9 0
+prop bed 6.08 65.02 0 
+prop toilet 7.35 64.37 0 
+prop bed 12.34 65.02 0 
+prop toilet 13.69 64.37 0 
+prop cage 15.08 64.62 0 
+prop graffiti 6.39 74.68 180 
+prop bed 8.1 73.78 180 
+prop cage 10.66 74.18 180 
+prop graffiti 12.52 74.68 180 
+prop bed 14.18 73.78 180 
+prop graffiti 5.32 66.86 90 
+prop bed 6.22 68.83 90 
+prop toilet 5.57 69.99 90 
+prop cage 5.82 71.63 90 
+prop graffiti 5.32 73.21 90 
+prop cage 15.18 66.37 -90 
+light 10.5 2.7 69.4 .4 .5 .5 9 0
+obj s_crypt12 crate 15.23 71.53 -90 | Тюремный матрас
+prop barrel 18.93 64.37 0 
+prop pipes 24.6 64.22 0 
+prop barrel 16.99 74.43 180 
+prop trash 20.06 74.33 180 
+prop rubble 24.37 74.18 180 
+prop barrel 25.99 74.43 180 
+prop rubble 16.82 65.29 90 
+prop trash 16.67 67.46 90 
+prop trash 26.33 64.9 -90 
+prop pipes 26.58 66.83 -90 
+prop rubble 26.18 68.87 -90 
+prop barrel 26.43 70.57 -90 
+prop rubble 26.18 72.31 -90 
+prop rubble 19.77 69.54 90 
+light 21.5 2.7 69.4 .4 .6 .4 9 1
+prop monitor 29.57 64.32 0 
+prop drip 30.55 64.22 0 
+prop monitor 36.22 64.32 0 
+prop drip 37.52 64.22 0 
+prop sink 28.21 74.48 180 
+prop cabinet 29.88 74.48 180 
+prop cabinet 31.33 74.48 180 
+prop monitor 33.04 74.48 180 
+prop drip 34.03 74.58 180 
+prop sink 34.99 74.48 180 
+prop cabinet 36.39 74.48 180 
+prop cabinet 27.52 64.85 90 
+prop monitor 27.52 66.6 90 
+prop drip 27.42 67.42 90 
+prop sink 27.52 68.19 90 
+prop cabinet 27.52 69.59 90 
+prop monitor 27.52 72.7 90 
+prop drip 27.42 73.75 90 
+prop cabinet 37.48 66.64 -90 
+prop monitor 37.48 68.06 -90 
+prop drip 37.58 68.85 -90 
+prop sink 37.48 70.09 -90 
+prop cabinet 37.48 71.7 -90 
+prop optable 34.9 71.68 0 
+prop optable 30.79 69.06 90 
+light 32.5 2.7 69.4 .8 1 1 9 0
+obj s_crypt13 cabinet 27.52 70.74 90 | Стерильный шкаф
+prop coffin 39.39 65.02 0 
+prop statue 41.01 64.52 0 
+prop candles 42.73 64.22 0 
+prop coffin 47.73 65.02 0 
+prop statue 39.07 74.28 180 
+prop candles 40.4 74.58 180 
+prop coffin 41.83 73.78 180 
+prop rubble 43.76 74.18 180 
+prop statue 47.37 74.28 180 
+prop statue 38.72 70.08 90 
+prop candles 38.42 71.41 90 
+prop statue 48.28 66.85 -90 
+prop coffin 47.78 69.55 -90 
+prop rubble 48.18 71.05 -90 
+prop coffin 47.78 73.14 -90 
+prop sarcophagus 42.65 68.05 90 
+light 43.5 2.7 69.4 .7 .4 .25 9 0
+obj s_crypt14 coffin 46.08 73.78 180 | Незакрытый гроб
+foe low gargoyle 43.5 69.4 0 44.64 62.5
+prop shelf 50.84 64.27 0 
+prop desk 55.47 64.42 0 
+prop shelf 57.92 64.27 0 
+prop painting 50.39 74.68 180 
+prop shelf 52.31 74.53 180 
+prop shelf 55.07 74.53 180 
+prop shelf 57.62 74.53 180 
+prop shelf 49.47 65.33 90 
+prop painting 49.32 67.77 90 
+prop desk 59.38 65.27 -90 
+prop shelf 59.53 67.42 -90 
+prop painting 59.68 69.44 -90 
+prop shelf 59.53 71.54 -90 
+prop table 51.6 70.11 0 
+prop rug 56.06 67.1 90 
+light 54.5 2.7 69.4 .9 .6 .3 9 0
+obj s_crypt15 shelf 49.47 71.03 90 | Книга с вырезанной серединой

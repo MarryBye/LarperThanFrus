@@ -28,6 +28,9 @@ final class Models {
             "midwife|ff2020,lips|f4eeea|veil 5a0c14|velvet e0d0c4|6a5a54|.95 c8b8ac|1.28 .9 -4|pearls claws", "nun|705030,lips|e4c8b4|veil 24222c|cloth 34323c|1e1c24|.95 302e38|1 .95 4|pearls", "giovanni|8a7030,beard|d8c4b0|slick 8a8680|suit 24222a|1a181e|.6 3a2228|1.02 .95 8|cane glassesclear",
             "hound|c02020,scar,fangs|cfc0b8|buzz 1a1210|leather 2a2024|241e22|.6 3a1c20|1.12 1.12 14|chain boots", "archon|a08040,scar|e0d8d0|slick 8a8a90|suit 1c1c22|16161a|.95 14141a|1.1 1 -2|rose", "agent|c0d8ff|d8ccc4|short 3a3a3e|suit 5c6068|44484e|.3 5c6068|1.04 .95 -2|glassesclear earpiece",
             "civ1|70604a|d0a890|short 3a2e26|cloth 4a5a6a|2a3038|.4 3c4856|1 1 5|-", "civ2|6080a0,lips|e4c4b0|long 5a3420|cloth b05a50|2a2a38|.7 a04a48|.95 .82 0|scarf", "civ3|507050|b88c70|cap c04a20|cloth c07028|30343c|- 0|1 .95 4|boots", "civ4|806a50,beard|a88874|wild 7a766c|cloth 5a5648|3a362e|.75 4c4638|.97 1.08 20|scarf",
+            "police|506070|d0a890|cap 1c2a4a|cloth 24365c|1c2438|- 0|1.03 1.05 2|earpiece gun lamp", "gargoyle|ff5020,fangs|7c7e84|none 0|stone 9a9ca4|7e8088|- 0|1.24 1.5 18|claws tail horns wings", "lupine|ffb020|6a5a48|mane 3e3226|fur 5a4a38|4a3c2e|- 0|1.4 1.35 30|claws tail ears snout",
+            "orderly|808070,stitches|b0a088|buzz 2a2620|cloth d4dcd4|c4ccc6|- 0|1.12 1.25 12|apron", "surgeon|ff60a0,stitches,lips|e4d0c8|balding c0a8a0|cloth 8ab0a0|3a4a48|.9 9cc0b0|1.1 .8 16|glassesclear apron claws", "risen|c0d0c0,stitches|94a08c|wild 5a584a|cloth 5a5e50|3a3c34|.4 505448|.98 .84 24|-",
+            "court|e0b040|dcd0cc|slick 1a1418|armor 3a1a26|1e161c|.7 5a1a28|1.08 1.12 0|rose", "sheriff|ff2020,scar,beard|cfc4be|mane 1a1414|leather 1c181c|1a161a|.95 24161a|1.18 1.22 4|chain boots", "prince|ffd060|ece4e0|slick c8b070|velvet 6a1424|1c1218|.98 7a1a2c|1.1 .98 -3|rose pearls",
             "granny|8090a0|d8bca8|slick d0ccc8|cloth 7a4a6a|4a3a4a|.55 6a4460|.86 .95 18|pearls", "maestro|b03050|ece2dc|slick d8d4d0|velvet 5a1828|1a141a|.75 1a1218|1.06 .9 -3|rose", "conductor|607050,lips|e0c0a8|cap 2a4470|cloth 2c4878|22304a|.35 2c4878|1 .92 1|-",
             "director|e0b060,lips|e8dcd4|slick 101014|suit 5a1a2a|1a1418|.3 3a1420|1.02 .86 2|glassesclear", "kira|c050ff,scar|dcd6d8|wild 1c1a24|cloth 4a3060|2a2834|.5 5a3a70|1 .86 10|glasses scarf", "leshek|ffc020,scar,fangs|b8a898|mane 2a2018|fur 4a3e30|2c2822|.5 3e3428|1.08 1.1 18|claws boots", "barabul|101010|101010|none 0|cloth 101010|101010|- 0|1.06 .84 6|-", "firstborn|ff7010,fangs|7a3430|none 0|flesh 6a2a28|4a1c1a|- 0|1.45 1.4 24|claws tail", "watcher|101010|101010|none 0|cloth 101010|101010|- 0|1.06 .84 6|-", "starved|ff2818,fangs|b8b4ac|wild 2a2420|cloth 4a4640|302e2c|- 0|.98 .78 30|chain", "thirsty|ff3020,fangs|d0c8c4|long 1c1618|cloth 6a2030|241c20|.8 5a1a28|1 .76 16|scarf", "child|60a0ff|e8c8b4|long 6a4a2a|cloth 8a4a50|3a3a4a|.4 8a4a50|.66 .85 2|-" };
         for (String s : all) {
@@ -559,7 +562,7 @@ final class Models {
                     limb(-0.7F, 0.045F, 0.045F, -0.86F, 0.045F, 0.045F, 0, 0);
                     tex("metal");
                     color(0x34343c);
-                    limb(0.04F, 0.04F, 0.04F, -0.2F, 0.04F, 0.04F, 0, 0.08F);
+                    at(0.04F, 0.04F, 0.04F, -0.2F, 0.04F, 0.04F, 0, 0.052F);
                     break;
                 case "dragon":
                     tex("wood");
@@ -662,14 +665,22 @@ final class Models {
     private static void torso(String tex, int color, float fat) {
         tex(tex);
         color(color);
-        limb(-0.05F, 0.36F + fat, 0.25F + fat, 0.3F, 0.41F + fat, 0.27F + fat, 0, -0.01F);
-        limb(0.3F, 0.41F + fat, 0.27F + fat, 0.57F, 0.47F + fat, 0.25F + fat, 0, -0.01F);
+        at(-0.05F, 0.36F + fat, 0.25F + fat, 0.3F, 0.41F + fat, 0.27F + fat, 0, -0.01F);
+        at(0.3F, 0.41F + fat, 0.27F + fat, 0.57F, 0.47F + fat, 0.25F + fat, 0, -0.01F);
     }
 
     /** The two of something, left and right. */
     private static void pair(float x, float y0, float w0, float d0, float y1, float w1, float d1, float z) {
-        limb(y0, w0, d0, y1, w1, d1, -x, z);
-        limb(y0, w0, d0, y1, w1, d1, x, z);
+        at(y0, w0, d0, y1, w1, d1, -x, z);
+        at(y0, w0, d0, y1, w1, d1, x, z);
+    }
+
+    /** The same as a limb, but all of it stands aside, not only the upper end. */
+    private static void at(float y0, float w0, float d0, float y1, float w1, float d1, float x, float z) {
+        glPushMatrix();
+        glTranslatef(x, 0, z);
+        limb(y0, w0, d0, y1, w1, d1, 0, 0);
+        glPopMatrix();
     }
 
     /** Clothes and trinkets in the joint of the head or of the chest. */
@@ -679,43 +690,43 @@ final class Models {
             case "cap":
                 tex("cloth");
                 color(c);
-                limb(0.19F, 0.225F, 0.245F, 0.27F, 0.22F, 0.235F, 0, -0.005F);
-                limb(0.27F, 0.22F, 0.235F, 0.32F, 0.13F, 0.14F, 0, -0.01F);
-                limb(0.195F, 0.19F, 0.15F, 0.212F, 0.2F, 0.13F, 0, 0.17F);
+                at(0.19F, 0.225F, 0.245F, 0.27F, 0.22F, 0.235F, 0, -0.005F);
+                at(0.27F, 0.22F, 0.235F, 0.32F, 0.13F, 0.14F, 0, -0.01F);
+                at(0.195F, 0.19F, 0.15F, 0.212F, 0.2F, 0.13F, 0, 0.17F);
                 break;
             case "beanie":
                 tex("cloth");
                 color(c);
-                limb(0.24F, 0.222F, 0.242F, 0.33F, 0.12F, 0.13F, 0, -0.01F);
+                at(0.24F, 0.222F, 0.242F, 0.33F, 0.12F, 0.13F, 0, -0.01F);
                 color(0x8a8478);
-                limb(0.175F, 0.23F, 0.255F, 0.24F, 0.235F, 0.26F, 0, -0.005F);
-                limb(0.33F, 0.06F, 0.06F, 0.38F, 0.05F, 0.05F, 0, -0.01F);
+                at(0.175F, 0.23F, 0.255F, 0.24F, 0.235F, 0.26F, 0, -0.005F);
+                at(0.33F, 0.06F, 0.06F, 0.38F, 0.05F, 0.05F, 0, -0.01F);
                 break;
             case "tophat":
                 tex("cloth");
                 color(c);
-                limb(0.225F, 0.36F, 0.39F, 0.242F, 0.35F, 0.38F, 0, 0);
-                limb(0.242F, 0.225F, 0.245F, 0.5F, 0.25F, 0.27F, 0, 0);
+                at(0.225F, 0.36F, 0.39F, 0.242F, 0.35F, 0.38F, 0, 0);
+                at(0.242F, 0.225F, 0.245F, 0.5F, 0.25F, 0.27F, 0, 0);
                 color(0x801820);
-                limb(0.242F, 0.232F, 0.252F, 0.285F, 0.236F, 0.256F, 0, 0);
+                at(0.242F, 0.232F, 0.252F, 0.285F, 0.236F, 0.256F, 0, 0);
                 break;
             case "shades":
                 tex("white");
                 color(0x26222e);
                 pair(0.05F, 0.112F, 0.075F, 0.016F, 0.16F, 0.085F, 0.016F, 0.122F);
                 color(0x8a8a98);
-                limb(0.148F, 0.215F, 0.012F, 0.158F, 0.215F, 0.012F, 0, 0.118F);
+                at(0.148F, 0.215F, 0.012F, 0.158F, 0.215F, 0.012F, 0, 0.118F);
                 pair(0.105F, 0.146F, 0.01F, 0.2F, 0.158F, 0.01F, 0.2F, 0.02F);
                 break;
             case "gasmask":
                 tex("leather");
                 color(0x3c4034);
-                limb(-0.03F, 0.15F, 0.12F, 0.1F, 0.2F, 0.14F, 0, 0.065F);
-                limb(0.1F, 0.2F, 0.14F, 0.215F, 0.2F, 0.13F, 0, 0.065F);
-                limb(0.15F, 0.21F, 0.23F, 0.18F, 0.21F, 0.23F, 0, 0);
+                at(-0.03F, 0.15F, 0.12F, 0.1F, 0.2F, 0.14F, 0, 0.065F);
+                at(0.1F, 0.2F, 0.14F, 0.215F, 0.2F, 0.13F, 0, 0.065F);
+                at(0.15F, 0.21F, 0.23F, 0.18F, 0.21F, 0.23F, 0, 0);
                 tex("metal");
                 color(0x70746a);
-                limb(-0.05F, 0.09F, 0.1F, 0.05F, 0.1F, 0.11F, 0, 0.175F);
+                at(-0.05F, 0.09F, 0.1F, 0.05F, 0.1F, 0.11F, 0, 0.175F);
                 tex("white");
                 color(0xa8b890);
                 pair(0.05F, 0.105F, 0.06F, 0.02F, 0.165F, 0.06F, 0.02F, 0.135F);
@@ -723,16 +734,16 @@ final class Models {
             case "plague":
                 tex("leather");
                 color(0x2a2420);
-                limb(0, 0.17F, 0.12F, 0.1F, 0.205F, 0.13F, 0, 0.065F);
-                limb(0.1F, 0.205F, 0.13F, 0.23F, 0.205F, 0.13F, 0, 0.065F);
-                limb(0.225F, 0.4F, 0.42F, 0.24F, 0.38F, 0.4F, 0, 0);
-                limb(0.24F, 0.23F, 0.25F, 0.34F, 0.2F, 0.22F, 0, 0);
+                at(0, 0.17F, 0.12F, 0.1F, 0.205F, 0.13F, 0, 0.065F);
+                at(0.1F, 0.205F, 0.13F, 0.23F, 0.205F, 0.13F, 0, 0.065F);
+                at(0.225F, 0.4F, 0.42F, 0.24F, 0.38F, 0.4F, 0, 0);
+                at(0.24F, 0.23F, 0.25F, 0.34F, 0.2F, 0.22F, 0, 0);
                 tex("bone");
                 color(0xb0a088);
                 glPushMatrix();
                 glTranslatef(0, 0.07F, 0.12F);
                 glRotatef(108, 1, 0, 0);
-                limb(0, 0.11F, 0.1F, 0.3F, 0.02F, 0.02F, 0, 0);
+                at(0, 0.11F, 0.1F, 0.3F, 0.02F, 0.02F, 0, 0);
                 glPopMatrix();
                 tex("white");
                 color(0xb01820);
@@ -741,30 +752,30 @@ final class Models {
             case "crown":
                 tex("white");
                 color(0xb89040);
-                limb(0.232F, 0.225F, 0.25F, 0.272F, 0.24F, 0.265F, 0, 0);
+                at(0.232F, 0.225F, 0.25F, 0.272F, 0.24F, 0.265F, 0, 0);
                 for (int i = 0; i < 8; i++) {
                     float a = i * 0.785F;
-                    limb(0.272F, 0.04F, 0.04F, i % 2 == 0 ? 0.36F : 0.32F, 0.008F, 0.008F, (float) Math.sin(a) * 0.105F, (float) Math.cos(a) * 0.118F);
+                    at(0.272F, 0.04F, 0.04F, i % 2 == 0 ? 0.36F : 0.32F, 0.008F, 0.008F, (float) Math.sin(a) * 0.105F, (float) Math.cos(a) * 0.118F);
                 }
                 color(0x9a1020);
-                limb(0.24F, 0.03F, 0.02F, 0.266F, 0.03F, 0.02F, 0, 0.13F);
+                at(0.24F, 0.03F, 0.02F, 0.266F, 0.03F, 0.02F, 0, 0.13F);
                 break;
             case "suit":
                 torso("cloth", c, 0);
                 tex("white");
                 color(0xd8d4cc);
-                limb(0.26F, 0.05F, 0.02F, 0.56F, 0.15F, 0.02F, 0, 0.125F);
+                at(0.26F, 0.05F, 0.02F, 0.56F, 0.15F, 0.02F, 0, 0.125F);
                 color(0x8a1822);
-                limb(0.24F, 0.05F, 0.02F, 0.52F, 0.035F, 0.02F, 0, 0.138F);
+                at(0.24F, 0.05F, 0.02F, 0.52F, 0.035F, 0.02F, 0, 0.138F);
                 color(0xc0a050);
-                limb(0.06F, 0.02F, 0.02F, 0.08F, 0.02F, 0.02F, 0, 0.13F);
-                limb(0.15F, 0.02F, 0.02F, 0.17F, 0.02F, 0.02F, 0, 0.13F);
+                at(0.06F, 0.02F, 0.02F, 0.08F, 0.02F, 0.02F, 0, 0.13F);
+                at(0.15F, 0.02F, 0.02F, 0.17F, 0.02F, 0.02F, 0, 0.13F);
                 break;
             case "hoodie":
                 torso("cloth", c, 0.01F);
-                limb(0.5F, 0.34F, 0.22F, 0.64F, 0.3F, 0.16F, 0, -0.1F);
+                at(0.5F, 0.34F, 0.22F, 0.64F, 0.3F, 0.16F, 0, -0.1F);
                 color(0x2a2628);
-                limb(0.02F, 0.24F, 0.02F, 0.15F, 0.19F, 0.02F, 0, 0.135F);
+                at(0.02F, 0.24F, 0.02F, 0.15F, 0.19F, 0.02F, 0, 0.135F);
                 color(0xc8c0b0);
                 pair(0.05F, 0.4F, 0.012F, 0.02F, 0.54F, 0.012F, 0.02F, 0.13F);
                 break;
@@ -772,42 +783,47 @@ final class Models {
                 torso("coat", c, 0.05F);
                 tex("coat");
                 color(c + 0x141414);
-                limb(0.5F, 0.5F, 0.38F, 0.62F, 0.36F, 0.36F, 0, -0.02F);
-                limb(-0.08F, 0.46F, 0.35F, 0, 0.45F, 0.34F, 0, -0.01F);
+                at(0.5F, 0.5F, 0.38F, 0.62F, 0.36F, 0.36F, 0, -0.02F);
+                at(-0.08F, 0.46F, 0.35F, 0, 0.45F, 0.34F, 0, -0.01F);
                 break;
             case "robe":
                 torso("cloth", c, 0.01F);
                 tex("white");
                 color(0xe0dcd0);
-                limb(0.55F, 0.17F, 0.17F, 0.6F, 0.16F, 0.16F, 0, 0);
+                at(0.55F, 0.17F, 0.17F, 0.6F, 0.16F, 0.16F, 0, 0);
                 tex("cloth");
                 color(0x6a1820);
-                limb(0.02F, 0.38F, 0.28F, 0.08F, 0.385F, 0.285F, 0, -0.01F);
+                at(0.02F, 0.38F, 0.28F, 0.08F, 0.385F, 0.285F, 0, -0.01F);
                 break;
             case "trench":
                 torso("leather", c, 0.015F);
-                limb(0.52F, 0.36F, 0.3F, 0.67F, 0.38F, 0.27F, 0, -0.04F);
+                at(0.52F, 0.36F, 0.3F, 0.67F, 0.38F, 0.27F, 0, -0.04F);
                 tex("leather");
                 color(0x4a3a2c);
-                limb(0.02F, 0.385F, 0.295F, 0.07F, 0.39F, 0.3F, 0, -0.01F);
+                at(0.02F, 0.385F, 0.295F, 0.07F, 0.39F, 0.3F, 0, -0.01F);
                 tex("white");
                 color(0xc0a050);
-                limb(0.02F, 0.05F, 0.02F, 0.07F, 0.05F, 0.02F, 0, 0.142F);
-                limb(0.38F, 0.055F, 0.02F, 0.44F, 0.03F, 0.02F, 0.12F, 0.137F);
+                at(0.02F, 0.05F, 0.02F, 0.07F, 0.05F, 0.02F, 0, 0.142F);
+                at(0.38F, 0.055F, 0.02F, 0.44F, 0.03F, 0.02F, 0.12F, 0.137F);
                 break;
             case "scarf":
                 tex("cloth");
                 color(c);
-                limb(0.52F, 0.29F, 0.29F, 0.62F, 0.23F, 0.24F, 0, 0);
-                limb(0.12F, 0.09F, 0.025F, 0.55F, 0.08F, 0.03F, 0.08F, 0.15F);
+                at(0.52F, 0.29F, 0.29F, 0.62F, 0.23F, 0.24F, 0, 0);
+                at(0.12F, 0.09F, 0.025F, 0.55F, 0.08F, 0.03F, 0.08F, 0.15F);
                 color(0xc8c0b0);
-                limb(0.12F, 0.092F, 0.027F, 0.15F, 0.092F, 0.027F, 0.08F, 0.15F);
+                at(0.12F, 0.092F, 0.027F, 0.15F, 0.092F, 0.027F, 0.08F, 0.15F);
                 break;
             case "chain":
                 tex("white");
                 color(0xc8a040);
-                for (int i = -3; i <= 3; i++) limb(0.35F + i * i * 0.021F, 0.036F, 0.02F, 0.385F + i * i * 0.021F, 0.036F, 0.02F, i * 0.037F, 0.148F);
-                limb(0.27F, 0.06F, 0.02F, 0.35F, 0.05F, 0.02F, 0, 0.15F);
+                for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 3; i++) { // link after link up to the shoulders
+                    glPushMatrix();
+                    glTranslatef(s * i * 0.037F, 0, 0.148F);
+                    limb(0.345F + i * i * 0.021F, 0.03F, 0.02F, 0.35F + (i + 1) * (i + 1) * 0.021F, 0.03F, 0.02F, s * 0.037F, 0);
+                    glPopMatrix();
+                }
+                at(0.27F, 0.06F, 0.02F, 0.35F, 0.05F, 0.02F, 0, 0.15F);
                 break;
             case "belt":
                 glPushMatrix();
@@ -815,18 +831,18 @@ final class Models {
                 glRotatef(42, 0, 0, 1);
                 tex("leather");
                 color(0x5a3c26);
-                limb(-0.3F, 0.07F, 0.31F, 0.3F, 0.07F, 0.31F, 0, 0);
+                at(-0.3F, 0.07F, 0.31F, 0.3F, 0.07F, 0.31F, 0, 0);
                 tex("white");
                 color(0xc09040);
-                for (int i = -3; i <= 3; i++) limb(i * 0.07F - 0.015F, 0.085F, 0.03F, i * 0.07F + 0.015F, 0.085F, 0.03F, 0, 0.16F);
+                for (int i = -3; i <= 3; i++) at(i * 0.07F - 0.015F, 0.085F, 0.03F, i * 0.07F + 0.015F, 0.085F, 0.03F, 0, 0.16F);
                 glPopMatrix();
                 break;
             case "pack":
                 tex("cloth");
                 color(c);
-                limb(0.02F, 0.32F, 0.17F, 0.4F, 0.32F, 0.17F, 0, -0.21F);
-                limb(0.4F, 0.33F, 0.18F, 0.5F, 0.26F, 0.12F, 0, -0.2F);
-                limb(0.06F, 0.2F, 0.06F, 0.22F, 0.2F, 0.06F, 0, -0.31F);
+                at(0.02F, 0.32F, 0.17F, 0.4F, 0.32F, 0.17F, 0, -0.21F);
+                at(0.4F, 0.33F, 0.18F, 0.5F, 0.26F, 0.12F, 0, -0.2F);
+                at(0.06F, 0.2F, 0.06F, 0.22F, 0.2F, 0.06F, 0, -0.31F);
                 tex("leather");
                 color(0x3a2a20);
                 pair(0.14F, 0.1F, 0.045F, 0.28F, 0.56F, 0.045F, 0.27F, 0);
@@ -846,8 +862,8 @@ final class Models {
         if (wears(p, "jacket")) part("on.jacket" + hue(p, "jacket"), () -> {
             tex("leather");
             color(cloth("jacket", hue(p, "jacket")));
-            limb(-0.05F, 0.38F, 0.27F, 0.3F, 0.42F, 0.28F, 0, -0.012F);
-            limb(0.3F, 0.42F, 0.28F, 0.56F, 0.47F, 0.25F, 0, -0.012F);
+            at(-0.05F, 0.38F, 0.27F, 0.3F, 0.42F, 0.28F, 0, -0.012F);
+            at(0.3F, 0.42F, 0.28F, 0.56F, 0.47F, 0.25F, 0, -0.012F);
             tex("white");
             color(0xb8b8c0);
             for (int i = -1; i <= 1; i += 2) {
@@ -860,9 +876,9 @@ final class Models {
         if (wears(p, "coat")) part("on.coat" + hue(p, "coat"), () -> {
             tex("coat");
             color(cloth("coat", hue(p, "coat")));
-            limb(0, 0.38F, 0.27F, 0.3F, 0.42F, 0.28F, 0, -0.01F);
-            limb(0.3F, 0.42F, 0.28F, 0.56F, 0.47F, 0.25F, 0, -0.01F);
-            limb(0.52F, 0.3F, 0.27F, 0.66F, 0.34F, 0.24F, 0, -0.04F);
+            at(0, 0.38F, 0.27F, 0.3F, 0.42F, 0.28F, 0, -0.01F);
+            at(0.3F, 0.42F, 0.28F, 0.56F, 0.47F, 0.25F, 0, -0.01F);
+            at(0.52F, 0.3F, 0.27F, 0.66F, 0.34F, 0.24F, 0, -0.04F);
         });
         for (String s : BODY) if (wears(p, s)) part("on." + s + hue(p, s), () -> worn(s, hue(p, s)));
         if (wears(p, "rosary")) part("on.rosary", () -> {
@@ -880,8 +896,8 @@ final class Models {
             limb(0, 0.09F, 0.1F, 0.12F, 0.13F, 0.13F, 0, 0);
             tex("white");
             color(0x140c0c);
-            limb(0.05F, 0.03F, 0.142F, 0.08F, 0.03F, 0.142F, -0.03F, 0);
-            limb(0.05F, 0.03F, 0.142F, 0.08F, 0.03F, 0.142F, 0.03F, 0);
+            at(0.05F, 0.03F, 0.142F, 0.08F, 0.03F, 0.142F, -0.03F, 0);
+            at(0.05F, 0.03F, 0.142F, 0.08F, 0.03F, 0.142F, 0.03F, 0);
             glPopMatrix();
         });
         if (!spare.isEmpty()) { // the second weapon hangs on the back
@@ -1026,7 +1042,7 @@ final class Models {
             if (l[8].contains("apron")) {
                 tex("cloth");
                 color(0xc8c0b0);
-                limb(-0.3F, 0.32F, 0.02F, 0.34F, 0.26F, 0.02F, 0, 0.02F);
+                at(-0.3F, 0.32F, 0.02F, 0.34F, 0.26F, 0.02F, 0, 0.14F);
             }
             if (l[8].contains("camera")) {
                 tex("leather");
@@ -1040,12 +1056,29 @@ final class Models {
             if (l[8].contains("rose")) {
                 tex("white");
                 color(0x141014);
-                limb(0.44F, 0.07F, 0.27F, 0.51F, 0.07F, 0.27F, 0.12F, 0);
+                at(0.44F, 0.07F, 0.27F, 0.51F, 0.07F, 0.27F, 0.12F, 0);
             }
             if (l[8].contains("lamp")) {
                 tex("white");
                 color(0xfff6d0);
-                limb(0.46F, 0.05F, 0.27F, 0.51F, 0.05F, 0.27F, -0.13F, 0);
+                at(0.46F, 0.05F, 0.27F, 0.51F, 0.05F, 0.27F, -0.13F, 0);
+            }
+            if (l[8].contains("wings")) for (int s = -1; s <= 1; s += 2) {
+                glPushMatrix();
+                glTranslatef(s * 0.12F, 0.46F, -0.13F);
+                glRotatef(s * 28, 0, 1, 0);
+                glRotatef(-s * 48, 0, 0, 1);
+                tex("stone");
+                color(0x84868e);
+                limb(0, 0.08F, 0.07F, 0.62F, 0.05F, 0.05F, 0, -0.02F); // the arm of the wing
+                glTranslatef(0, 0.62F, -0.02F);
+                glRotatef(-s * 92, 0, 0, 1);
+                limb(0, 0.05F, 0.05F, 0.7F, 0.015F, 0.02F, 0, 0);
+                glRotatef(-s * 24, 0, 0, 1);
+                color(0x5c5a64);
+                limb(0, 0.05F, 0.02F, 0.3F, 0.34F, 0.02F, -s * 0.14F, 0);
+                limb(0.3F, 0.34F, 0.02F, 0.6F, 0.05F, 0.015F, -s * 0.14F, 0);
+                glPopMatrix();
             }
             if (l[8].contains("tail")) {
                 tex("cloth");
@@ -1358,6 +1391,31 @@ final class Models {
             limb(0, 0.04F, 0.07F, 0.2F, 0.005F, 0.01F, 0, -0.05F);
             glPopMatrix();
         }
+        if (l[8].contains("horns")) for (int s = -1; s <= 1; s += 2) {
+            color(0x4a4a50);
+            glPushMatrix();
+            glTranslatef(s * 0.07F, 0.22F, 0.03F);
+            glRotatef(-s * 34, 0, 0, 1);
+            limb(-0.02F, 0.06F, 0.07F, 0.16F, 0.045F, 0.05F, 0, -0.03F);
+            glTranslatef(0, 0.15F, -0.03F);
+            glRotatef(-38, 1, 0, 0);
+            limb(0, 0.045F, 0.05F, 0.17F, 0.008F, 0.008F, 0, 0);
+            glPopMatrix();
+        }
+        if (l[8].contains("snout")) {
+            tex("fur");
+            color(skin);
+            glPushMatrix();
+            glTranslatef(0, 0.09F, 0.07F);
+            glRotatef(84, 1, 0, 0);
+            limb(0, 0.15F, 0.13F, 0.2F, 0.08F, 0.07F, 0, 0);
+            tex("white");
+            color(0x141010);
+            limb(0.19F, 0.06F, 0.05F, 0.225F, 0.045F, 0.035F, 0, 0.02F);
+            color(0xe8e0c8);
+            for (int s = -1; s <= 1; s += 2) at(0.13F, 0.018F, 0.05F, 0.17F, 0.015F, 0.005F, s * 0.035F, -0.06F);
+            glPopMatrix();
+        }
         String[] h = l[3].split(" ");
         int c = hex(h[1]);
         tex("fur");
@@ -1365,7 +1423,7 @@ final class Models {
         switch (h[0]) {
             case "mohawk":
                 limb(0.24F, 0.05F, 0.24F, 0.4F, 0.02F, 0.3F, 0, -0.03F);
-                limb(0.08F, 0.05F, 0.05F, 0.26F, 0.05F, 0.06F, 0, -0.12F);
+                at(0.08F, 0.05F, 0.05F, 0.26F, 0.05F, 0.06F, 0, -0.12F);
                 break;
             case "wild":
                 for (int i = 0; i < 7; i++) {
@@ -1599,6 +1657,29 @@ final class Models {
                     break;
                 case "dance":
                     for (int i = 0; i < 4; i++) for (int k = 0; k < 4; k++) if ((i + k) % 2 == 0) b("white", (i + k) % 4 == 0 ? 0x701858 : 0x302070, i * 1.6 - 2.4, 0.015, k * 1.6 - 2.4, 1.5, 0.01, 1.5);
+                    break;
+                case "tv":
+                    b("white", 0x7090d0, 0, 0.62, 0.262, 0.72, 0.42, 0.01);
+                    b("white", 0xc0d0f0, 0.12, 0.7, 0.268, 0.2, 0.2, 0.01);
+                    break;
+                case "vending":
+                    b("white", 0x50c0ff, -0.12, 0.75, 0.385, 0.56, 0.95, 0.01);
+                    for (int i = 0; i < 9; i++) b("white", new int[] { 0xff5040, 0xffd040, 0x40e070 }[i % 3], -0.3 + i % 3 * 0.18, 0.84 + i / 3 * 0.3, 0.395, 0.1, 0.18, 0.01);
+                    break;
+                case "kiosk":
+                    b("white", 0xffd890, 0, 1.2, 0.755, 1.5, 0.7, 0.01);
+                    b("white", 0xff4040, 0, 2.2, 0.83, 1.9, 0.16, 0.01);
+                    break;
+                case "boiler":
+                    b("white", 0xff7020, 0, 0.42, 0.57, 0.34, 0.2, 0.02);
+                    break;
+                case "stove":
+                    b("white", 0xff5018, -0.18, 0.952, 0, 0.22, 0.01, 0.22);
+                    break;
+                case "boat":
+                    b("white", 0xffe0a0, 0, 1.75, 0.92, 1, 0.3, 0.01);
+                    b("white", 0x40ff60, 1.3, 1.02, 2.4, 0.12, 0.12, 0.12);
+                    b("white", 0xff3030, -1.3, 1.02, 2.4, 0.12, 0.12, 0.12);
                     break;
                 case "phonebooth":
                     b("white", 0xffe0a0, 0, 2.12, 0, 0.7, 0.05, 0.7);
@@ -1914,6 +1995,268 @@ final class Models {
                 }
                 b("white", 0x5a0a10, 0.3, 0.965, 0.9, 0.3, 0.01, 0.5);
                 break;
+            case "plant":
+                t("stone", 0xa06a50, 0, 0, 7, 0.2, 0.26, 0, 0.42);
+                tex("cloth");
+                for (int i = 0; i < 7; i++) {
+                    glPushMatrix();
+                    glTranslatef(0, 0.4F, 0);
+                    glRotatef(i * 51, 0, 1, 0);
+                    glRotatef(16 + i % 3 * 14, 1, 0, 0);
+                    color(i % 2 == 0 ? 0x3c6a3a : 0x2c5230);
+                    limb(0, 0.05F, 0.03F, 0.5F, 0.16F, 0.03F, 0, 0);
+                    limb(0.5F, 0.16F, 0.03F, 0.86F, 0.02F, 0.02F, 0, 0.08F);
+                    glPopMatrix();
+                }
+                break;
+            case "toilet":
+                b("white", 0xd8dcd6, 0, 0, 0.02, 0.26, 0.36, 0.4);
+                b("white", 0xe8ece6, 0, 0.36, 0.06, 0.4, 0.08, 0.5);
+                b("white", 0xd8dcd6, 0, 0.36, -0.26, 0.44, 0.5, 0.18);
+                b("white", 0x3a4a50, 0, 0.442, 0.1, 0.2, 0.004, 0.24);
+                break;
+            case "sink":
+                b("white", 0xc8ccc8, 0, 0, -0.06, 0.18, 0.72, 0.18);
+                b("white", 0xe0e4e0, 0, 0.72, 0, 0.7, 0.16, 0.46);
+                b("white", 0x5a686c, 0, 0.882, 0.03, 0.46, 0.004, 0.26);
+                b("metal", 0xc0c0c8, 0, 0.88, -0.18, 0.05, 0.2, 0.05);
+                break;
+            case "stove":
+                b("metal", 0xb8b8b4, 0, 0, 0, 0.86, 0.94, 0.72);
+                b("leather", 0x202024, 0, 0.2, 0.362, 0.6, 0.42, 0.01);
+                b("metal", 0x88888c, 0, 0.7, 0.38, 0.62, 0.05, 0.05);
+                b("metal", 0x909090, 0, 0.94, -0.33, 0.86, 0.26, 0.06);
+                break;
+            case "fridge":
+                b("metal", 0xd8dcd8, 0, 0, 0, 0.86, 1.86, 0.74);
+                b("leather", 0x30343a, 0, 1.26, 0.372, 0.86, 0.025, 0.01);
+                b("metal", 0x707478, 0.32, 0.8, 0.4, 0.05, 0.36, 0.05);
+                b("metal", 0x707478, 0.32, 1.36, 0.4, 0.05, 0.24, 0.05);
+                b("white", 0xc04040, -0.16, 1.5, 0.374, 0.12, 0.1, 0.01);
+                break;
+            case "wardrobe":
+                b("wood", 0x8a6450, 0, 0.08, 0, 1.36, 1.96, 0.62);
+                b("wood", 0x5a3c30, 0, 0, 0, 1.28, 0.08, 0.56);
+                b("wood", 0x6a4a3c, 0, 2.04, 0, 1.44, 0.08, 0.68);
+                b("wood", 0x3a2820, 0, 0.14, 0.312, 0.025, 1.84, 0.01);
+                for (int s = -1; s <= 1; s += 2) b("metal", 0xc0a060, s * 0.09, 1, 0.33, 0.04, 0.16, 0.04);
+                break;
+            case "vending":
+                b("metal", 0xa02a30, 0, 0, 0, 0.98, 1.9, 0.76);
+                b("leather", 0x18181c, 0, 0.22, 0.382, 0.66, 0.24, 0.01);
+                b("metal", 0xc0c0c0, 0.34, 0.95, 0.39, 0.14, 0.4, 0.02);
+                break;
+            case "piano":
+                b("wood", 0x2a1c1c, 0, 0, -0.14, 1.56, 1.2, 0.46);
+                b("wood", 0x2a1c1c, 0, 0.6, 0.2, 1.56, 0.1, 0.36);
+                for (int s = -1; s <= 1; s += 2) b("wood", 0x2a1c1c, s * 0.7, 0, 0.3, 0.1, 0.6, 0.1);
+                b("white", 0xe8e4d8, 0, 0.7, 0.24, 1.4, 0.02, 0.2);
+                for (int i = 0; i < 10; i++) b("white", 0x101014, -0.62 + i * 0.138, 0.72, 0.19, 0.05, 0.025, 0.1);
+                break;
+            case "tv":
+                b("wood", 0x7a5a48, 0, 0, 0, 0.98, 0.46, 0.5);
+                b("leather", 0x3a3a40, 0, 0.46, 0, 0.9, 0.66, 0.52);
+                b("metal", 0xa0a0a0, -0.12, 1.12, 0, 0.02, 0.36, 0.02);
+                b("metal", 0xa0a0a0, 0.12, 1.12, 0, 0.02, 0.3, 0.02);
+                break;
+            case "gurney":
+                for (int i = 0; i < 4; i++) b("metal", 0x9aa0a4, i % 2 == 0 ? -0.34 : 0.34, 0, i < 2 ? -0.8 : 0.8, 0.05, 0.62, 0.05);
+                b("metal", 0x9aa0a4, 0, 0.62, 0, 0.8, 0.06, 1.9);
+                b("cloth", 0xb8ccc4, 0, 0.68, 0, 0.74, 0.14, 1.86);
+                b("cloth", 0xe0e4e0, 0, 0.82, -0.7, 0.54, 0.1, 0.34);
+                b("cloth", 0x7a1c22, 0.1, 0.822, 0.2, 0.3, 0.006, 0.5);
+                break;
+            case "pallet":
+                for (int i = 0; i < 3; i++) b("planks", 0xb09a80, 0, i * 0.15, 0, 1.3, 0.05, 1.1);
+                for (int i = 0; i < 6; i++) b("wood", 0x8a7460, -0.55 + i % 3 * 0.55, 0.05 + i / 3 * 0.15, 0, 0.12, 0.1, 1.1);
+                break;
+            case "trash":
+                for (int i = 0; i < 4; i++) {
+                    glPushMatrix();
+                    glTranslatef(-0.24F + i % 2 * 0.46F, 0, -0.18F + i / 2 * 0.36F);
+                    tex("cloth");
+                    color(i % 2 == 0 ? 0x26262c : 0x34343c);
+                    limb(0, 0.36F, 0.34F, 0.24F, 0.46F, 0.42F, 0, 0);
+                    limb(0.24F, 0.46F, 0.42F, 0.46F, 0.12F, 0.12F, 0, 0);
+                    limb(0.46F, 0.12F, 0.12F, 0.56F, 0.2F, 0.16F, 0, 0);
+                    glPopMatrix();
+                }
+                break;
+            case "locker":
+                b("metal", 0x6a7c8c, 0, 0, 0, 0.66, 1.9, 0.52);
+                b("leather", 0x28303a, 0, 0.06, 0.262, 0.02, 1.78, 0.01);
+                for (int i = 0; i < 6; i++) b("leather", 0x28303a, i % 2 == 0 ? -0.16 : 0.16, 1.5 + i / 2 * 0.09, 0.264, 0.18, 0.03, 0.01);
+                b("metal", 0xd0c080, 0.07, 0.95, 0.275, 0.04, 0.12, 0.03);
+                break;
+            case "generator":
+                b("metal", 0xc0902c, 0, 0.12, 0, 1.3, 0.72, 0.8);
+                b("leather", 0x202024, 0, 0, 0, 1.36, 0.12, 0.86);
+                t("metal", 0x606068, -0.36, 0, 7, 0.17, 0.17, 0.84, 1.1);
+                b("metal", 0x40444a, 0.34, 0.84, 0, 0.44, 0.16, 0.5);
+                for (int i = 0; i < 4; i++) b("leather", 0x202024, 0, 0.26 + i * 0.12, 0.402, 0.8, 0.05, 0.01);
+                break;
+            case "boiler":
+                t("metal", 0x9a5a40, 0, 0, 9, 0.56, 0.56, 0.1, 1.8);
+                t("metal", 0x7a4430, 0, 0, 9, 0.56, 0.2, 1.8, 2.1);
+                t("metal", 0x606068, 0, 0, 6, 0.14, 0.14, 2.1, 3.2);
+                t("metal", 0x503028, 0, 0, 9, 0.59, 0.59, 0.86, 0.96);
+                b("metal", 0x40302c, 0, 0.32, 0.5, 0.5, 0.42, 0.12);
+                break;
+            case "mirror":
+                b("wood", 0xa08040, 0, 0.1, 0, 0.8, 1.7, 0.06);
+                b("white", 0x9ab0c0, 0, 0.18, 0.034, 0.64, 1.54, 0.01);
+                b("wood", 0x705828, 0, 0, -0.04, 0.6, 0.1, 0.26);
+                b("white", 0xd0e0e8, -0.12, 0.9, 0.041, 0.06, 0.6, 0.004);
+                break;
+            case "counter":
+                b("wood", 0x7a5040, 0, 0, -0.04, 1.96, 0.98, 0.66);
+                b("wood", 0xb08a68, 0, 0.98, 0, 2.04, 0.08, 0.8);
+                b("metal", 0x303038, 0.55, 1.06, -0.05, 0.4, 0.24, 0.34);
+                t("white", 0xd0d0c8, -0.5, 0.1, 6, 0.06, 0.07, 1.06, 1.2);
+                break;
+            case "kiosk":
+                b("metal", 0x4a6a80, 0, 0, 0, 1.96, 2.1, 1.5);
+                b("metal", 0x38505f, 0, 2.1, 0.06, 2.1, 0.3, 1.7);
+                b("wood", 0xa08868, 0, 1.06, 0.84, 1.7, 0.08, 0.26);
+                for (int i = 0; i < 5; i++) b("white", new int[] { 0xd8d0c0, 0xc04040, 0x4060a0 }[i % 3], -0.7 + i * 0.35, 0.5, 0.757, 0.24, 0.34, 0.01);
+                break;
+            case "bike":
+                for (int s = -1; s <= 1; s += 2) {
+                    glPushMatrix();
+                    glTranslatef(s * 0.52F, 0.34F, -0.03F);
+                    glRotatef(90, 1, 0, 0);
+                    tex("leather");
+                    color(0x202024);
+                    tube(9, 0.33F, 0.33F, 0, 0.06F);
+                    color(0x90949a);
+                    tube(9, 0.08F, 0.08F, -0.02F, 0.08F);
+                    glPopMatrix();
+                }
+                b("metal", 0x3a7a6a, -0.05, 0.66, 0, 0.74, 0.05, 0.05);
+                b("metal", 0x3a7a6a, -0.05, 0.34, 0, 0.9, 0.05, 0.05);
+                b("metal", 0x3a7a6a, 0.34, 0.36, 0, 0.05, 0.6, 0.05);
+                b("metal", 0x3a7a6a, -0.3, 0.36, 0, 0.05, 0.46, 0.05);
+                b("leather", 0x18181c, -0.3, 0.82, 0, 0.26, 0.07, 0.14);
+                b("metal", 0xa0a0a8, 0.34, 0.94, 0, 0.05, 0.05, 0.5);
+                break;
+            case "workbench":
+                b("wood", 0xa08468, 0, 0.8, 0, 1.76, 0.1, 0.84);
+                for (int i = 0; i < 4; i++) b("wood", 0x70563f, i % 2 == 0 ? -0.78 : 0.78, 0, i < 2 ? -0.32 : 0.32, 0.12, 0.8, 0.12);
+                b("wood", 0x70563f, 0, 0.24, 0, 1.6, 0.05, 0.7);
+                b("metal", 0x505a68, -0.52, 0.9, 0.1, 0.24, 0.2, 0.3);
+                b("metal", 0xc04030, 0.3, 0.9, -0.1, 0.44, 0.18, 0.24);
+                b("metal", 0xb0b0b8, 0.62, 0.9, 0.2, 0.3, 0.03, 0.06);
+                break;
+            case "tires":
+                for (int i = 0; i < 4; i++) {
+                    t("leather", 0x222226, i % 2 * 0.05, i / 2 * 0.04, 9, 0.4, 0.4, i * 0.21, i * 0.21 + 0.19);
+                    t("leather", 0x0c0c0e, i % 2 * 0.05, i / 2 * 0.04, 9, 0.3, 0.3, i * 0.21 + 0.19, i * 0.21 + 0.21);
+                }
+                break;
+            case "painting":
+                b("wood", 0xb08c40, 0, 1.25, 0, 1.16, 1.14, 0.06);
+                b("white", new int[] { 0x4a2028, 0x243448, 0x3c3a22, 0x40304a }[r.nextInt(4)], 0, 1.33, 0.033, 0.98, 0.96, 0.01);
+                b("white", 0xc8b0a0, 0.05, 1.72, 0.041, 0.24, 0.3, 0.004);
+                b("white", 0x1c1418, 0.05, 1.4, 0.041, 0.5, 0.32, 0.004);
+                break;
+            case "rug":
+                b("carpet", 0xffffff, 0, 0.022, 0, 2.6, 0.012, 1.8);
+                b("cloth", 0xb08850, 0, 0.02, 0, 2.76, 0.008, 1.96);
+                break;
+            case "coffin":
+                tex("wood");
+                color(0x6a4230);
+                b("wood", 0x6a4230, 0, 0.14, -0.15, 0.86, 0.5, 1.1);
+                b("wood", 0x6a4230, 0, 0.14, 0.62, 0.62, 0.5, 0.5);
+                b("wood", 0x6a4230, 0, 0.14, -0.8, 0.62, 0.5, 0.24);
+                b("wood", 0x8a5c40, 0.1, 0.64, 0, 0.8, 0.07, 1.8);
+                b("metal", 0xc0a050, 0.1, 0.712, -0.35, 0.08, 0.01, 0.6);
+                b("metal", 0xc0a050, 0.1, 0.712, -0.45, 0.34, 0.012, 0.08);
+                b("wood", 0x3a2820, 0, 0, 0, 0.6, 0.14, 1.5);
+                break;
+            case "cage":
+                for (int i = 0; i < 5; i++) for (int s = -1; s <= 1; s += 2) {
+                    b("metal", 0x70666a, -0.56 + i * 0.28, 0, s * 0.56, 0.05, 2, 0.05);
+                    if (i > 0 && i < 4) b("metal", 0x70666a, s * 0.56, 0, -0.56 + i * 0.28, 0.05, 2, 0.05);
+                }
+                b("metal", 0x584e52, 0, 1.96, 0, 1.2, 0.07, 1.2);
+                b("metal", 0x584e52, 0, 0, 0, 1.2, 0.06, 1.2);
+                break;
+            case "cross":
+                b("wood", 0x7a5a44, 0, 0, 0, 0.18, 2.2, 0.14);
+                b("wood", 0x7a5a44, 0, 1.46, 0, 1, 0.18, 0.13);
+                b("stone", 0x80787a, 0, 0, 0, 0.56, 0.2, 0.4);
+                break;
+            case "drip":
+                t("metal", 0xb0b4b8, 0, 0, 5, 0.2, 0.05, 0, 0.1);
+                t("metal", 0xb0b4b8, 0, 0, 5, 0.025, 0.025, 0.1, 1.76);
+                b("metal", 0xb0b4b8, 0, 1.74, 0, 0.4, 0.03, 0.03);
+                b("white", 0x9a1420, 0.17, 1.42, 0, 0.14, 0.3, 0.06);
+                b("white", 0xc8d8d8, -0.17, 1.44, 0, 0.14, 0.28, 0.06);
+                break;
+            case "washer":
+                b("white", 0xd0d4d0, 0, 0, 0, 0.78, 0.96, 0.74);
+                b("metal", 0x90989c, 0, 0.8, 0.375, 0.7, 0.1, 0.01);
+                glPushMatrix();
+                glTranslatef(0, 0.44F, 0.37F);
+                glRotatef(90, 1, 0, 0);
+                tex("metal");
+                color(0x808890);
+                tube(9, 0.26F, 0.24F, 0, 0.04F);
+                color(0x1c2a38);
+                tube(9, 0.19F, 0.17F, 0.02F, 0.055F);
+                glPopMatrix();
+                break;
+            case "mannequin":
+                t("metal", 0x606060, 0, 0, 7, 0.22, 0.18, 0, 0.05);
+                t("metal", 0x606060, 0, 0, 5, 0.03, 0.03, 0.05, 0.86);
+                tex("cloth");
+                color(0xd8c4ac);
+                limb(0.84F, 0.32F, 0.2F, 1.1F, 0.24F, 0.17F, 0, 0);
+                limb(1.1F, 0.24F, 0.17F, 1.38F, 0.42F, 0.2F, 0, 0);
+                limb(1.38F, 0.42F, 0.2F, 1.44F, 0.1F, 0.1F, 0, 0);
+                limb(1.44F, 0.1F, 0.1F, 1.52F, 0.1F, 0.1F, 0, 0);
+                limb(1.52F, 0.13F, 0.15F, 1.74F, 0.15F, 0.17F, 0, 0);
+                break;
+            case "fountain":
+                t("stone", 0xa09898, 0, 0, 10, 1.6, 1.6, 0, 0.5);
+                t("water", 0xa0b8e0, 0, 0, 10, 1.42, 1.42, 0.5, 0.52);
+                t("stone", 0xb0a8a8, 0, 0, 7, 0.3, 0.2, 0.5, 1.3);
+                t("stone", 0xa09898, 0, 0, 8, 0.3, 0.72, 1.3, 1.5);
+                t("water", 0xa0b8e0, 0, 0, 8, 0.6, 0.6, 1.5, 1.52);
+                t("stone", 0xb0a8a8, 0, 0, 5, 0.12, 0.05, 1.5, 2.1);
+                break;
+            case "hedge":
+                b("grass", 0x5a8a58, 0, 0, 0, 2.4, 1.1, 0.7);
+                b("grass", 0x6a9a62, 0.1, 1.1, 0.02, 2.1, 0.1, 0.56);
+                break;
+            case "throne":
+                b("stone", 0x5a4c56, 0, 0, 0.05, 1.4, 0.2, 1.3);
+                b("velvet", 0xffffff, 0, 0.62, 0.08, 0.86, 0.14, 0.8);
+                b("wood", 0x3a2028, 0, 0.2, 0.06, 0.96, 0.42, 0.88);
+                b("wood", 0x3a2028, 0, 0.2, -0.42, 1.06, 2, 0.16);
+                b("velvet", 0xffffff, 0, 0.8, -0.33, 0.74, 1.14, 0.04);
+                for (int s = -1; s <= 1; s += 2) {
+                    b("wood", 0x3a2028, s * 0.5, 0.2, 0.04, 0.14, 0.9, 0.86);
+                    t("metal", 0xd0a848, s * 0.46, -0.42, 4, 0.1, 0, 2.2, 2.56);
+                }
+                t("metal", 0xd0a848, 0, -0.42, 4, 0.14, 0, 2.2, 2.74);
+                break;
+            case "boat":
+                b("planks", 0xc8b8a8, 0, 0.1, -0.5, 2.9, 0.8, 6);
+                tex("planks");
+                color(0xb0a090);
+                glPushMatrix();
+                glTranslatef(0, 0, 3);
+                glRotatef(90, 1, 0, 0);
+                glTranslatef(0, -0.5F, -0.5F);
+                limb(0, 2.9F, 0.8F, 1.4F, 0.3F, 0.7F, 0, -0.05F);
+                glPopMatrix();
+                b("metal", 0x8a2a28, 0, 0.42, -0.5, 2.96, 0.14, 6.04);
+                b("planks", 0xe0d8c8, 0, 0.9, -0.3, 1.9, 1.3, 2.4);
+                b("wood", 0x6a4a38, 0, 2.2, -0.3, 2.1, 0.1, 2.6);
+                b("leather", 0x202028, 0, 0.7, -3.6, 0.6, 0.9, 0.4);
+                break;
             case "winerack":
                 b("wood", 0x6a4a38, 0, 0, -0.24, 2, 2.2, 0.06);
                 for (int i = 0; i < 5; i++) b("wood", 0x7a5840, 0, i * 0.53, 0, 2, 0.06, 0.5);
@@ -2223,6 +2566,10 @@ final class Models {
                 return new float[] { -0.85F, -0.62F };
             case "crypt":
                 return new float[] { 0.45F, 0.1F };
+            case "court":
+                return new float[] { 0.62F, -0.12F };
+            case "pier":
+                return new float[] { 1.45F, 0.05F };
             case "refuge":
                 return new float[] { -0.75F, -0.02F };
             default:
@@ -2231,15 +2578,20 @@ final class Models {
     }
 
     static void scenery(Scene s) {
-        // floors first, every next one a hair above the previous
-        float up = 0;
+        // a floor laid upon another lies a hair above it
+        Map<Scene.Floor, Float> ups = new HashMap<>();
         for (Scene.Floor f : s.floors) {
+            float up = 0;
+            for (Map.Entry<Scene.Floor, Float> e : ups.entrySet()) {
+                Scene.Floor g = e.getKey();
+                if (g.x0 < f.x1 && f.x0 < g.x1 && g.z0 < f.z1 && f.z0 < g.z1) up = Math.max(up, e.getValue() + 0.004F);
+            }
+            ups.put(f, up);
             tex(f.tex);
             color(W);
             glBegin(GL_QUADS);
             flat(f.x0, f.z0, f.x1, f.z1, f.h0 + up, f.h1 + up, f.alongX, f.x1 - f.x0 > 70);
             glEnd();
-            up += 0.004F;
         }
     }
 }

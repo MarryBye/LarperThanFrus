@@ -60,7 +60,9 @@ public final class Scene {
     static {
         String t = "gutwall .75 .45 3,heart .6 .6 2,cyst .5 .5 1,facewall .7 .3 2,car .9 2.1 1.2,dumpster .9 .55 1.2,tree .3 .3 4,deadtree .3 .3 4,tomb .45 .2 .9,crypt 1.2 1.5 2.4,lamp .15 .15 .5,barstool .2 .2 .7,couch 1 .45 .9,table .6 .6 .8,"
             + "bigtable 2.2 1.3 .9,container 1.25 3 2.6,crate .55 .55 1,barrel .35 .35 1,wagon 1.4 7 3,bench .9 .3 .6,pillar .4 .4 4,bed .5 1 .8,cabinet .5 .3 2,server .45 .45 2,desk .9 .4 .9,vent .9 .9 1.3,"
-            + "heli 1.2 3 2.4,pew 1.3 .3 .9,altar .9 .5 1.1,optable .5 1.1 .9,fence 1.5 .1 1.1,statue .5 .5 2.6,dj 1.2 .5 1.3,speaker .5 .4 1.8,monitor .4 .3 1.2,crane 1 1 6,hydrant .2 .2 .7,phonebooth .5 .5 2.2,rubble .8 .6 .7,shelf 1 .25 2,safe .4 .4 .9,filmcam .35 .5 1.3,softbox .3 .3 .8,sarcophagus .8 1.4 1.1,winerack 1 .3 2.2";
+            + "heli 1.2 3 2.4,pew 1.3 .3 .9,altar .9 .5 1.1,optable .5 1.1 .9,fence 1.5 .1 1.1,statue .5 .5 2.6,dj 1.2 .5 1.3,speaker .5 .4 1.8,monitor .4 .3 1.2,crane 1 1 6,hydrant .2 .2 .7,phonebooth .5 .5 2.2,rubble .8 .6 .7,shelf 1 .25 2,safe .4 .4 .9,filmcam .35 .5 1.3,softbox .3 .3 .8,sarcophagus .8 1.4 1.1,winerack 1 .3 2.2,"
+            + "plant .3 .3 1.3,toilet .3 .35 .9,sink .4 .3 .9,stove .45 .4 1,fridge .45 .4 1.9,wardrobe .7 .35 2.1,vending .5 .4 1.9,piano .8 .4 1.2,tv .5 .3 1.1,gurney .45 1 .9,pallet .7 .6 .5,trash .5 .45 .6,locker .35 .3 1.9,generator .7 .5 1.1,boiler .6 .6 2.4,"
+            + "mirror .4 .15 1.8,counter 1 .4 1.1,kiosk 1 .8 2.4,bike .8 .2 1,workbench .9 .45 1,tires .45 .45 .9,coffin .5 1 .8,cage .6 .6 2,cross .3 .2 2.2,drip .2 .2 1.8,washer .4 .4 1,mannequin .25 .25 1.7,fountain 1.6 1.6 1.2,hedge 1.2 .35 1.2,throne .7 .6 2.4,boat 1.6 4 1.6";
         for (String s : t.split(",")) {
             String[] p = s.split(" ");
             SOLID.put(p[0], new float[] { Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]) });
@@ -80,6 +82,8 @@ public final class Scene {
     public final List<Thing> things = new ArrayList<>();
     public final List<Foe> foes = new ArrayList<>();
     public final List<Zone> zones = new ArrayList<>();
+    /** Where people are who know nothing: how many, and the corners of the ground they keep to. */
+    public final List<float[]> civs = new ArrayList<>();
     private float[] h;
     private byte[] solid;
     private int gw, gd;
@@ -402,6 +406,9 @@ public final class Scene {
                 foes.add(q);
                 break;
             }
+            case "civs":
+                civs.add(new float[] { f(a[1]), f(a[2]), f(a[3]), f(a[4]), f(a[5]) });
+                break;
             case "zone": {
                 Zone q = new Zone();
                 q.id = a[1];
@@ -433,7 +440,7 @@ public final class Scene {
     }
 
     private void fill(Box b, byte v) {
-        for (int z = 0; z < gd; z++) for (int x = 0; x < gw; x++) {
+        for (int z = Math.max(0, (int) (b.z0 / CELL) - 1); z < gd && z * CELL < b.z1 + 0.5F; z++) for (int x = Math.max(0, (int) (b.x0 / CELL) - 1); x < gw && x * CELL < b.x1 + 0.5F; x++) {
             float cx = (x + 0.5F) * CELL, cz = (z + 0.5F) * CELL;
             if (cx > b.x0 - 0.25F && cx < b.x1 + 0.25F && cz > b.z0 - 0.25F && cz < b.z1 + 0.25F) solid[z * gw + x] = v == 0 ? 0 : (byte) Math.max(v, solid[z * gw + x]);
         }
@@ -442,16 +449,18 @@ public final class Scene {
     private void block(float x, float z, float hw, float hd, float rot, float height) {
         shape(x, z, hw, hd, rot, height(x, z), height(x, z) + height);
         double a = Math.toRadians(rot), c = Math.cos(a), s = Math.sin(a);
-        for (int k = 0; k < gd; k++) for (int i = 0; i < gw; i++) {
+        double far = hw + hd + 1;
+        for (int k = Math.max(0, (int) ((z - far) / CELL)); k < gd && k * CELL < z + far; k++) for (int i = Math.max(0, (int) ((x - far) / CELL)); i < gw && i * CELL < x + far; i++) {
             double dx = (i + 0.5) * CELL - x, dz = (k + 0.5) * CELL - z, u = dx * c - dz * s, v = dx * s + dz * c;
             if (Math.abs(u) < hw + 0.2 && Math.abs(v) < hd + 0.2) solid[k * gw + i] = (byte) Math.max(height > 1.4F ? 2 : 1, solid[k * gw + i]);
         }
     }
 
     public void open(String door) {
+        parts = null;
         for (Box b : boxes) if (door.equals(b.door)) {
             fill(b, (byte) 0);
-            for (Box q : boxes) if (q.wall && q.y0 < 1.4F) for (int z = 0; z < gd; z++) for (int x = 0; x < gw; x++) { // the jambs stay
+            for (Box q : boxes) if (q.wall && q.y0 < 1.4F && q.x1 > b.x0 - 1 && q.x0 < b.x1 + 1 && q.z1 > b.z0 - 1 && q.z0 < b.z1 + 1) for (int z = Math.max(0, (int) (Math.max(q.z0, b.z0 - 1) / CELL) - 1); z < gd && z * CELL < Math.min(q.z1, b.z1 + 1) + 0.5F; z++) for (int x = Math.max(0, (int) (Math.max(q.x0, b.x0 - 1) / CELL) - 1); x < gw && x * CELL < Math.min(q.x1, b.x1 + 1) + 0.5F; x++) { // the jambs stay
                 float cx = (x + 0.5F) * CELL, cz = (z + 0.5F) * CELL;
                 if (cx > q.x0 - 0.12F && cx < q.x1 + 0.12F && cz > q.z0 - 0.12F && cz < q.z1 + 0.12F && !(cx > b.x0 && cx < b.x1 && Math.abs(cz - (b.z0 + b.z1) / 2) < 0.6F || cz > b.z0 && cz < b.z1 && Math.abs(cx - (b.x0 + b.x1) / 2) < 0.6F)) solid[z * gw + x] = 2;
             }
@@ -607,6 +616,61 @@ public final class Scene {
         return ray(between(x0, z0, x1, z1, true), x0, height(x0, z0) + 1.5, z0, x1, height(x1, z1) + 1.2, z1);
     }
 
+    /** The way of somebody no door can hold. */
+    public static final class Trail {
+
+        /** Which of the goals is the nearest one, how far, and the first shut door on the way there. */
+        public int goal;
+        public float length;
+        public String door;
+    }
+
+    /** The shortest way on foot, straight through shut doors, to the nearest of the goals; null when none can be reached. */
+    public Trail trail(double x0, double z0, List<double[]> goals) {
+        int from = cell(x0, z0), n = gw * gd;
+        if (from < 0) return null;
+        String[] shut = new String[n];
+        for (Shape q : shapes) if (q.box != null && q.box.door != null) for (int z = Math.max(0, (int) (q.box.z0 / CELL) - 1); z < gd && z * CELL < q.box.z1 + 0.5F; z++) for (int x = Math.max(0, (int) (q.box.x0 / CELL) - 1); x < gw && x * CELL < q.box.x1 + 0.5F; x++) {
+            float cx = (x + 0.5F) * CELL, cz = (z + 0.5F) * CELL;
+            if (cx > q.box.x0 - 0.25F && cx < q.box.x1 + 0.25F && cz > q.box.z0 - 0.25F && cz < q.box.z1 + 0.25F) shut[z * gw + x] = q.box.door;
+        }
+        float[] g = new float[n];
+        int[] prev = new int[n];
+        Arrays.fill(g, 1e9F);
+        g[from] = 0;
+        prev[from] = -1;
+        PriorityQueue<float[]> q = new PriorityQueue<>((a, b) -> Float.compare(a[0], b[0]));
+        q.add(new float[] { 0, from });
+        while (!q.isEmpty()) {
+            float[] top = q.poll();
+            int c = (int) top[1], cx = c % gw, cz = c / gw;
+            if (top[0] > g[c]) continue;
+            double px = c == from ? x0 : (cx + 0.5) * CELL, pz = c == from ? z0 : (cz + 0.5) * CELL;
+            for (int i = 0; i < goals.size(); i++) {
+                double[] t = goals.get(i);
+                if (Math.hypot(t[0] - px, t[1] - pz) > 1.6 || solid[c] != 0 && c != from || !open(px, pz, t[0], t[1])) continue;
+                Trail r = new Trail();
+                r.goal = i;
+                r.length = g[c];
+                for (int k = c; k >= 0; k = prev[k]) if (solid[k] != 0 && shut[k] != null) r.door = shut[k];
+                return r;
+            }
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int nx = cx + dx, nz = cz + dz;
+                if (dx == 0 && dz == 0 || nx < 0 || nz < 0 || nx >= gw || nz >= gd) continue;
+                int e = nz * gw + nx;
+                if (solid[e] != 0 && shut[e] == null || Float.isNaN(h[e]) || Math.abs(h[e] - (Float.isNaN(h[c]) ? h[e] : h[c])) > 0.7F) continue;
+                if (dx != 0 && dz != 0 && (solid[cz * gw + nx] != 0 || solid[nz * gw + cx] != 0)) continue;
+                float v = g[c] + (dx != 0 && dz != 0 ? 0.7072F : 0.5F) + (solid[e] != 0 ? 1 : 0);
+                if (v >= g[e] - 1e-4F) continue;
+                g[e] = v;
+                prev[e] = c;
+                q.add(new float[] { v, e });
+            }
+        }
+        return null;
+    }
+
     /** Whether a hand can reach: no wall and no closed door between the two, however near they are. */
     public boolean open(double x0, double z0, double x1, double z1) {
         double a = height(x0, z0) + 1.45, b = height(x1, z1) + 1.45;
@@ -625,12 +689,57 @@ public final class Scene {
         return true;
     }
 
+    /** Which cells hang together while the doors are as they are; 0 = nobody stands there. Made anew after a door has opened. */
+    private int[] parts;
+
+    private boolean pass(int c, int cx, int cz, int dx, int dz) {
+        int nx = cx + dx, nz = cz + dz;
+        if (dx == 0 && dz == 0 || nx < 0 || nz < 0 || nx >= gw || nz >= gd) return false;
+        int e = nz * gw + nx;
+        if (solid[e] != 0 || Float.isNaN(h[e]) || Math.abs(h[e] - (Float.isNaN(h[c]) ? h[e] : h[c])) > 0.7F) return false;
+        return dx == 0 || dz == 0 || solid[cz * gw + nx] == 0 && solid[nz * gw + cx] == 0;
+    }
+
+    private int[] parts() {
+        if (parts != null) return parts;
+        int[] p = new int[gw * gd], todo = new int[gw * gd];
+        int id = 0;
+        for (int i = 0; i < p.length; i++) if (p[i] == 0 && solid[i] == 0 && !Float.isNaN(h[i])) {
+            int n = 0;
+            p[todo[n++] = i] = ++id;
+            while (n > 0) {
+                int c = todo[--n], cx = c % gw, cz = c / gw;
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (pass(c, cx, cz, dx, dz) && p[c + dz * gw + dx] == 0) p[todo[n++] = c + dz * gw + dx] = id;
+            }
+        }
+        return parts = p;
+    }
+
+    /** The cell nearest to a point among those one can walk to; -1 = one stands where nobody can, and has to look for a way out. */
+    private int near(int from, double x, double z) {
+        int[] p = parts();
+        if (p[from] == 0) return -1;
+        int cx = (int) Math.floor(x / CELL), cz = (int) Math.floor(z / CELL), best = from;
+        double far = 1e18;
+        for (int r = 0; r <= gw + gd && (r - 1) * CELL * ((r - 1) * CELL) <= far; r++) for (int b = Math.max(0, cz - r); b <= Math.min(gd - 1, cz + r); b++) for (int a = cx - r; a <= cx + r; a += Math.abs(b - cz) == r ? 1 : Math.max(1, 2 * r)) {
+            if (a < 0 || a >= gw || p[b * gw + a] != p[from]) continue;
+            double dx = (a + 0.5) * CELL - x, dz = (b + 0.5) * CELL - z;
+            if (dx * dx + dz * dz < far) {
+                far = dx * dx + dz * dz;
+                best = b * gw + a;
+            }
+        }
+        return best;
+    }
+
     /** Way points from one place to another, or as near to it as one can get; empty = already there. */
     public List<float[]> path(double x0, double z0, double x1, double z1) {
         List<float[]> out = new ArrayList<>();
         int from = cell(x0, z0);
         if (from < 0) return out;
-        int n = gw * gd, best = from;
+        int n = gw * gd, best = from, goal = near(from, x1, z1);
+        if (goal == from) return out;
+        double ax = goal < 0 ? x1 : (goal % gw + 0.5) * CELL, az = goal < 0 ? z1 : (goal / gw + 0.5) * CELL;
         float[] g = new float[n];
         int[] prev = new int[n];
         Arrays.fill(g, 1e9F);
@@ -642,24 +751,21 @@ public final class Scene {
         while (!q.isEmpty()) {
             float[] top = q.poll();
             int c = (int) top[1], cx = c % gw, cz = c / gw;
-            float left = (float) Math.hypot((cx + 0.5) * CELL - x1, (cz + 0.5) * CELL - z1);
+            float left = (float) Math.hypot((cx + 0.5) * CELL - ax, (cz + 0.5) * CELL - az);
             if (top[0] > g[c] + left + 0.01F) continue;
             if (left < bestD) {
                 bestD = left;
                 best = c;
-                if (left < 0.36F) break;
+                if (left < (goal < 0 ? 0.36F : 0.01F)) break;
             }
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                int nx = cx + dx, nz = cz + dz;
-                if (dx == 0 && dz == 0 || nx < 0 || nz < 0 || nx >= gw || nz >= gd) continue;
-                int e = nz * gw + nx;
-                if (solid[e] != 0 || Float.isNaN(h[e]) || Math.abs(h[e] - (Float.isNaN(h[c]) ? h[e] : h[c])) > 0.7F) continue;
-                if (dx != 0 && dz != 0 && (solid[cz * gw + nx] != 0 || solid[nz * gw + cx] != 0)) continue;
+                if (!pass(c, cx, cz, dx, dz)) continue;
+                int nx = cx + dx, nz = cz + dz, e = nz * gw + nx;
                 float v = g[c] + (dx != 0 && dz != 0 ? 0.7072F : 0.5F);
                 if (v >= g[e] - 1e-4F) continue;
                 g[e] = v;
                 prev[e] = c;
-                q.add(new float[] { v + (float) Math.hypot((nx + 0.5) * CELL - x1, (nz + 0.5) * CELL - z1), e });
+                q.add(new float[] { v + (float) Math.hypot((nx + 0.5) * CELL - ax, (nz + 0.5) * CELL - az), e });
             }
         }
         for (int c = best; c >= 0 && c != from; c = prev[c]) out.add(0, new float[] { (c % gw + 0.5F) * CELL, (c / gw + 0.5F) * CELL });

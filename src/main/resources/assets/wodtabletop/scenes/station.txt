@@ -1,5 +1,5 @@
 # the station: square, hall with lockers, platform with the train that waits
-size 58 40
+size 90 72
 spawn 5 34
 rain
 fog .06 .07 .1 12 27
@@ -77,3 +77,457 @@ light 14 3.6 11.6 .5 .7 .9 6
 light 34 3.6 11.6 .5 .7 .9 6
 light 50 3.6 11.6 .5 .7 .9 6 1
 light 28 .8 5 1 .7 .3 6
+floor asphalt 58 29 90 40 0
+floor sidewalk 58 26 90 29 0
+floor sidewalk 0 40 90 43 0
+floor concrete 58 7 90 13 0
+floor gravel 58 0 90 7 -1
+floor concrete 52.2 13 90 26 0
+floor concrete 0 43 90 72 0
+prop lamp 5 41 0 
+light 5 3.6 41 .8 .6 .35 6.5 0
+prop lamp 19 41 0 
+light 19 3.6 41 .8 .6 .35 6.5 0
+prop lamp 33 41 0 
+light 33 3.6 41 .8 .6 .35 6.5 1
+prop lamp 47 41 0 
+light 47 3.6 41 .8 .6 .35 6.5 0
+prop lamp 61 41 0 
+light 61 3.6 41 .8 .6 .35 6.5 0
+prop lamp 75 41 0 
+light 75 3.6 41 .8 .6 .35 6.5 0
+prop lamp 63 27.4 0 
+light 63 3.6 27.4 .8 .6 .35 6.5 1
+prop lamp 77 27.4 0 
+light 77 3.6 27.4 .8 .6 .35 6.5 0
+floor tile 58 22.9 88 25.5 0
+door d_station1 metal 88 24.2 z | Пригородные кассы
+door d_station2 metal 58 24.2 z | Пригородные кассы
+floor tile 58 14.5 65.5 22.9 0
+door d_station3 wood 62.92 22.9 x | Зал ожидания
+floor tile 65.5 14.5 73 22.9 0
+wall plaster 65.5 14.5 65.5 17.9 3.2 0
+wall plaster 65.5 19.5 65.5 22.9 3.2 0
+floor carpet 73 14.5 80.5 22.9 0
+door d_station4 wood 77.76 22.9 x | Кабинет
+wall plaster 73 14.5 73 22.9 3.2 0
+floor concrete 80.5 14.5 88 22.9 0
+door d_station5 wood 83.16 22.9 x | Камера
+wall plaster 80.5 14.5 80.5 22.9 3.2 0
+wall plaster 58 22.9 62.17 22.9 3.2 0
+wall plaster 63.67 22.9 69.62 22.9 3.2 0
+wall plaster 71.62 22.9 77.01 22.9 3.2 0
+wall plaster 78.51 22.9 82.41 22.9 3.2 0
+wall plaster 83.91 22.9 88 22.9 3.2 0
+wall brick 58 14.5 88 14.5 3.4 0
+wall brick 58 25.5 72 25.5 3.4 0
+wall brick 74 25.5 88 25.5 3.4 0
+wall brick 58 14.5 58 23.45 3.4 0
+wall brick 58 24.95 58 25.5 3.4 0
+wall brick 88 14.5 88 23.45 3.4 0
+wall brick 88 24.95 88 25.5 3.4 0
+light 62 2.6 24.2 .7 .65 .5 5.5 1
+light 70 2.6 24.2 .7 .65 .5 5.5 0
+light 78 2.6 24.2 .7 .65 .5 5.5 0
+light 86 2.6 24.2 .7 .65 .5 5.5 0
+prop bench 59.65 15.02 0 
+prop bench 63.66 15.02 0 
+prop plant 59.13 22.38 180 
+prop bench 58.52 17.23 90 
+prop bench 58.52 20.8 90 
+prop bench 64.98 16.22 -90 
+prop bench 60.39 18.91 90 
+prop bench 62.61 18.35 90 
+light 61.75 2.7 18.7 .7 .8 .9 6.98 0
+obj s_station5 crate 61.07 22.13 180 | Забытая сумка
+civs 3 58.8 15.3 64.7 22.1
+prop counter 67.21 15.12 0 
+prop vending 69.35 15.12 0 
+prop tv 71.19 15.02 0 
+prop counter 72.38 16.03 -90 
+prop vending 72.38 17.84 -90 
+prop tv 72.48 19.27 -90 
+prop plant 72.48 20.3 -90 
+prop fridge 72.38 21.68 -90 
+prop table 70.11 19.31 90 
+prop barstool 67.49 19.29 90 
+light 69.25 2.7 18.7 .9 .8 .5 6.98 0
+obj s_station6 fridge 66.12 21.62 90 | Холодильник
+civs 2 66.3 15.3 72.2 22.1
+prop desk 74.74 15.12 0 
+prop cabinet 76.89 15.02 0 
+prop shelf 78.56 14.97 0 
+prop plant 73.94 22.38 180 
+prop painting 75.67 22.58 180 
+prop desk 73.62 17.24 90 
+prop cabinet 73.52 19.27 90 
+prop plant 79.98 15.36 -90 
+prop painting 80.18 16.55 -90 
+prop safe 79.88 18.03 -90 
+prop desk 79.88 19.87 -90 
+prop cabinet 79.98 21.71 -90 
+prop table 77.1 19.47 0 
+light 76.75 2.7 18.7 .9 .7 .4 6.98 0
+foe g1 police 76.75 18.7 0 77.76 24.2
+foe g1 police 77.65 18.7 90 77.76 24.2
+prop bed 81.57 15.72 0 
+prop toilet 82.9 15.07 0 
+prop graffiti 86.16 14.82 0 
+prop toilet 81.38 22.33 180 
+prop toilet 87.41 22.33 180 
+prop graffiti 80.82 17.78 90 
+prop toilet 81.07 20.85 90 
+prop graffiti 87.68 16.01 -90 
+prop toilet 87.43 19.35 -90 
+prop cage 87.18 20.64 -90 
+light 84.25 2.7 18.7 .4 .5 .5 6.98 1
+civs 1 81.3 15.3 87.2 22.1
+floor tile 3 55.7 40 58.3 0
+door d_station6 metal 21.5 45 x | Привокзальная гостиница
+door d_station7 metal 33.83 45 x | Привокзальная гостиница
+door d_station8 metal 40 57 z | Привокзальная гостиница
+floor planks 3 45 15.33 55.7 0
+floor tile 15.33 45 27.67 55.7 0
+door d_station9 wood 23.53 55.7 x | Лавка
+wall plaster 15.33 45 15.33 55.7 3.2 0
+floor tile 27.67 45 40 55.7 0
+wall plaster 27.67 45 27.67 49.55 3.2 0
+wall plaster 27.67 51.15 27.67 55.7 3.2 0
+floor tile 3 58.3 12.25 69 0
+door d_station10 wood 7.28 58.3 x | Кухня
+floor carpet 12.25 58.3 21.5 69 0
+door d_station11 wood 16.87 58.3 x | Спальня
+wall plaster 12.25 58.3 12.25 69 3.2 0
+floor carpet 21.5 58.3 30.75 69 0
+door d_station12 wood 27.02 58.3 x | Спальня
+wall plaster 21.5 58.3 21.5 62.85 3.2 0
+wall plaster 21.5 64.45 21.5 69 3.2 0
+floor tile 30.75 58.3 40 69 0
+door d_station13 wood 33.73 58.3 x | Прачечная
+wall plaster 30.75 58.3 30.75 69 3.2 0
+wall plaster 3 55.7 6.18 55.7 3.2 0
+wall plaster 8.18 55.7 22.78 55.7 3.2 0
+wall plaster 24.28 55.7 32.42 55.7 3.2 0
+wall plaster 34.42 55.7 40 55.7 3.2 0
+wall plaster 3 58.3 6.53 58.3 3.2 0
+wall plaster 8.03 58.3 16.12 58.3 3.2 0
+wall plaster 17.62 58.3 26.27 58.3 3.2 0
+wall plaster 27.77 58.3 32.98 58.3 3.2 0
+wall plaster 34.48 58.3 40 58.3 3.2 0
+wall brick 3 45 8.17 45 3.4 0
+wall brick 10.17 45 20.75 45 3.4 0
+wall brick 22.25 45 33.08 45 3.4 0
+wall brick 34.58 45 40 45 3.4 0
+wall brick 3 69 40 69 3.4 0
+wall brick 3 45 3 69 3.4 0
+wall brick 40 45 40 56.25 3.4 0
+wall brick 40 57.75 40 69 3.4 0
+light 7 2.6 57 .7 .65 .5 5.5 0
+light 15 2.6 57 .7 .65 .5 5.5 0
+light 23 2.6 57 .7 .65 .5 5.5 0
+light 31 2.6 57 .7 .65 .5 5.5 0
+prop counter 4.83 45.62 0 
+prop speaker 6.85 45.62 0 
+prop tv 12.68 45.52 0 
+prop counter 4.57 55.08 180 
+prop vending 10.18 55.08 180 
+prop tv 12 55.18 180 
+prop couch 13.81 55.03 180 
+prop speaker 3.62 49.2 90 
+prop couch 3.67 51.37 90 
+prop vending 3.62 53.61 90 
+prop couch 14.66 46.55 -90 
+prop counter 14.71 49.29 -90 
+prop speaker 14.71 51.46 -90 
+prop table 12.1 48.47 0 
+prop table 6.83 52.13 90 
+prop barstool 13.03 51.12 90 
+light 9.17 2.7 50.35 .9 .3 .4 9 0
+obj s_station7 fridge 14.71 53.87 -90 | Холодильник за стойкой
+civs 3 3.8 45.8 14.53 54.9
+prop shelf 17.12 45.47 0 
+prop counter 19.33 45.62 0 
+prop fridge 23.72 45.62 0 
+prop shelf 25.89 45.47 0 
+prop vending 16.37 55.08 180 
+prop shelf 18.43 55.23 180 
+prop counter 20.77 55.08 180 
+prop fridge 25.22 55.08 180 
+prop vending 15.95 46.33 90 
+prop shelf 15.8 48.16 90 
+prop counter 15.95 50.51 90 
+prop shelf 15.8 53.01 90 
+prop shelf 27.2 46.86 -90 
+prop counter 27.05 53.26 -90 
+prop shelf 20.16 48.36 0 
+prop shelf 21.84 51.83 0 
+light 21.5 2.7 50.35 .8 .9 .8 9 0
+civs 2 16.13 45.8 26.87 54.9
+prop couch 29.18 45.67 0 
+prop plant 31.15 45.52 0 
+prop vending 32.12 45.62 0 
+prop painting 36.58 45.32 0 
+prop phonebooth 38.39 45.72 0 
+prop couch 29.19 55.03 180 
+prop plant 31.07 55.18 180 
+prop painting 36.42 55.38 180 
+prop phonebooth 37.79 54.98 180 
+prop plant 28.19 48.37 90 
+prop couch 39.33 49.09 -90 
+prop plant 39.48 50.96 -90 
+prop vending 39.38 52.3 -90 
+prop bench 39.48 53.88 -90 
+prop rug 31.2 49.98 0 
+prop pillar 35.94 49.17 0 
+light 33.83 2.7 50.35 .9 .75 .5 9 0
+civs 2 28.47 45.8 39.2 54.9
+prop stove 4.05 58.92 0 
+prop fridge 5.73 58.92 0 
+prop stove 4.14 68.38 180 
+prop stove 5.41 68.38 180 
+prop sink 7.96 68.48 180 
+prop counter 10.26 68.38 180 
+prop stove 3.62 63.17 90 
+prop fridge 3.62 64.75 90 
+prop sink 3.52 66.42 90 
+prop shelf 11.78 59.96 -90 
+prop stove 11.63 63.01 -90 
+prop fridge 11.63 64.78 -90 
+prop sink 11.73 66.21 -90 
+prop counter 7.64 65.25 0 
+light 7.63 2.7 63.65 .8 .8 .7 8.77 0
+prop bed 13.63 59.52 0 
+prop tv 18.59 58.82 0 
+prop desk 15.53 68.38 180 
+prop bed 17.14 67.78 180 
+prop wardrobe 18.74 68.43 180 
+prop mirror 19.99 68.63 180 
+prop tv 12.77 59.54 90 
+prop painting 12.57 62.86 90 
+prop desk 12.87 64.88 90 
+prop bed 13.47 67.1 90 
+prop mirror 21.13 59.24 -90 
+prop tv 20.98 60.76 -90 
+prop rug 16.95 65.33 90 
+light 16.88 2.7 63.65 .9 .55 .35 8.77 1
+civs 1 13.05 59.1 20.7 68.2
+prop bed 22.82 59.52 0 
+prop wardrobe 24.74 58.87 0 
+prop bed 29.03 59.52 0 
+prop desk 22.99 68.38 180 
+prop bed 24.62 67.78 180 
+prop mirror 28.17 68.63 180 
+prop tv 29.35 68.48 180 
+prop painting 21.82 61.31 90 
+prop mirror 21.87 67.89 90 
+prop tv 30.23 59.34 -90 
+prop bed 29.53 61.04 -90 
+prop painting 30.43 62.29 -90 
+prop desk 30.13 64.22 -90 
+prop bed 29.53 66.42 -90 
+prop rug 25.73 64.79 0 
+light 26.13 2.7 63.65 .9 .55 .35 8.77 1
+foe g2 patron 26.13 63.65 0 27.02 57
+foe g2 patron 27.02 63.65 90 27.02 57
+prop washer 31.72 58.92 0 
+prop shelf 36.53 58.77 0 
+prop washer 38.67 58.92 0 
+prop washer 31.73 68.38 180 
+prop sink 33.05 68.48 180 
+prop shelf 35.09 68.53 180 
+prop washer 37.09 68.38 180 
+prop washer 38.74 68.38 180 
+prop sink 31.27 60.35 90 
+prop shelf 31.22 62.32 90 
+prop washer 31.37 63.88 90 
+prop washer 31.37 65.51 90 
+prop washer 31.37 66.72 90 
+prop washer 39.38 61.84 -90 
+prop washer 39.38 63.52 -90 
+prop sink 39.48 66.05 -90 
+prop bench 36.7 62.6 0 
+light 35.38 2.7 63.65 .7 .8 .9 8.77 1
+floor concrete 48 55.7 87 58.3 0
+door d_station14 metal 54.5 45 x | Депо
+door d_station15 metal 80.5 45 x | Депо
+door d_station16 metal 48 57 z | Депо
+floor concrete 48 45 61 55.7 0
+door d_station17 wood 56.12 55.7 x | Гараж
+floor concrete 61 45 74 55.7 0
+door d_station18 wood 66.59 55.7 x | Мастерская
+wall concrete 61 45 61 49.55 3.2 0
+wall concrete 61 51.15 61 55.7 3.2 0
+floor concrete 74 45 87 55.7 0
+door d_station19 wood 80.69 55.7 x | Склад
+wall concrete 74 45 74 49.55 3.2 0
+wall concrete 74 51.15 74 55.7 3.2 0
+floor concrete 48 58.3 57.75 69 0
+floor concrete 57.75 58.3 67.5 69 0
+door d_station20 wood 61.09 58.3 x | Казарма
+wall concrete 57.75 58.3 57.75 69 3.2 0
+floor metal 67.5 58.3 77.25 69 0
+door d_station21 metal 73.56 58.3 x | Оружейная
+wall concrete 67.5 58.3 67.5 69 3.2 0
+floor metal 77.25 58.3 87 69 0
+door d_station22 wood 82.21 58.3 x | Котельная
+wall concrete 77.25 58.3 77.25 69 3.2 0
+wall concrete 48 55.7 55.37 55.7 3.2 0
+wall concrete 56.87 55.7 65.84 55.7 3.2 0
+wall concrete 67.34 55.7 79.94 55.7 3.2 0
+wall concrete 81.44 55.7 87 55.7 3.2 0
+wall concrete 48 58.3 51.41 58.3 3.2 0
+wall concrete 53.41 58.3 60.34 58.3 3.2 0
+wall concrete 61.84 58.3 72.81 58.3 3.2 0
+wall concrete 74.31 58.3 81.46 58.3 3.2 0
+wall concrete 82.96 58.3 87 58.3 3.2 0
+wall metal 48 45 53.75 45 3.4 0
+wall metal 55.25 45 79.75 45 3.4 0
+wall metal 81.25 45 87 45 3.4 0
+wall metal 48 69 87 69 3.4 0
+wall metal 48 45 48 56.25 3.4 0
+wall metal 48 57.75 48 69 3.4 0
+wall metal 87 45 87 69 3.4 0
+light 52 2.6 57 .7 .65 .5 5.5 1
+light 60 2.6 57 .7 .65 .5 5.5 0
+light 68 2.6 57 .7 .65 .5 5.5 1
+light 76 2.6 57 .7 .65 .5 5.5 0
+light 84 2.6 57 .7 .65 .5 5.5 1
+prop tires 51.59 45.67 0 
+prop locker 53.06 45.52 0 
+prop generator 58.74 45.72 0 
+prop tires 49.27 55.03 180 
+prop barrel 52.33 55.13 180 
+prop shelf 53.96 55.23 180 
+prop workbench 58.15 55.03 180 
+prop tires 59.81 55.03 180 
+prop barrel 48.57 47.2 90 
+prop shelf 48.47 48.74 90 
+prop workbench 48.67 53.06 90 
+prop locker 60.48 46.14 -90 
+prop barrel 60.43 47.52 -90 
+prop workbench 60.33 53.32 -90 
+prop car 55.33 48.45 90 
+light 54.5 2.7 50.35 .7 .7 .6 9 1
+obj s_station8 crate 49.67 45.77 0 | Ящик с инструментом
+civs 1 48.8 45.8 60.2 54.9
+prop workbench 62.56 45.67 0 
+prop shelf 64.95 45.47 0 
+prop locker 71.64 45.52 0 
+prop shelf 62.8 55.23 180 
+prop barrel 64.77 55.13 180 
+prop workbench 68.8 55.03 180 
+prop locker 70.69 55.18 180 
+prop workbench 72.64 55.03 180 
+prop locker 61.52 53.77 90 
+prop shelf 73.53 46.71 -90 
+prop barrel 73.43 48.59 -90 
+prop locker 73.48 54.16 -90 
+prop workbench 67.17 51.15 0 
+light 67.5 2.7 50.35 .9 .6 .3 9 1
+obj s_station9 crate 68.52 45.77 0 | Верстак с двойным дном
+prop crate 82.48 45.77 0 
+prop locker 84.16 45.52 0 
+prop trash 85.24 45.67 0 
+prop shelf 75.64 55.23 180 
+prop barrel 77.81 55.13 180 
+prop locker 82.75 55.18 180 
+prop trash 84.48 55.03 180 
+prop crate 85.98 54.93 180 
+prop shelf 74.47 46.84 90 
+prop locker 74.52 53.24 90 
+prop trash 74.67 54.4 90 
+prop pallet 86.18 51.82 -90 
+prop crate 86.23 53.8 -90 
+prop crate 80.27 51.19 90 
+prop pallet 83.68 52.35 90 
+light 80.5 2.7 50.35 .6 .6 .5 9 0
+obj s_station10 crate 78.49 45.77 0 | Нераспечатанный ящик
+foe depot inquisition 80.5 50.35 0 80.69 57
+foe depot inquisition 81.4 50.35 90 80.69 57
+prop crate 49.39 59.07 0 
+prop locker 49.13 68.48 180 
+prop trash 50.21 68.33 180 
+prop crate 51.99 68.23 180 
+prop shelf 54.18 68.53 180 
+prop barrel 55.87 68.43 180 
+prop locker 48.52 61.06 90 
+prop trash 48.67 62.67 90 
+prop crate 48.77 64.33 90 
+prop shelf 48.47 66.21 90 
+prop pallet 56.93 59.6 -90 
+prop crate 56.98 61.68 -90 
+prop locker 57.23 63.4 -90 
+prop crate 56.98 66.18 -90 
+prop crate 54.34 64.42 0 
+prop pallet 51.62 61.68 90 
+light 52.88 2.7 63.65 .6 .6 .5 8.98 0
+prop locker 63.18 58.82 0 
+prop table 64.59 59.12 0 
+prop locker 58.9 68.48 180 
+prop bed 60.62 67.78 180 
+prop locker 62.18 68.48 180 
+prop table 63.66 68.18 180 
+prop bed 65.42 67.78 180 
+prop locker 66.51 68.48 180 
+prop bed 58.97 59.38 90 
+prop locker 58.27 60.45 90 
+prop table 58.57 61.59 90 
+prop bed 58.97 63.05 90 
+prop locker 58.27 64.05 90 
+prop bed 58.97 65.3 90 
+prop locker 58.27 66.39 90 
+prop locker 66.98 60.78 -90 
+prop bed 66.28 62.37 -90 
+prop locker 66.98 63.89 -90 
+prop table 66.68 65.68 -90 
+prop table 62.45 63.62 90 
+light 62.63 2.7 63.65 .6 .6 .5 8.98 0
+foe depot inquisition 62.63 63.65 0 61.09 57
+prop locker 68.57 58.82 0 
+prop shelf 70.23 58.77 0 
+prop workbench 75.75 58.97 0 
+prop shelf 70.3 68.53 180 
+prop crate 72.61 68.23 180 
+prop locker 73.95 68.48 180 
+prop shelf 67.97 61.18 90 
+prop crate 76.48 62.01 -90 
+prop locker 76.73 63.37 -90 
+prop workbench 76.58 64.82 -90 
+prop locker 76.73 66.91 -90 
+prop crate 72.15 64.98 0 
+light 72.38 2.7 63.65 .7 .7 .8 8.98 0
+prop boiler 78.56 59.12 0 
+prop generator 84.23 59.02 0 
+prop boiler 78.65 68.18 180 
+prop boiler 80.47 68.18 180 
+prop pipes 82.39 68.58 180 
+prop barrel 84.04 68.43 180 
+prop generator 85.77 68.28 180 
+prop pipes 77.67 59.96 90 
+prop boiler 78.07 62.08 90 
+prop boiler 78.07 63.49 90 
+prop generator 86.28 59.69 -90 
+prop boiler 86.18 63.65 -90 
+prop boiler 86.18 65.11 -90 
+light 82.13 2.7 63.65 1 .4 .15 8.98 0
+obj s_station11 barrel 77.82 66.67 90 | Бочка с золой
+prop bench 74.1 10.55 273 
+prop trash 63.66 10.06 86.8 
+prop vending 83.81 9.39 84.92 
+prop trash 46.43 63.31 -6.35 
+prop dumpster 44.2 50.74 6.39 
+prop pallet 46.13 66.48 173.85 
+prop bike 41.32 65.19 270.04 
+prop kiosk 7.81 41.6 6.61 
+prop bench 57.15 41.61 273.67 
+prop trash 70.3 41.82 269.88 
+prop bike 64.27 41.64 182.22 
+prop plant 25.93 41.78 177.42 
+prop hydrant 24.27 41.3 276.67 
+prop car 70.27 33.38 2.28 
+prop car 84.61 36.28 173.07 
+prop puddle 79.87 34.31 268.9 
+civs 5 2 40.4 88 42.6
+civs 4 8 14 32 25
+civs 3 59 7.5 88 12.5
+alt zoya 66 10 180

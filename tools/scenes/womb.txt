@@ -1,0 +1,94 @@
+# the Womb: five chambers of flesh around the midwife
+size 56 46
+spawn 28 39
+indoor
+fog .13 .02 .03 8 21
+ambient .34 .17 .17
+moon .36 .14 .15
+floor gut 23 34 33 44
+floor gut 20 14 36 30
+floor gut 23 1 33 11
+floor gut 3.4 16.4 14.6 27.6
+floor gut 4 33 14 43
+floor gut 41.4 16.4 52.6 27.6
+floor gut 42 33 52 43
+floor gut 26 30 30 34
+floor gut 26 11 30 14
+floor gut 14.6 20 20 24
+floor gut 36 20 41.4 24
+floor gut 7 27.6 11 33
+floor gut 45 27.6 49 33
+ring 28 39 5 n
+ring 28 22 8 nesw
+ring 28 6 5 sw
+# behind a seam that does not breathe: the first of the brood sleeps round an ember
+floor gut 3.6 1 14.4 11
+floor gut 13 4.2 24 7.8
+ring 9 6 4.6 e
+gut 22.4 6 13.8 6
+prop gutwall 21 4.5 90
+prop gutwall 21 7.5 90
+door womb_fold flesh 21 6 z | Складка
+obj womb_seam seam 23.4 6 90 | Чёрная складка
+npc firstborn firstborn 7.6 6 90 | Первенец
+prop slick 20 6 90 .8
+prop slick 24.4 6.2 70 .6
+prop slick 8.4 6 0 1.4
+light 7.6 1.2 6 1.5 .5 .12 6 1
+ring 9 22 5.6 es
+ring 9 38 5 n
+ring 47 22 5.6 ws
+ring 47 38 5 n
+gut 28 33.4 28 30.6
+gut 28 13.4 28 11.6
+gut 15.2 22 19.4 22
+gut 36.6 22 40.8 22
+gut 9 28.2 9 32.4
+gut 47 28.2 47 32.4
+exit womb_exit maw 28 2.4 0 | Зев
+obj womb_heart1 heart 6 22 90 | Сердце Голода
+obj womb_heart2 heart 50 22 270 | Сердце Памяти
+obj womb_heart3 heart 47 41 180 | Сердце Имени
+alt womb_heart1 9 18.4
+alt womb_heart2 47 18.4
+alt womb_heart3 50 38 270
+obj womb_face1 facewall 9 42 180 | Лицо в стене
+obj womb_face2 facewall 5 38 90 | Лицо в стене
+alt womb_face1 13 38 270
+obj s_womb1 cyst 31.6 41 | Вздутие
+obj s_womb2 cyst 12.4 19 | Вздутие
+obj s_womb3 cyst 44 36 | Вздутие
+obj s_womb4 cyst 25 4 | Вздутие
+npc midwife midwife 28 21 0 | Повитуха
+foe brood fleshling 11 24 90 9 30
+foe brood2 fleshling 45 24 270 47 30
+foe obst cultist 28 8 0 28 14
+foe extra2 cultist 47 36 0 47 31
+prop ribs 28 32 0
+prop ribs 17.4 22 90
+prop ribs 38.6 22 90
+prop ribs 28 12.5 0
+prop ribs 9 30.4 0
+prop ribs 47 30.4 0
+prop cord 24 18
+prop cord 33 25
+prop cord 11 20
+prop cord 45 25
+prop cord 30 37
+prop cord 26 8
+prop cyst 22.6 26 0 .8
+prop cyst 34 17.4 0 1.2
+prop cyst 24.6 36.6 0 .7
+prop cyst 6 25 0 .7
+prop cyst 50 25 0 .9
+prop eyes 21.6 18.6 60
+prop eyes 34.2 26.6 220
+prop eyes 7 41.4 160
+prop eyes 31.6 3.6 320
+light 28 3 22 1 .25 .2 9 3
+light 28 2.4 39 .9 .4 .25 7 3
+light 8 2 22 1 .12 .12 7 3
+light 48 2 22 .8 .2 .5 7 3
+light 47 2 39 .9 .5 .2 7 3
+light 9 2 39 .5 .6 .3 7 1
+light 28 2.6 5 .6 .75 .9 7

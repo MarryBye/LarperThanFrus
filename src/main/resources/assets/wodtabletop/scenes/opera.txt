@@ -1,5 +1,5 @@
 # the old opera: street, foyer, hall with the stage, the cash office
-size 50 42
+size 80 72
 spawn 5 37
 rain
 fog .1 .06 .08 12 26
@@ -69,3 +69,527 @@ light 38 2.6 26 1 .6 .3 5 1
 light 20 4 6 1 .85 .6 9
 light 20 3 16 .7 .25 .25 9
 light 37 2.6 15 .7 .85 .6 7
+floor asphalt 50 34 80 42 0
+floor sidewalk 50 31 80 34 0
+floor sidewalk 0 42 80 45 0
+floor concrete 42.2 2 80 31 0
+floor concrete 0 45 80 72 0
+prop lamp 5 43 0 
+light 5 3.6 43 .8 .6 .35 6.5 0
+prop lamp 19 43 0 
+light 19 3.6 43 .8 .6 .35 6.5 0
+prop lamp 33 43 0 
+light 33 3.6 43 .8 .6 .35 6.5 1
+prop lamp 47 43 0 
+light 47 3.6 43 .8 .6 .35 6.5 0
+prop lamp 61 43 0 
+light 61 3.6 43 .8 .6 .35 6.5 0
+prop lamp 75 43 0 
+light 75 3.6 43 .8 .6 .35 6.5 0
+prop lamp 55 32.4 0 
+light 55 3.6 32.4 .8 .6 .35 6.5 0
+prop lamp 68 32.4 0 
+light 68 3.6 32.4 .8 .6 .35 6.5 0
+floor tile 46 14.7 78 17.3 0
+door d_opera1 metal 46 16 z | Артистический корпус
+door d_opera2 metal 78 16 z | Артистический корпус
+floor planks 46 4 54 14.7 0
+door d_opera3 wood 48.86 14.7 x | Гримёрная
+floor planks 54 4 62 14.7 0
+door d_opera4 wood 59.18 14.7 x | Гримёрная
+wall plaster 54 4 54 14.7 3.2 0
+floor planks 62 4 70 14.7 0
+door d_opera5 wood 64.74 14.7 x | Реквизиторская
+wall plaster 62 4 62 14.7 3.2 0
+floor tile 70 4 78 14.7 0
+door d_opera6 wood 73.96 14.7 x | Уборная
+wall plaster 70 4 70 14.7 3.2 0
+floor carpet 46 17.3 54 28 0
+floor carpet 54 17.3 62 28 0
+door d_opera7 wood 57.97 17.3 x | Салон
+wall plaster 54 17.3 54 21.85 3.2 0
+wall plaster 54 23.45 54 28 3.2 0
+floor planks 62 17.3 70 28 0
+door d_opera8 metal 64.56 17.3 x | Архив
+wall plaster 62 17.3 62 28 3.2 0
+floor carpet 70 17.3 78 28 0
+door d_opera9 wood 74.23 17.3 x | Кабинет
+wall plaster 70 17.3 70 28 3.2 0
+wall plaster 46 14.7 48.11 14.7 3.2 0
+wall plaster 49.61 14.7 58.43 14.7 3.2 0
+wall plaster 59.93 14.7 63.99 14.7 3.2 0
+wall plaster 65.49 14.7 73.21 14.7 3.2 0
+wall plaster 74.71 14.7 78 14.7 3.2 0
+wall plaster 46 17.3 49.23 17.3 3.2 0
+wall plaster 51.23 17.3 57.22 17.3 3.2 0
+wall plaster 58.72 17.3 63.81 17.3 3.2 0
+wall plaster 65.31 17.3 73.48 17.3 3.2 0
+wall plaster 74.98 17.3 78 17.3 3.2 0
+wall stone 46 4 78 4 3.4 0
+wall stone 46 28 49 28 3.4 0
+wall stone 51 28 78 28 3.4 0
+wall stone 46 4 46 15.25 3.4 0
+wall stone 46 16.75 46 28 3.4 0
+wall stone 78 4 78 15.25 3.4 0
+wall stone 78 16.75 78 28 3.4 0
+light 50 2.6 16 .7 .65 .5 5.5 1
+light 58 2.6 16 .7 .65 .5 5.5 0
+light 66 2.6 16 .7 .65 .5 5.5 1
+light 74 2.6 16 .7 .65 .5 5.5 0
+prop mirror 47.27 4.37 0 
+prop wardrobe 48.88 4.57 0 
+prop couch 51.22 4.67 0 
+prop mirror 53.06 4.37 0 
+prop wardrobe 50.49 14.13 180 
+prop couch 52.35 14.03 180 
+prop mirror 46.37 5.01 90 
+prop wardrobe 46.57 6.3 90 
+prop mirror 46.37 7.66 90 
+prop couch 46.67 10.82 90 
+prop mirror 46.37 12.49 90 
+prop mirror 53.63 5.18 -90 
+prop wardrobe 53.43 6.93 -90 
+prop couch 53.33 8.9 -90 
+prop wardrobe 53.43 12.69 -90 
+prop rug 49.71 11.96 0 
+light 50 2.7 9.35 1 .7 .5 8.28 0
+obj s_opera5 crate 47.01 13.93 180 | Сундук с костюмами
+civs 1 46.8 4.8 53.2 13.9
+prop mirror 55.05 4.37 0 
+prop wardrobe 56.35 4.57 0 
+prop couch 58.71 4.67 0 
+prop mirror 60.61 4.37 0 
+prop wardrobe 55.21 14.13 180 
+prop mirror 56.91 14.33 180 
+prop mirror 54.37 5.29 90 
+prop wardrobe 54.57 6.88 90 
+prop wardrobe 54.57 9.92 90 
+prop couch 54.67 11.85 90 
+prop wardrobe 61.43 5.29 -90 
+prop mirror 61.63 6.91 -90 
+prop wardrobe 61.43 8.32 -90 
+prop couch 61.33 10.69 -90 
+prop mirror 61.63 12.44 -90 
+prop rug 58.99 11.49 0 
+light 58 2.7 9.35 1 .7 .5 8.28 0
+civs 2 54.8 4.8 61.2 13.9
+prop statue 64.49 4.72 0 
+prop mannequin 66.08 4.47 0 
+prop mannequin 63.11 14.23 180 
+prop mannequin 66.86 14.23 180 
+prop wardrobe 68.05 14.13 180 
+prop mannequin 62.47 4.93 90 
+prop crate 62.77 6.34 90 
+prop statue 62.72 7.66 90 
+prop mannequin 62.47 9.23 90 
+prop filmcam 62.72 11.63 90 
+prop mannequin 62.47 12.44 90 
+prop statue 69.28 5.1 -90 
+prop mannequin 69.53 6.15 -90 
+prop wardrobe 69.43 7.28 -90 
+prop filmcam 69.28 8.5 -90 
+prop mannequin 69.53 9.81 -90 
+prop crate 69.23 11.5 -90 
+prop statue 69.28 13.44 -90 
+prop mannequin 64.94 9.47 90 
+prop softbox 66.51 7.34 0 
+light 66 2.7 9.35 .8 .7 .5 8.28 0
+obj s_opera6 crate 62.77 10.41 90 | Реквизит
+foe g1 patron 66 9.35 0 64.74 16
+foe g1 patron 66.9 9.35 90 64.74 16
+prop sink 72.29 4.52 0 
+prop mirror 74.41 4.37 0 
+prop locker 75.92 4.52 0 
+prop toilet 76.76 4.57 0 
+prop toilet 75.6 14.13 180 
+prop sink 76.72 14.18 180 
+prop mirror 70.37 6.45 90 
+prop locker 70.52 8.03 90 
+prop toilet 70.57 9.14 90 
+prop sink 70.52 10.23 90 
+prop toilet 70.57 11.71 90 
+prop mirror 70.37 13.22 90 
+prop toilet 77.43 5.14 -90 
+prop sink 77.48 6.05 -90 
+prop toilet 77.43 6.94 -90 
+prop mirror 77.63 7.95 -90 
+prop locker 77.48 9.46 -90 
+prop toilet 77.43 10.65 -90 
+prop sink 77.48 11.78 -90 
+prop toilet 77.43 13.11 -90 
+light 74 2.7 9.35 .6 .8 .8 8.28 0
+obj s_opera7 cabinet 70.82 4.52 0 | Аптечка
+prop painting 47.29 17.62 0 
+prop statue 53.2 18.02 0 
+prop painting 47.32 27.68 180 
+prop painting 52.73 27.68 180 
+prop statue 46.72 19.87 90 
+prop painting 46.32 21.84 90 
+prop painting 46.32 23.73 90 
+prop statue 46.72 25.63 90 
+prop painting 46.32 27 90 
+prop statue 53.28 19.54 -90 
+prop statue 53.28 24.89 -90 
+prop painting 53.68 26.14 -90 
+prop statue 48.91 23.08 90 
+prop rug 49.2 21.31 0 
+light 50 2.7 22.65 .9 .7 .45 8.28 0
+civs 2 46.8 18.1 53.2 27.2
+prop couch 55.77 17.97 0 
+prop painting 60.15 17.62 0 
+prop candles 55.22 27.58 180 
+prop couch 57.01 27.33 180 
+prop plant 58.47 27.48 180 
+prop couch 60.46 27.33 180 
+prop painting 54.32 20.57 90 
+prop plant 61.48 18.19 -90 
+prop couch 61.33 20.21 -90 
+prop piano 61.38 22.83 -90 
+prop rug 59.08 24.17 0 
+prop table 57.59 20.61 0 
+light 58 2.7 22.65 .9 .45 .3 8.28 0
+civs 2 54.8 18.1 61.2 27.2
+prop shelf 67.49 17.77 0 
+prop shelf 63.59 27.53 180 
+prop shelf 66.44 27.53 180 
+prop cabinet 68.82 27.48 180 
+prop shelf 62.47 18.84 90 
+prop shelf 62.47 23.34 90 
+prop shelf 69.53 18.98 -90 
+prop cabinet 69.48 20.97 -90 
+prop shelf 69.53 23.1 -90 
+prop shelf 69.53 25.48 -90 
+prop shelf 64.46 23.8 90 
+prop shelf 67.49 23.2 90 
+light 66 2.7 22.65 .7 .6 .4 8.28 0
+prop desk 71.53 17.92 0 
+prop painting 71.24 27.68 180 
+prop safe 72.72 27.38 180 
+prop desk 74.88 27.38 180 
+prop cabinet 77.02 27.48 180 
+prop cabinet 70.52 21.19 90 
+prop shelf 70.47 23.54 90 
+prop plant 70.52 25 90 
+prop painting 70.32 26.69 90 
+prop desk 77.38 18.99 -90 
+prop cabinet 77.48 20.95 -90 
+prop cabinet 77.48 25.4 -90 
+prop table 73.58 22.1 90 
+light 74 2.7 22.65 .9 .7 .4 8.28 0
+foe g1 guard 74 22.65 0 74.23 16
+floor tile 3 56.7 38 59.3 0
+door d_opera10 metal 20.5 47 x | Кафе «Антракт»
+door d_opera11 metal 32.17 47 x | Кафе «Антракт»
+door d_opera12 metal 38 58 z | Кафе «Антракт»
+floor tile 3 47 14.67 56.7 0
+floor carpet 14.67 47 26.33 56.7 0
+door d_opera13 wood 22.24 56.7 x | Галерея
+wall plaster 14.67 47 14.67 56.7 3.2 0
+floor tile 26.33 47 38 56.7 0
+door d_opera14 wood 32.97 56.7 x | Лавка
+wall plaster 26.33 47 26.33 56.7 3.2 0
+floor tile 3 59.3 11.75 69 0
+door d_opera15 wood 5.68 59.3 x | Кухня
+floor stone 11.75 59.3 20.5 69 0
+door d_opera16 wood 16.62 59.3 x | Погреб
+wall plaster 11.75 59.3 11.75 69 3.2 0
+floor concrete 20.5 59.3 29.25 69 0
+wall plaster 20.5 59.3 20.5 69 3.2 0
+floor tile 29.25 59.3 38 69 0
+door d_opera17 wood 33.9 59.3 x | Уборная
+wall plaster 29.25 59.3 29.25 63.35 3.2 0
+wall plaster 29.25 64.95 29.25 69 3.2 0
+wall plaster 3 56.7 9.15 56.7 3.2 0
+wall plaster 11.15 56.7 21.49 56.7 3.2 0
+wall plaster 22.99 56.7 32.22 56.7 3.2 0
+wall plaster 33.72 56.7 38 56.7 3.2 0
+wall plaster 3 59.3 4.93 59.3 3.2 0
+wall plaster 6.43 59.3 15.87 59.3 3.2 0
+wall plaster 17.37 59.3 22.9 59.3 3.2 0
+wall plaster 24.9 59.3 33.15 59.3 3.2 0
+wall plaster 34.65 59.3 38 59.3 3.2 0
+wall brick 3 47 7.83 47 3.4 0
+wall brick 9.83 47 19.75 47 3.4 0
+wall brick 21.25 47 31.42 47 3.4 0
+wall brick 32.92 47 38 47 3.4 0
+wall brick 3 69 38 69 3.4 0
+wall brick 3 47 3 69 3.4 0
+wall brick 38 47 38 57.25 3.4 0
+wall brick 38 58.75 38 69 3.4 0
+light 7 2.6 58 .7 .65 .5 5.5 1
+light 15 2.6 58 .7 .65 .5 5.5 0
+light 23 2.6 58 .7 .65 .5 5.5 0
+light 31 2.6 58 .7 .65 .5 5.5 0
+prop counter 4.51 47.62 0 
+prop vending 6.77 47.62 0 
+prop vending 4.21 56.08 180 
+prop tv 5.37 56.18 180 
+prop fridge 7.63 56.08 180 
+prop vending 13.46 56.08 180 
+prop plant 3.52 49.79 90 
+prop fridge 3.62 51.32 90 
+prop couch 3.67 53.41 90 
+prop vending 14.05 48.29 -90 
+prop tv 14.15 50.16 -90 
+prop plant 14.15 51.21 -90 
+prop fridge 14.05 52.5 -90 
+prop table 8.62 51.65 90 
+prop table 5.98 51.31 0 
+prop barstool 11.77 54.66 90 
+light 8.83 2.7 51.85 .9 .8 .5 9 1
+civs 3 3.8 47.8 13.87 55.9
+prop painting 16.14 47.32 0 
+prop statue 18.05 47.72 0 
+prop statue 22.42 47.72 0 
+prop painting 24.07 47.32 0 
+prop painting 25.42 47.32 0 
+prop statue 15.94 55.98 180 
+prop painting 17.63 56.38 180 
+prop plant 19.01 56.18 180 
+prop statue 20.29 55.98 180 
+prop statue 25.25 55.98 180 
+prop painting 14.99 48.49 90 
+prop plant 15.19 49.74 90 
+prop statue 15.39 50.71 90 
+prop painting 14.99 52.48 90 
+prop plant 25.81 47.81 -90 
+prop statue 25.61 49.4 -90 
+prop painting 26.01 50.74 -90 
+prop painting 26.01 52.48 -90 
+prop statue 25.61 53.9 -90 
+prop painting 26.01 55.79 -90 
+prop statue 17.89 51.86 90 
+prop rug 21.19 50.31 90 
+light 20.5 2.7 51.85 .9 .7 .45 9 0
+obj s_opera8 cabinet 15.19 54.15 90 | Витрина
+civs 1 15.47 47.8 25.53 55.9
+prop shelf 27.94 47.47 0 
+prop counter 30.22 47.62 0 
+prop fridge 34.53 47.62 0 
+prop shelf 36.32 47.47 0 
+prop vending 27.41 56.08 180 
+prop shelf 29.11 56.23 180 
+prop fridge 36.28 56.08 180 
+prop shelf 26.8 50.65 90 
+prop counter 26.95 53.35 90 
+prop shelf 37.53 49.78 -90 
+prop vending 37.38 51.86 -90 
+prop shelf 37.53 53.59 -90 
+prop shelf 32.3 52.21 90 
+prop shelf 29.03 53.31 90 
+light 32.17 2.7 51.85 .8 .9 .8 9 0
+civs 1 27.13 47.8 37.2 55.9
+prop stove 4.27 59.92 0 
+prop sink 7.44 59.82 0 
+prop counter 9.58 59.92 0 
+prop stove 4.31 68.38 180 
+prop stove 5.68 68.38 180 
+prop fridge 7.26 68.38 180 
+prop sink 8.42 68.48 180 
+prop counter 10.44 68.38 180 
+prop shelf 3.47 61.1 90 
+prop stove 3.62 63.25 90 
+prop stove 3.62 64.47 90 
+prop sink 3.52 67.57 90 
+prop stove 11.13 63.45 -90 
+prop stove 11.13 64.84 -90 
+prop counter 8.02 64.35 90 
+light 7.38 2.7 64.15 .8 .8 .7 8.1 1
+obj s_opera9 fridge 11.13 62.31 -90 | Морозильник
+prop winerack 13.55 59.82 0 
+prop winerack 15.93 68.48 180 
+prop barrel 18.11 68.43 180 
+prop crate 19.63 68.23 180 
+prop shelf 12.22 63.75 90 
+prop winerack 12.27 65.92 90 
+prop barrel 12.32 67.88 90 
+prop crate 19.73 60.42 -90 
+prop winerack 19.98 62.21 -90 
+prop shelf 20.03 64.36 -90 
+prop barrel 16.99 64.53 0 
+light 16.13 2.7 64.15 .8 .5 .2 8.1 0
+obj s_opera10 crate 19.73 66.59 -90 | Ящик вина
+foe g2 ratghoul 16.13 64.15 0 16.62 58
+foe g2 ratghoul 17.02 64.15 90 16.62 58
+prop barrel 25.79 59.87 0 
+prop pallet 27.22 60.12 0 
+prop locker 21.69 68.48 180 
+prop crate 24.12 68.23 180 
+prop shelf 26.33 68.53 180 
+prop barrel 28.52 68.43 180 
+prop pallet 21.32 60.85 90 
+prop crate 21.27 62.63 90 
+prop locker 21.02 64.06 90 
+prop shelf 28.78 61.15 -90 
+prop crate 28.48 66.14 -90 
+prop locker 28.73 67.57 -90 
+prop crate 25.24 62.64 0 
+prop pallet 24.16 65.27 90 
+light 24.88 2.7 64.15 .6 .6 .5 8.1 1
+prop toilet 30.21 59.87 0 
+prop sink 31.45 59.82 0 
+prop locker 35.54 59.82 0 
+prop toilet 36.38 59.87 0 
+prop toilet 30.32 68.43 180 
+prop locker 33 68.48 180 
+prop toilet 33.93 68.43 180 
+prop toilet 36.56 68.43 180 
+prop toilet 29.82 61.38 90 
+prop locker 29.77 66.57 90 
+prop toilet 29.82 67.39 90 
+prop toilet 37.43 60.44 -90 
+prop mirror 37.63 61.89 -90 
+prop locker 37.48 63.35 -90 
+prop toilet 37.43 64.62 -90 
+prop toilet 37.43 67.31 -90 
+light 33.63 2.7 64.15 .6 .8 .8 8.1 0
+obj s_opera11 cabinet 31.46 68.48 180 | Аптечка
+floor tile 45 56.7 77 59.3 0
+door d_opera18 metal 50.33 47 x | Дом Тореадоров
+door d_opera19 metal 71.67 47 x | Дом Тореадоров
+door d_opera20 metal 45 58 z | Дом Тореадоров
+floor planks 45 47 55.67 56.7 0
+door d_opera21 wood 52.24 56.7 x | Библиотека
+floor carpet 55.67 47 66.33 56.7 0
+door d_opera22 wood 61.3 56.7 x | Салон
+wall plaster 55.67 47 55.67 56.7 3.2 0
+floor tile 66.33 47 77 56.7 0
+wall plaster 66.33 47 66.33 56.7 3.2 0
+floor carpet 45 59.3 55.67 69 0
+door d_opera23 wood 50.35 59.3 x | Спальня
+floor stone 55.67 59.3 66.33 69 0
+door d_opera24 wood 61.18 59.3 x | Усыпальница
+wall plaster 55.67 59.3 55.67 69 3.2 0
+floor metal 66.33 59.3 77 69 0
+door d_opera25 metal 72.17 59.3 x | Оружейная
+wall plaster 66.33 59.3 66.33 69 3.2 0
+wall plaster 45 56.7 51.49 56.7 3.2 0
+wall plaster 52.99 56.7 60.55 56.7 3.2 0
+wall plaster 62.05 56.7 70.07 56.7 3.2 0
+wall plaster 72.07 56.7 77 56.7 3.2 0
+wall plaster 45 59.3 49.6 59.3 3.2 0
+wall plaster 51.1 59.3 60.43 59.3 3.2 0
+wall plaster 61.93 59.3 71.42 59.3 3.2 0
+wall plaster 72.92 59.3 77 59.3 3.2 0
+wall gothic 45 47 49.58 47 3.4 0
+wall gothic 51.08 47 70.92 47 3.4 0
+wall gothic 72.42 47 77 47 3.4 0
+wall gothic 45 69 77 69 3.4 0
+wall gothic 45 47 45 57.25 3.4 0
+wall gothic 45 58.75 45 69 3.4 0
+wall gothic 77 47 77 69 3.4 0
+light 49 2.6 58 .7 .65 .5 5.5 0
+light 57 2.6 58 .7 .65 .5 5.5 0
+light 65 2.6 58 .7 .65 .5 5.5 1
+light 73 2.6 58 .7 .65 .5 5.5 0
+prop shelf 46.59 47.47 0 
+prop shelf 54.4 47.47 0 
+prop shelf 48.26 56.23 180 
+prop shelf 45.47 48.76 90 
+prop painting 45.32 50.6 90 
+prop shelf 45.47 52.88 90 
+prop desk 55.05 51.05 -90 
+prop shelf 55.2 53.66 -90 
+prop table 48.72 52.63 0 
+prop rug 51.53 50.18 90 
+light 50.33 2.7 51.85 .9 .6 .3 8.94 0
+civs 1 45.8 47.8 54.87 55.9
+prop couch 57.31 47.67 0 
+prop piano 59.9 47.62 0 
+prop painting 61.58 47.32 0 
+prop shelf 63.35 47.47 0 
+prop candles 65.31 47.42 0 
+prop couch 57.56 56.03 180 
+prop piano 63.64 56.08 180 
+prop candles 56.09 50.27 90 
+prop couch 56.34 52.02 90 
+prop piano 65.71 48.61 -90 
+prop painting 66.01 50.27 -90 
+prop candles 65.91 53.92 -90 
+prop rug 62.51 50.63 0 
+prop table 59.14 51.21 90 
+light 61 2.7 51.85 .9 .45 .3 8.94 0
+obj s_opera12 cabinet 56.19 53.81 90 | Буфет
+prop plant 70.03 47.52 0 
+prop painting 75.02 47.32 0 
+prop couch 68.07 56.03 180 
+prop bench 74.59 56.18 180 
+prop phonebooth 67.05 48.37 90 
+prop couch 67 50.15 90 
+prop couch 67 52.63 90 
+prop plant 66.85 54.33 90 
+prop painting 76.68 48.43 -90 
+prop phonebooth 76.28 50.3 -90 
+prop couch 76.33 52.44 -90 
+prop couch 76.33 54.9 -90 
+prop rug 73.95 50.66 90 
+prop pillar 69.65 50.94 0 
+light 71.67 2.7 51.85 .9 .75 .5 8.94 0
+civs 2 67.13 47.8 76.2 55.9
+prop bed 46.18 60.52 0 
+prop wardrobe 47.56 59.87 0 
+prop bed 51.97 60.52 0 
+prop painting 53.68 59.62 0 
+prop bed 46.19 67.78 180 
+prop wardrobe 47.75 68.43 180 
+prop mirror 49.28 68.63 180 
+prop tv 51 68.48 180 
+prop bed 52.52 67.78 180 
+prop painting 53.96 68.68 180 
+prop wardrobe 45.57 64.93 90 
+prop mirror 45.37 66.86 90 
+prop painting 55.35 62.27 -90 
+prop bed 54.45 66.65 -90 
+prop rug 51.97 65.63 0 
+light 50.33 2.7 64.15 .9 .55 .35 8.94 1
+obj s_opera13 crate 45.77 62.87 90 | Чемодан под кроватью
+prop candles 59.53 59.72 0 
+prop coffin 64.57 60.52 0 
+prop candles 56.61 68.58 180 
+prop coffin 58.33 67.78 180 
+prop rubble 59.95 68.18 180 
+prop coffin 61.6 67.78 180 
+prop statue 63.5 68.28 180 
+prop candles 64.88 68.58 180 
+prop rubble 56.49 60.69 90 
+prop coffin 56.89 62.2 90 
+prop statue 56.39 64.05 90 
+prop candles 56.09 65.81 90 
+prop coffin 65.11 65.11 -90 
+prop rubble 65.51 67.12 -90 
+prop sarcophagus 61.42 63.66 90 
+light 61 2.7 64.15 .7 .4 .25 8.94 0
+foe house hound 61 64.15 0 61.18 58
+prop locker 67.43 59.82 0 
+prop shelf 69 59.77 0 
+prop workbench 74.41 59.97 0 
+prop locker 76.05 59.82 0 
+prop shelf 67.96 68.53 180 
+prop crate 69.94 68.23 180 
+prop locker 71.54 68.48 180 
+prop workbench 72.94 68.33 180 
+prop locker 75.06 68.48 180 
+prop workbench 67 63.25 90 
+prop locker 66.85 64.8 90 
+prop shelf 66.8 66.38 90 
+prop workbench 76.33 62.41 -90 
+prop locker 76.48 64.19 -90 
+prop crate 76.23 68.05 -90 
+prop crate 70.82 65.64 0 
+light 71.67 2.7 64.15 .7 .7 .8 8.94 0
+prop trash 40.53 67.08 175.51 
+prop dumpster 42.27 61.49 82.93 
+prop plant 41.84 52.99 275.74 
+prop bench 17.56 43.87 275.57 
+prop plant 28.54 43.39 5.44 
+prop kiosk 13.99 43.73 0.61 
+prop bench 56.74 43.76 -6.5 
+prop trash 68.74 43.79 86.88 
+prop fountain 65.42 43.75 180.84 
+prop bench 41.18 43.42 -3.84 
+prop car 74.44 38.04 92.95 
+prop car 60.02 36.95 83.5 
+prop puddle 66.9 36.27 5.84 
+civs 6 2 42.4 78 44.6
+civs 5 10 24 40 30
+civs 3 10 11 30 22

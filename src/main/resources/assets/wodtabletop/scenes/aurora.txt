@@ -1,5 +1,5 @@
 # a bunker of the hunters under a radio mast: the yard, the hall with the map, the radio room, the cells, the archive
-size 48 36
+size 80 64
 spawn 5 31
 rain
 fog .05 .06 .07 11 25
@@ -13,7 +13,8 @@ wall concrete 8 26 13.25 26 3.6
 wall concrete 14.75 26 40 26 3.6
 wall concrete 8 4 8 26 3.6
 wall concrete 8 4 40 4 3.6
-wall concrete 40 4 40 26 3.6
+wall concrete 40 4 40 15.3 3.6
+wall concrete 40 17.3 40 26 3.6
 wall concrete 8 13 12.25 13 3.2
 wall concrete 13.75 13 18 13 3.2
 wall concrete 18 4 18 13 3.2
@@ -67,3 +68,394 @@ light 13 2.4 8 .4 1 .6 6
 light 35 2.6 8 1 1 .9 7 3
 light 35 2.6 19 .9 .3 .2 7
 light 25 4 30 1 .15 .1 9 1
+floor dirt 48 26 80 36 0
+floor dirt 0 36 80 64 0
+floor concrete 40.15 15.1 45 17.5 0
+wall concrete 40.15 15.1 45 15.1 3 0
+wall concrete 40.15 17.5 45 17.5 3 0
+floor metal 45 15 78 17.6 0
+floor concrete 45 8 56 15 0
+door d_aurora1 wood 52.22 15 x | Камера
+floor tile 56 8 67 15 0
+door d_aurora2 wood 62.68 15 x | Лаборатория
+wall concrete 56 8 56 15 3.2 0
+floor metal 67 8 78 15 0
+door d_aurora3 metal 70.56 15 x | Оружейная
+wall concrete 67 8 67 15 3.2 0
+floor concrete 45 17.6 56 24.6 0
+door d_aurora4 wood 48.75 17.6 x | Казарма
+floor concrete 56 17.6 67 24.6 0
+door d_aurora5 wood 61.73 17.6 x | Серверная
+wall concrete 56 17.6 56 24.6 3.2 0
+floor stone 67 17.6 78 24.6 0
+door d_aurora6 wood 74.29 17.6 x | Молельня
+wall concrete 67 17.6 67 24.6 3.2 0
+wall concrete 45 15 51.47 15 3.2 0
+wall concrete 52.97 15 61.93 15 3.2 0
+wall concrete 63.43 15 69.81 15 3.2 0
+wall concrete 71.31 15 78 15 3.2 0
+wall concrete 45 17.6 48 17.6 3.2 0
+wall concrete 49.5 17.6 60.98 17.6 3.2 0
+wall concrete 62.48 17.6 73.54 17.6 3.2 0
+wall concrete 75.04 17.6 78 17.6 3.2 0
+wall concrete 45 8 78 8 3.4 0
+wall concrete 45 24.6 78 24.6 3.4 0
+wall concrete 45 8 45 15.3 3.4 0
+wall concrete 45 17.3 45 24.6 3.4 0
+wall concrete 78 8 78 24.6 3.4 0
+light 49 2.6 16.3 .7 .65 .5 5.5 0
+light 57 2.6 16.3 .7 .65 .5 5.5 1
+light 65 2.6 16.3 .7 .65 .5 5.5 1
+light 73 2.6 16.3 .7 .65 .5 5.5 0
+prop bed 46.1 9.22 0 
+prop toilet 47.67 8.57 0 
+prop cage 48.77 8.82 0 
+prop graffiti 50.72 8.32 0 
+prop bed 52.65 9.22 0 
+prop toilet 53.8 8.57 0 
+prop bed 48.12 13.78 180 
+prop toilet 49.59 14.43 180 
+prop bed 55.01 13.78 180 
+prop cage 45.82 10.96 90 
+prop graffiti 45.32 12.6 90 
+prop toilet 55.43 8.81 -90 
+prop cage 55.18 10.51 -90 
+light 50.5 2.7 11.5 .4 .5 .5 8.08 0
+prop desk 57.74 8.62 0 
+prop monitor 59.36 8.52 0 
+prop cabinet 60.54 8.52 0 
+prop fridge 62.02 8.62 0 
+prop sink 64.88 8.52 0 
+prop monitor 57.06 14.48 180 
+prop cabinet 58.29 14.48 180 
+prop desk 64.78 14.38 180 
+prop cabinet 56.52 9.29 90 
+prop fridge 56.62 10.48 90 
+prop server 56.67 11.73 90 
+prop sink 56.52 12.73 90 
+prop monitor 66.48 9.23 -90 
+prop cabinet 66.48 11.03 -90 
+prop fridge 66.38 12.81 -90 
+prop optable 59.8 11.55 90 
+light 61.5 2.7 11.5 .5 .9 .7 8.08 0
+prop shelf 70.01 8.47 0 
+prop crate 72.41 8.77 0 
+prop locker 74.19 8.52 0 
+prop workbench 75.86 8.67 0 
+prop workbench 74.26 14.33 180 
+prop locker 76.33 14.48 180 
+prop crate 67.77 9.08 90 
+prop locker 67.52 10.17 90 
+prop workbench 67.67 11.79 90 
+prop locker 67.52 13.25 90 
+prop locker 77.48 10.65 -90 
+prop workbench 77.33 12.19 -90 
+prop locker 77.48 13.69 -90 
+prop crate 73.25 11.52 90 
+light 72.5 2.7 11.5 .7 .7 .8 8.08 0
+foe wingb hunter 72.5 11.5 0 70.56 16.3
+prop bed 46.4 18.82 0 
+prop table 52.12 18.42 0 
+prop bed 53.82 18.82 0 
+prop bed 46.32 23.38 180 
+prop locker 47.72 24.08 180 
+prop bed 50.55 23.38 180 
+prop locker 54.45 24.08 180 
+prop locker 45.52 20.27 90 
+prop locker 55.48 20.1 -90 
+prop bed 54.78 21.54 -90 
+prop locker 55.48 22.93 -90 
+light 50.5 2.7 21.1 .6 .6 .5 8.08 0
+obj s_aurora5 crate 55.23 18.46 -90 | Сундук у койки
+foe wingb inquisition 50.5 21.1 0 48.75 16.3
+foe wingb inquisition 51.4 21.1 90 48.75 16.3
+prop server 57.09 18.27 0 
+prop server 58.75 18.27 0 
+prop monitor 59.93 18.12 0 
+prop server 65.22 18.27 0 
+prop monitor 56.95 24.08 180 
+prop server 58.62 23.93 180 
+prop pipes 60.95 24.18 180 
+prop server 64.53 23.93 180 
+prop monitor 66.04 24.08 180 
+prop pipes 56.42 20.87 90 
+prop server 56.67 23.07 90 
+prop monitor 66.48 18.7 -90 
+prop server 66.33 20.43 -90 
+prop pipes 66.58 22.64 -90 
+prop server 61.14 22.17 90 
+light 61.5 2.7 21.1 .2 .8 .4 8.08 0
+prop statue 68.03 18.32 0 
+prop candles 69.78 18.02 0 
+prop altar 71.44 18.32 0 
+prop statue 76.19 18.32 0 
+prop altar 69.85 23.88 180 
+prop candles 72.8 24.18 180 
+prop statue 74.11 23.88 180 
+prop candles 75.91 24.18 180 
+prop candles 67.42 19.91 90 
+prop statue 67.72 21.15 90 
+prop cross 77.58 18.47 -90 
+prop candles 77.58 19.94 -90 
+prop statue 77.28 21.71 -90 
+prop candles 77.58 23.37 -90 
+prop pew 71.02 20.76 0 
+light 72.5 2.7 21.1 .9 .6 .3 8.08 1
+obj s_aurora6 crate 67.77 23.49 90 | Ящик для пожертвований
+foe wingb inquisition 72.5 21.1 0 74.29 16.3
+floor concrete 4 50.2 36 52.8 0
+door d_aurora7 metal 12 42 x | Казарма
+door d_aurora8 metal 36 51.5 z | Казарма
+floor concrete 4 42 20 50.2 0
+door d_aurora9 wood 11.77 50.2 x | Гараж
+floor concrete 20 42 36 50.2 0
+door d_aurora10 wood 26.78 50.2 x | Казарма
+wall concrete 20 42 20 50.2 3.2 0
+floor tile 4 52.8 14.67 61 0
+door d_aurora11 wood 11.06 52.8 x | Кухня
+floor metal 14.67 52.8 25.33 61 0
+door d_aurora12 wood 18.62 52.8 x | Котельная
+wall concrete 14.67 52.8 14.67 56.1 3.2 0
+wall concrete 14.67 57.7 14.67 61 3.2 0
+floor concrete 25.33 52.8 36 61 0
+wall concrete 25.33 52.8 25.33 61 3.2 0
+wall concrete 4 50.2 11.02 50.2 3.2 0
+wall concrete 12.52 50.2 26.03 50.2 3.2 0
+wall concrete 27.53 50.2 36 50.2 3.2 0
+wall concrete 4 52.8 10.31 52.8 3.2 0
+wall concrete 11.81 52.8 17.87 52.8 3.2 0
+wall concrete 19.37 52.8 31.1 52.8 3.2 0
+wall concrete 33.1 52.8 36 52.8 3.2 0
+wall concrete 4 42 11.25 42 3.4 0
+wall concrete 12.75 42 36 42 3.4 0
+wall concrete 4 61 36 61 3.4 0
+wall concrete 4 42 4 61 3.4 0
+wall concrete 36 42 36 50.75 3.4 0
+wall concrete 36 52.25 36 61 3.4 0
+light 8 2.6 51.5 .7 .65 .5 5.5 0
+light 16 2.6 51.5 .7 .65 .5 5.5 0
+light 24 2.6 51.5 .7 .65 .5 5.5 1
+light 32 2.6 51.5 .7 .65 .5 5.5 0
+prop workbench 5.6 42.67 0 
+prop locker 9 42.52 0 
+prop barrel 9.94 42.57 0 
+prop generator 13.84 42.72 0 
+prop workbench 16.14 42.67 0 
+prop tires 17.93 42.67 0 
+prop generator 8.64 49.48 180 
+prop locker 13.51 49.68 180 
+prop barrel 14.88 49.63 180 
+prop shelf 17.1 49.73 180 
+prop generator 18.97 49.48 180 
+prop tires 4.67 45.23 90 
+prop locker 4.52 46.87 90 
+prop barrel 4.57 48.12 90 
+prop generator 19.28 43.43 -90 
+prop workbench 19.33 45.86 -90 
+prop car 10.63 45.76 90 
+light 12 2.7 46.1 .7 .7 .6 9 0
+obj s_aurora7 crate 4.77 44.04 90 | Ящик с инструментом
+foe barrack inquisition 12 46.1 0 11.77 51.5
+prop bed 21.38 43.22 0 
+prop bed 24.43 43.22 0 
+prop locker 25.67 42.52 0 
+prop table 27.42 42.82 0 
+prop bed 29.1 43.22 0 
+prop locker 30.51 42.52 0 
+prop bed 31.82 43.22 0 
+prop locker 32.96 42.52 0 
+prop table 34.45 42.82 0 
+prop locker 21 49.68 180 
+prop bed 22.36 48.98 180 
+prop locker 23.74 49.68 180 
+prop locker 28.37 49.68 180 
+prop bed 29.73 48.98 180 
+prop locker 31.2 49.68 180 
+prop table 32.33 49.38 180 
+prop bed 33.91 48.98 180 
+prop locker 35.04 49.68 180 
+prop table 20.82 45.92 90 
+prop locker 35.48 43 -90 
+prop table 35.18 44.56 -90 
+prop bed 34.78 46.24 -90 
+prop locker 35.48 47.38 -90 
+prop table 25.99 46.91 0 
+light 28 2.7 46.1 .6 .6 .5 9 1
+foe barrack hunter 28 46.1 0 26.78 51.5
+prop fridge 6.58 53.42 0 
+prop sink 8.06 53.32 0 
+prop fridge 6.25 60.38 180 
+prop counter 8.89 60.38 180 
+prop stove 12.77 60.38 180 
+prop fridge 4.62 53.86 90 
+prop sink 4.52 55.33 90 
+prop counter 4.62 56.89 90 
+prop shelf 4.47 59.64 90 
+prop stove 14.05 54.03 -90 
+prop stove 14.05 55.2 -90 
+prop counter 14.05 59.34 -90 
+prop counter 6.85 56.57 90 
+light 9.33 2.7 56.9 .8 .8 .7 8.34 0
+obj s_aurora8 fridge 12.93 53.42 0 | Морозильник
+prop boiler 15.94 53.62 0 
+prop barrel 20.36 53.37 0 
+prop generator 22.16 53.52 0 
+prop pipes 24.02 53.22 0 
+prop boiler 17.43 60.18 180 
+prop pipes 19.3 60.58 180 
+prop generator 23.3 60.28 180 
+prop barrel 15.24 59.41 90 
+prop boiler 24.51 56.73 -90 
+prop boiler 24.51 58.74 -90 
+light 20 2.7 56.9 1 .4 .15 8.34 0
+obj s_aurora9 barrel 20.95 60.43 180 | Бочка с золой
+prop shelf 28.91 53.27 0 
+prop crate 28.41 60.23 180 
+prop shelf 30.21 60.53 180 
+prop pallet 33.85 60.18 180 
+prop locker 25.85 53.68 90 
+prop trash 26 54.71 90 
+prop crate 26.1 56.42 90 
+prop shelf 25.8 58.63 90 
+prop pallet 35.18 54.36 -90 
+prop crate 35.23 56.49 -90 
+prop locker 35.48 57.99 -90 
+prop trash 35.33 59.09 -90 
+prop crate 31.09 57.92 0 
+light 30.67 2.7 56.9 .6 .6 .5 8.34 0
+floor metal 46 49.2 76 51.8 0
+door d_aurora13 metal 53.5 40 x | Полевая лаборатория
+door d_aurora14 metal 46 50.5 z | Полевая лаборатория
+floor concrete 46 40 61 49.2 0
+door d_aurora15 wood 51.49 49.2 x | Мастерская
+floor planks 61 40 76 49.2 0
+door d_aurora16 metal 66.32 49.2 x | Архив
+wall metal 61 40 61 49.2 3.2 0
+floor concrete 46 51.8 56 61 0
+door d_aurora17 wood 49.02 51.8 x | Камера
+floor tile 56 51.8 66 61 0
+door d_aurora18 wood 61.86 51.8 x | Операционная
+wall metal 56 51.8 56 55.6 3.2 0
+wall metal 56 57.2 56 61 3.2 0
+floor concrete 66 51.8 76 61 0
+wall metal 66 51.8 66 61 3.2 0
+wall metal 46 49.2 50.74 49.2 3.2 0
+wall metal 52.24 49.2 65.57 49.2 3.2 0
+wall metal 67.07 49.2 76 49.2 3.2 0
+wall metal 46 51.8 48.27 51.8 3.2 0
+wall metal 49.77 51.8 61.11 51.8 3.2 0
+wall metal 62.61 51.8 71.97 51.8 3.2 0
+wall metal 73.97 51.8 76 51.8 3.2 0
+wall metal 46 40 52.75 40 3.4 0
+wall metal 54.25 40 76 40 3.4 0
+wall metal 46 61 76 61 3.4 0
+wall metal 46 40 46 49.75 3.4 0
+wall metal 46 51.25 46 61 3.4 0
+wall metal 76 40 76 61 3.4 0
+light 50 2.6 50.5 .7 .65 .5 5.5 0
+light 58 2.6 50.5 .7 .65 .5 5.5 0
+light 66 2.6 50.5 .7 .65 .5 5.5 1
+light 74 2.6 50.5 .7 .65 .5 5.5 0
+prop workbench 47.43 40.67 0 
+prop shelf 49.76 40.47 0 
+prop workbench 55.61 40.67 0 
+prop locker 57.68 40.52 0 
+prop workbench 59.63 40.67 0 
+prop shelf 47.62 48.73 180 
+prop barrel 49.22 48.63 180 
+prop workbench 53.46 48.53 180 
+prop locker 55.25 48.68 180 
+prop workbench 57.28 48.53 180 
+prop shelf 59.39 48.73 180 
+prop generator 46.72 43.04 90 
+prop workbench 46.67 45.07 90 
+prop locker 46.52 46.52 90 
+prop barrel 60.43 43.48 -90 
+prop generator 60.28 44.69 -90 
+prop workbench 60.33 46.55 -90 
+prop workbench 50.87 44.82 0 
+light 53.5 2.7 44.6 .9 .6 .3 9 0
+prop shelf 62.7 40.47 0 
+prop cabinet 65.05 40.52 0 
+prop shelf 67.26 40.47 0 
+prop cabinet 69.06 40.52 0 
+prop shelf 70.94 40.47 0 
+prop shelf 73.31 40.47 0 
+prop cabinet 72.21 48.68 180 
+prop shelf 74.45 48.73 180 
+prop shelf 61.47 42.86 90 
+prop shelf 61.47 45.67 90 
+prop cabinet 61.52 47.37 90 
+prop cabinet 75.48 41.09 -90 
+prop shelf 75.53 42.88 -90 
+prop shelf 75.53 45.24 -90 
+prop cabinet 75.48 47.54 -90 
+prop shelf 69.74 44.91 90 
+prop shelf 65.25 42.37 0 
+light 68.5 2.7 44.6 .7 .6 .4 9 0
+prop bed 47.32 53.02 0 
+prop graffiti 51.87 52.12 0 
+prop bed 53.75 53.02 0 
+prop cage 47.41 60.18 180 
+prop graffiti 49.54 60.68 180 
+prop bed 51.62 59.78 180 
+prop toilet 52.88 60.43 180 
+prop cage 46.82 55.71 90 
+prop graffiti 46.32 57.99 90 
+prop toilet 55.43 52.67 -90 
+prop cage 55.18 53.97 -90 
+prop toilet 55.43 58.79 -90 
+light 51 2.7 56.4 .4 .5 .5 8.42 1
+prop cabinet 57.3 52.32 0 
+prop monitor 59 52.32 0 
+prop drip 59.9 52.22 0 
+prop cabinet 63.73 52.32 0 
+prop monitor 64.87 52.32 0 
+prop drip 57.03 60.58 180 
+prop cabinet 59.54 60.48 180 
+prop cabinet 60.86 60.48 180 
+prop monitor 62.48 60.48 180 
+prop drip 63.48 60.58 180 
+prop sink 64.56 60.48 180 
+prop monitor 56.52 54.65 90 
+prop cabinet 56.52 58.32 90 
+prop drip 65.58 54.13 -90 
+prop sink 65.48 55.22 -90 
+prop cabinet 65.48 56.4 -90 
+prop cabinet 65.48 57.78 -90 
+prop monitor 65.48 58.88 -90 
+prop drip 65.58 59.75 -90 
+prop optable 62.64 55.45 90 
+prop optable 59.47 57.26 0 
+light 61 2.7 56.4 .8 1 1 8.42 0
+obj s_aurora10 cabinet 56.52 53.29 90 | Стерильный шкаф
+foe field surgeon 61 56.4 0 61.86 50.5
+prop crate 67.43 52.57 0 
+prop shelf 69.84 52.27 0 
+prop locker 67.01 60.48 180 
+prop trash 68.73 60.33 180 
+prop crate 70.55 60.23 180 
+prop barrel 74.56 60.43 180 
+prop crate 66.77 55.1 90 
+prop locker 66.52 56.59 90 
+prop trash 66.67 57.81 90 
+prop barrel 75.43 55.47 -90 
+prop pallet 75.18 57.26 -90 
+prop crate 75.23 59.4 -90 
+prop crate 70.91 57.86 0 
+prop pallet 72.1 55.14 90 
+light 71 2.7 56.4 .6 .6 .5 8.42 0
+prop crate 51.85 32.83 180.22 
+prop fence 49.07 35.17 95.03 
+prop antenna 62.09 37.5 -5.13 
+prop generator 48.38 30 273.13 
+prop pallet 66.92 29.3 6.21 
+prop rubble 60.46 32.7 187.74 
+prop rubble 42.35 57.89 181.77 
+prop bush 42.35 44.04 82.69 
+prop deadtree 42.74 53.33 96.75 
+prop crate 40.58 60.78 182.46 
+light 60 3 33 .6 .7 .5 8 0
+light 20 3 38 .6 .7 .5 8 0
+foe gate inquisition 52 34 0 70 31
+foe gate inquisition 40 38 0 30 38

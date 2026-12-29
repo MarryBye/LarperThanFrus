@@ -5,15 +5,15 @@ import com.larper.wod.game.*;
 /** Bots play whole campaigns without Minecraft: node tools/sim.js [games]. */
 public class Sim {
     public static void main(String[] a) {
-        int games = Integer.parseInt(a[0]), bad = 0;
-        if (a[1].equals("0")) for (String p : "club metro forest clinic roof womb morgue refuge flat station opera pavilion aurora crypt hearth".split(" ")) { Set<String> lost = new TreeSet<>(); for (int k = 0; k < 60; k++) { Scene c = new Scene(p, k * 7919); for (Scene.Thing t : c.things) if (t.kind.equals("door")) c.open(t.id);
+        int games = Integer.parseInt(a[0]), bad = 0; Session.blind = true;
+        int turnOf = Integer.parseInt(a[1]) / 100000, no = 0; if (System.getenv("TUNE") == null) for (String p : "club metro forest clinic roof womb morgue refuge flat station opera pavilion aurora crypt hearth court pier".split(" ")) { if (no++ % 8 != turnOf) continue; Set<String> lost = new TreeSet<>(); for (int k = 0; k < 60; k++) { Scene c = new Scene(p, k * 7919); for (Scene.Thing t : c.things) if (t.kind.equals("door")) c.open(t.id);
             for (Scene.Thing t : c.things) { List<float[]> w = c.path(c.spawnX, c.spawnZ, t.x, t.z); double x = w.isEmpty() ? c.spawnX : w.get(w.size() - 1)[0], z = w.isEmpty() ? c.spawnZ : w.get(w.size() - 1)[1]; if (Math.hypot(x - t.x, z - t.z) > (t.kind.equals("trap") ? .7 : t.kind.equals("npc") ? 1.7 : 2.3)) lost.add(t.id + " " + t.x + " " + t.z); }
             if (p.equals("womb")) for (float[] w : c.path(c.spawnX, c.spawnZ, 1, 1)) if (w[0] < 3 || w[1] < 1 || w[0] > 53) lost.add("leak"); }
             if (!lost.isEmpty()) { bad++; System.out.println("UNREACHABLE " + p + " " + lost); } }
         Map<String, Integer> ends = new TreeMap<>(), stats = new TreeMap<>();
         Set<String> nodes = new TreeSet<>(), marks = new TreeSet<>();
         long ticks = 0; int[][] won = new int[17][4];
-        for (int n = 1; n < 9 && a[1].equals("0"); n++) { // Marcus falls in the middle of a fight and nobody touches anything any more
+        for (int n = 1; n < 9 && a[1].equals("0") && System.getenv("TUNE") == null; n++) { // Marcus falls in the middle of a fight and nobody touches anything any more
             Session s = new Session((to, k, o) -> {}, n);
             for (int i = 0; i < n; i++) { UUID u = new UUID(9, i); s.join(u, "B" + i); s.act(u, o("a", "create", "name", "B" + i, "clan", i % 4, "ready", true)); }
             for (int i = 0; i < 100; i++) s.tick();
@@ -35,22 +35,26 @@ public class Sim {
                 if (k.equals("log")) { tail.add(o.toString()); if (tail.size() > 12) tail.remove(0); }
                 if (k.equals("fx")) { String f = o.get("k").getAsString(); if (f.equals("fight")) fights[0]++; if (f.equals("beast")) fights[1]++; if (to.equals(new UUID(turn[1], 0)) && f.equals("frenzy")) { boolean me = false; for (JsonElement e : state.containsKey(to) ? state.get(to).getAsJsonArray("heroes") : new JsonArray()) me |= e.getAsJsonObject().has("actor") && e.getAsJsonObject().get("actor").getAsInt() == o.get("id").getAsInt(); frenzy[me ? 0 : 1]++; } if (to.equals(new UUID(turn[1], 0)) && f.equals("sober")) frenzy[2]++; if (f.equals("fightend") && o.get("won").getAsBoolean()) fights[2]++; }
             }, g);
-            int n = 1 + g % 8;
+            int n = System.getenv("PARTY") == null ? 1 + g % 8 : Integer.parseInt(System.getenv("PARTY"));
             List<UUID> ids = new ArrayList<>();
             for (int i = 0; i < n; i++) { UUID u = new UUID(g, i); ids.add(u); s.join(u, "Bot" + i); }
             int style = r.nextInt(3); kind = style; curious = g / 8 % 2 == 1; gentle = g / 8 % 4 == 3; if (gentle) style = kind = 0; wise = g / 8 % 3 == 0 && !gentle; int w = wise ? n + 8 : n; // 0 talks, 1 fights, 2 anything
             Map<UUID, Set<String>> done = new HashMap<>();
             String scene = "";
             Map<String, String> need = new HashMap<>(); need.put("pavilion", "hint_camera"); need.put("aurora", "hint_dossier"); need.put("crypt", "hint_vitae hint_amulet");
-            int since = 0, leg = 0;
+            int since = 0, leg = 0; Map<Actor, int[]> life = new IdentityHashMap<>(); int[] seen = new int[2];
             try {
                 for (;;) {
                     s.tick(); ticks++; since++;
-                    if (TRACE != null && s.ticks % 1200 == 0) System.out.println("T " + s.ticks / 1200 + " " + s.phase + " " + s.fight);
+                    String band = (n == 1 ? "solo" : n < 5 ? "few" : "many") + " t" + (s.turn < 4 ? "01-03" : s.turn < 7 ? "04-06" : s.turn < 10 ? "07-09" : "10-12") + " ";
+                    if (s.fight != null) for (Actor x : s.actors) if (x.side == 1) { int[] q = life.computeIfAbsent(x, k -> new int[] { k.hp, 0, 0 }); if (x.hp < q[0]) { q[1]++; if (x.down && q[2] == 0) { q[2] = 1; stats.merge("blow " + band + "killed", 1, Integer::sum); stats.merge("blow " + band + "hits", q[1], Integer::sum); if (q[1] == 1) stats.merge("blow " + band + "once", 1, Integer::sum); } } q[0] = x.hp; }
+                    if (fights[0] > seen[0] && s.fight != null) { int foes = 0, us = 0; for (Actor x : s.took()) if (x.hero != null) us++; else if (x.side == 1) foes++; stats.merge("blow " + band + "foes", foes, Integer::sum); stats.merge("blow " + band + "heroes", us, Integer::sum); stats.merge("blow " + band + "starts", 1, Integer::sum); }
+                    if (fights[0] > seen[0]) { stats.merge("blow " + band + "fights", fights[0] - seen[0], Integer::sum); seen[0] = fights[0]; } if (fights[2] > seen[1]) { stats.merge("blow " + band + "won", fights[2] - seen[1], Integer::sum); seen[1] = fights[2]; }
+                    if (TRACE != null && s.ticks % 1200 == 0) { System.out.println("T " + s.ticks / 1200 + " " + s.phase + " " + s.fight); for (Hero q : s.heroes.values()) System.out.println("H " + q.name + " " + (q.actor == null ? "-" : q.actor.x + "," + q.actor.z + " down " + q.actor.down + " path " + q.actor.path.size() + " beast " + q.actor.beast) + " leaving " + q.leaving + " node " + s.node(q.id) + " walk " + (q.actor == null ? "" : s.scene.walkable(q.actor.x, q.actor.z))); }
                     if (s.over >= 0 && s.ticks >= s.over) break;
                     if (s.ticks > 20 * 60 * 180) throw new IllegalStateException("hangs in " + s.phase + " turn " + s.turn + " fights " + fights[0] + " " + s.fight + " ending " + s.ending);
                     if (s.ticks % 6 != 0) continue;
-                    if (FOCUS != null && (FOCUS.equals("1") || leg == 0) && s.phase.equals("table") && s.ending.isEmpty() && s.ticks % 60 == 0) { if (FOCUS.equals("3")) { leg++; s.jump("gift"); s.jump("roof"); } else if (FOCUS.equals("4")) { leg++; s.jump("womb"); s.jump("open:womb_fold"); for (Hero q : s.heroes.values()) { q.actor.x = 11 + q.index % 3; q.actor.z = 5 + q.index / 3; } } else if (leg < 2) s.jump(leg++ == 0 ? FOCUS.equals("2") ? "hearth" : new String[] { "pavilion", "aurora", "crypt" }[g % 3] : "roof"); }
+                    if (FOCUS != null && (FOCUS.equals("1") || leg == 0) && s.phase.equals("table") && s.ending.isEmpty() && s.ticks % 60 == 0) { if (FOCUS.equals("5")) { leg++; s.jump("last:" + "prince monster anarch elder dawn betrayal train premiere rats".split(" ")[(g + g / 100000) % 9]); } else if (FOCUS.equals("3")) { leg++; s.jump("gift"); s.jump("roof"); } else if (FOCUS.equals("4")) { leg++; s.jump("womb"); s.jump("open:womb_fold"); for (Hero q : s.heroes.values()) { q.actor.x = 11 + q.index % 3; q.actor.z = 5 + q.index / 3; } } else if (leg < 2) s.jump(leg++ == 0 ? FOCUS.equals("2") ? "hearth" : new String[] { "pavilion", "aurora", "crypt" }[g % 3] : "roof"); }
                     String now = s.scene == null ? "" : s.scene.name;
                     if (!now.equals(scene)) { scene = now; since = 0; done.clear(); if (FOCUS == null && need.containsKey(now)) for (String q : need.get(now).split(" ")) if (!s.flags.contains(q)) throw new IllegalStateException("came to " + now + " without " + q); }
                     if (r.nextInt(30000) == 0 && s.heroes.size() > 1) { s.leave(ids.get(r.nextInt(ids.size()))); stats.merge("left", 1, Integer::sum); }
@@ -73,7 +77,7 @@ public class Sim {
                 }
                 ends.merge(s.ending, 1, Integer::sum); if (wise) stats.merge("careful end " + s.ending, 1, Integer::sum); else stats.merge("careless end " + s.ending, 1, Integer::sum);
                 for (String q : "dead_firstborn bara_gift hearth_seen".split(" ")) if (s.flags.contains(q)) stats.merge("secret " + q, 1, Integer::sum); if (nodes.contains("kira_told")) stats.merge("kira told", 1, Integer::sum); stats.merge("path " + s.path(), 1, Integer::sum); stats.merge("kills", s.kills, Integer::sum); stats.merge("spared", s.spared, Integer::sum); for (String p : "morgue refuge womb flat station opera clinic pavilion aurora crypt".split(" ")) if (s.flags.contains("key_" + p)) stats.merge("been " + p, 1, Integer::sum);
-                String z = "size " + n + " "; stats.merge(z + "lost fights%", 0, Integer::sum); won[w][0] += fights[0]; won[w][1] += fights[2]; won[w][2]++; if (Arrays.asList("ashes", "caul", "late", "escaped", "collapse").contains(s.ending)) won[w][3]++;
+                String z = "size " + n + " "; stats.merge(z + "lost fights%", 0, Integer::sum); won[w][0] += fights[0]; won[w][1] += fights[2]; won[w][2]++; if (Arrays.asList("ashes", "caul", "late", "escaped", "collapse", "fallen", "orphan").contains(s.ending)) won[w][3]++;
                 stats.merge("frenzy heroes", frenzy[0], Integer::sum); stats.merge("frenzy others", frenzy[1], Integer::sum); stats.merge("sober", frenzy[2], Integer::sum); if (frenzy[0] > 0) stats.merge("games with a beast", 1, Integer::sum); for (Hero h : s.heroes.values()) stats.merge("last hunger " + h.hunger, 1, Integer::sum); Arrays.fill(frenzy, 0);
                 stats.merge("fights", fights[0], Integer::sum); stats.merge("won", fights[2], Integer::sum); stats.merge("beasts", fights[1], Integer::sum); stats.merge("masq", s.masq, Integer::sum); stats.merge("patron " + s.patron, 1, Integer::sum);
                 if (s.flags.contains("womb_in")) stats.merge("womb in", 1, Integer::sum); if (s.flags.contains("womb_out")) stats.merge("womb out", 1, Integer::sum); for (Hero h : s.heroes.values()) stats.merge("level " + h.level, 1, Integer::sum);
@@ -94,6 +98,9 @@ public class Sim {
         if (h.leaving) return;
         if (h.items.contains("ember") && r.nextInt(20) == 0) { s.act(u, o("a", "item", "item", "ember")); return; }
         if (r.nextInt(12) == 0) { s.act(u, o("a", "sneak")); return; }
+        if (s.fight != null) { Actor near = null; for (Actor q : s.took()) if (q.side == 1 && (near == null || q.dist(h.actor) < near.dist(h.actor))) near = q; if (near != null && r.nextInt(6) > 0) { s.act(u, o("a", "move", "x", near.x, "z", near.z)); return; } } // nobody watches the others fight
+        Actor head = null; for (Hero q : s.heroes.values()) if (q.actor != null && !q.actor.down) { head = q.actor; break; } // a party keeps together
+        if (head != null && head != h.actor && head.dist(h.actor) > 9 && r.nextInt(5) > 0) { s.act(u, o("a", "move", "x", head.x, "z", head.z)); return; }
         if (h.bag.size() > 5 || r.nextInt(30) == 0) for (Gear g : new ArrayList<>(h.bag)) { Gear w = h.worn[g.slot]; if (h.where(g) < 0 && w != null && g.rare > w.rare) { s.act(u, o("a", "equip", "u", g.id)); s.act(u, o("a", "drop", "u", w.id)); } else if (h.where(g) < 0) s.act(u, o("a", r.nextInt(3) == 0 && s.heroes.size() > 1 ? "give" : "drop", "u", g.id, "item", "g" + g.id, "to", r.nextInt(8))); }
         if (r.nextInt(12) == 0) for (Gear g : new ArrayList<>(h.bag)) if (Gear.grip(g.base)) { boolean both = r.nextBoolean(); s.act(u, o("a", "grip", "u", g.id, "both", both)); Gear a = h.worn[0], b = h.worn[1]; if (a != null && b != null && (a.shown().endsWith(".2") || b.shown().endsWith(".2"))) throw new IllegalStateException("GAME both hands and one more " + a.base + " " + b.base); if (h.where(g) >= 0) stats2.merge("grip " + (g.both ? 2 : 1), 1, Integer::sum); break; }
         for (String q : h.items) if (r.nextInt(60) == 0 && Story.obj("hints", q) != null) { s.act(u, o("a", "inspect", "item", q)); stats2.merge("hint " + q, 1, Integer::sum); return; }
@@ -101,6 +108,7 @@ public class Sim {
         if (r.nextInt(40) == 0 && h.items.contains("blood")) { s.act(u, o("a", "item", "item", "blood")); return; }
         for (Actor a : s.actors) if (a.hero != null && a.down && r.nextInt(4) == 0) { s.act(u, o("a", "do", "id", "#" + a.id, "act", "raise")); return; }
         if (h.hunger < 4 && h.actor.hp * 2 < h.actor.max && r.nextInt(20) == 0) { s.act(u, o("a", "mend")); return; }
+        double[] aim = s.aim(); if (aim != null && r.nextInt(5) > 0) { Actor p = null; for (Actor a : s.actors) if ("prince".equals(a.key) && a.side == 2) p = a; if (aim[2] == 1 && p != null) s.act(u, o("a", "do", "id", "#" + p.id, "act", "talk")); else s.act(u, o("a", "move", "x", aim[0] + r.nextInt(3) - 1, "z", aim[1] + r.nextInt(3) - 1)); for (Scene.Thing t : s.scene.things) if (t.kind.equals("door") && !s.isOpen(t.id) && h.actor.path.isEmpty() && h.actor.dist(t.x, t.z) < 9) { s.act(u, o("a", "do", "id", t.id, "act", r.nextBoolean() ? "break" : "open")); break; } return; }
         List<String[]> l = new ArrayList<>();
         for (Actor a : s.actors) { if (a.hero != null) continue; String i = "#" + a.id;
             if (a.down) { if (a.human && h.hunger > 2) l.add(new String[] { i, "feed" }); l.add(new String[] { i, "search" }); if (a.dist(h.actor) < 4) { s.act(u, o("a", "take", "n", "all")); } } else if (a.panic) { l.clear(); l.add(new String[] { i, "talk" }); done.remove(i + "talk"); break; } else if (a.side == 1) { if (style > 0) l.add(new String[] { i, "attack" }); }
@@ -114,6 +122,9 @@ public class Sim {
         if (exit != null && key && r.nextInt(3) == 0) { s.act(u, o("a", "do", "id", exit, "act", "leave")); return; }
         if (r.nextInt(8) == 0) { s.act(u, o("a", "move", "x", r.nextInt(s.scene.w), "z", r.nextInt(s.scene.d))); return; }
         if (l.isEmpty()) return;
+        List<String[]> tale = new ArrayList<>(); // whoever plays looks for the story first, not for passers-by and wardrobes
+        for (String[] q : l) if (!done.contains(q[0] + q[1])) { Actor x = null; if (q[0].startsWith("#")) for (Actor a : s.actors) if (q[0].equals("#" + a.id)) x = a; if (x != null ? x.key != null && !x.key.startsWith("civ") && !x.key.equals("watch") && x.side != 1 && x.kind.isEmpty() : !q[0].startsWith("s_") && !q[0].startsWith("d_")) tale.add(q); }
+        if (!tale.isEmpty() && r.nextInt(3) > 0) l = tale;
         String[] p = l.get(r.nextInt(l.size()));
         if (!done.add(p[0] + p[1]) && r.nextInt(4) > 0) return;
         s.act(u, o("a", "do", "id", p[0], "act", p[1]));

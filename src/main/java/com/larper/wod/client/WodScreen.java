@@ -52,7 +52,7 @@ public class WodScreen extends GuiScreen {
     private final StringBuilder chat = new StringBuilder();
     private String tab = "lore", aim = "", give = "";
     /** Context menu: where, about what. */
-    private String about;
+    String about;
     private float aboutX, aboutY;
     private List<float[]> route = Collections.emptyList();
     private float routeAt;
@@ -2036,10 +2036,14 @@ public class WodScreen extends GuiScreen {
             if (p.down()) {
                 if (p.hero < 0) l.add(new String[] { "Обыскать тело", "search" });
                 else l.add(new String[] { "Отдать кровь", "raise" });
-                if (p.hero < 0 && (p.flags & 64) != 0 && !p.model.equals("deer") && fight() == null) l.add(new String[] { "Выпить остаток", "feed" });
+                if (p.hero < 0 && (p.flags & 64) != 0 && !p.model.equals("deer") && fight() == null) {
+                    l.add(new String[] { "Выпить остаток", "feed" });
+                    l.add(new String[] { "Спрятать тело", "hide" });
+                }
             } else if (p.hero < 0) {
                 if (p.side == 2 && !p.model.equals("deer")) l.add(new String[] { "Поговорить", "talk" });
                 if ((p.flags & 64) != 0 && p.side == 2 && !p.key.equals("marcus")) l.add(new String[] { "Покормиться", "feed" });
+                if (p.side == 2 && !p.down() && p.key.startsWith("civ")) l.add(new String[] { "Прогнать", "away" });
                 if (b(me(), "disc")) l.add(new String[] { "Применить Дисциплину", "disc" });
                 l.add(new String[] { "Атаковать", "attack" });
             }
@@ -2079,7 +2083,7 @@ public class WodScreen extends GuiScreen {
                 else send("a", "do", "id", id, "act", s[1]);
                 Stage.follow = true;
             });
-            String ic = s[1].equals("disc") ? Icons.DISC[Math.max(0, i(me(), "clan"))] : s[1].equals("use") ? s[0].startsWith("Обез") ? "disarm" : "search" : s[1];
+            String ic = s[1].equals("disc") ? Icons.DISC[Math.max(0, i(me(), "clan"))] : s[1].equals("use") ? s[0].startsWith("Обез") ? "disarm" : "search" : s[1].equals("away") ? "leave" : s[1].equals("hide") ? "vanish" : s[1];
             Icons.draw(ic, x + 10, by + 1, u - 5, 1);
             normal.draw(s[0], x + 16 + u, by + (u - 3 - normal.line) / 2, over(x + 6, by, w - 12, u - 3) ? 0xFFFFF0D8 : TEXT);
         }

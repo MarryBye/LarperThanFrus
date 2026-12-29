@@ -31,6 +31,10 @@ public final class Actor {
     public boolean beast;
     boolean tame;
     int fury, starve, weak;
+    /** Whom the Beast has smelt, how far he was at the last turn, and how many turns have brought it no nearer. */
+    Actor prey;
+    float trail;
+    int balked;
     public String magic = "";
     final java.util.Map<String, Integer> ready = new java.util.HashMap<>();
     boolean hidden;

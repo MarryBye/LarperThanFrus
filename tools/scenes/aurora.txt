@@ -1,0 +1,69 @@
+# a bunker of the hunters under a radio mast: the yard, the hall with the map, the radio room, the cells, the archive
+size 48 36
+spawn 5 31
+rain
+fog .05 .06 .07 11 25
+ambient .22 .24 .24
+moon .2 .26 .32
+floor dirt 0 26 48 36
+floor concrete 8 4 40 26
+floor metal 8 4 18 13
+floor tile 30 4 40 13
+wall concrete 8 26 13.25 26 3.6
+wall concrete 14.75 26 40 26 3.6
+wall concrete 8 4 8 26 3.6
+wall concrete 8 4 40 4 3.6
+wall concrete 40 4 40 26 3.6
+wall concrete 8 13 12.25 13 3.2
+wall concrete 13.75 13 18 13 3.2
+wall concrete 18 4 18 13 3.2
+wall concrete 30 4 30 13 3.2
+wall concrete 30 13 34.25 13 3.2
+wall concrete 35.75 13 40 13 3.2
+door au_front metal 14 26 x | Гермодверь
+door au_radio_door metal 13 13 x | Радиорубка
+door au_cell metal 35 13 x | Камера 7
+exit exit_aurora car 4 33.4 90 | Машина котерии
+prop antenna 25 31
+prop fence 12 29
+prop fence 32 29
+prop deadtree 40 32
+prop deadtree 45 29
+prop bush 20 33
+prop rubble 36 33
+prop bigtable 24 18
+prop bench 24 21.6 180
+prop altar 24 5.4
+prop candles 21.8 5.4
+prop candles 26.2 5.4
+prop pillar 20 14
+prop pillar 28 14
+prop server 9 5
+prop server 10.4 5
+prop server 16.6 5
+prop crate 38.8 24.6
+prop crate 37.4 24.8 15
+prop bed 38.8 6
+prop optable 32 6
+prop shelf 9 20 90
+prop shelf 9 23 90
+prop softbox 37.8 10 200
+npc captive malkavian 36 7.6 0 | Узник камеры 7
+obj au_radio monitor 12.8 5 | Радиостанция
+obj au_files cabinet 39.4 18 -90 | Картотека
+obj s_aurora1 crate 16.8 11.8 | Ящик с маркировкой
+obj s_aurora2 cabinet 30.8 25.3 180 | Оружейный шкаф
+obj s_aurora3 barrel 9.2 25 | Бочка со святой водой
+obj s_aurora4 crate 44 34 10 | Ящик под брезентом
+alt au_files 39.4 21.4 -90
+foe watch inquisition 24 24 0 30 24
+foe watch inquisition 34 17 270 20 16
+foe watch hunter 24 11 180
+foe radio inquisition 15 9 180
+light 14 2.8 24 1 .7 .4 7 1
+light 24 3 18 .9 .85 .6 9
+light 24 2.2 7 1 .6 .25 6 4
+light 13 2.4 8 .4 1 .6 6
+light 35 2.6 8 1 1 .9 7 3
+light 35 2.6 19 .9 .3 .2 7
+light 25 4 30 1 .15 .1 9 1

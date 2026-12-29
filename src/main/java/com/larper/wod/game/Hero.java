@@ -47,6 +47,8 @@ public final class Hero {
     int growAt;
     /** Checks of the Hunger stood in a row, ticks without one outside of a fight, turns under a cursed thing, blood lost with a deep wound in this fight. */
     int stood, crave, thirst;
+    /** Innocents on the conscience: people feel it, one die less in a talk for each. */
+    int stain;
     boolean bled;
     /** Slept through the last own turn in a fight: the next one is short, so that nobody waits long. */
     boolean away;

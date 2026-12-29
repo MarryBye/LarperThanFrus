@@ -1,5 +1,5 @@
 # the chapel where the spared are hiding
-size 46 36
+size 78 64
 spawn 6 30
 rain
 fog .1 .08 .07 11 25
@@ -56,3 +56,291 @@ light 12 2.6 14 1 .65 .35 7 3
 light 35 2.6 18 1 .65 .35 7 3
 light 24 2.8 20 .9 .6 .35 7 3
 light 19 3.6 26 .7 .7 .5 6 1
+floor dirt 46 24 78 36 0
+floor dirt 0 36 78 64 0
+floor grass 46 0 78 24 0
+floor grass 40 40 46 62 0
+floor planks 50 12.7 76 15.3 0
+door d_refuge1 metal 71.67 23 x | Странноприимный дом
+floor carpet 50 5 58.67 12.7 0
+door d_refuge2 wood 53.54 12.7 x | Спальня
+floor tile 58.67 5 67.33 12.7 0
+door d_refuge3 wood 62.22 12.7 x | Палата
+wall planks 58.67 5 58.67 12.7 3.2 0
+floor stone 67.33 5 76 12.7 0
+door d_refuge4 wood 72.47 12.7 x | Молельня
+wall planks 67.33 5 67.33 12.7 3.2 0
+floor tile 50 15.3 58.67 23 0
+door d_refuge5 wood 54.67 15.3 x | Кухня
+floor tile 58.67 15.3 67.33 23 0
+wall planks 58.67 15.3 58.67 18.35 3.2 0
+wall planks 58.67 19.95 58.67 23 3.2 0
+floor tile 67.33 15.3 76 23 0
+door d_refuge6 wood 72.9 15.3 x | Прачечная
+wall planks 67.33 15.3 67.33 23 3.2 0
+wall planks 50 12.7 52.79 12.7 3.2 0
+wall planks 54.29 12.7 61.47 12.7 3.2 0
+wall planks 62.97 12.7 71.72 12.7 3.2 0
+wall planks 73.22 12.7 76 12.7 3.2 0
+wall planks 50 15.3 53.92 15.3 3.2 0
+wall planks 55.42 15.3 60.69 15.3 3.2 0
+wall planks 62.69 15.3 72.15 15.3 3.2 0
+wall planks 73.65 15.3 76 15.3 3.2 0
+wall stone 50 5 76 5 3.4 0
+wall stone 50 23 53.33 23 3.4 0
+wall stone 55.33 23 70.92 23 3.4 0
+wall stone 72.42 23 76 23 3.4 0
+wall stone 50 5 50 23 3.4 0
+wall stone 76 5 76 23 3.4 0
+light 54 2.6 14 .7 .65 .5 5.5 0
+light 62 2.6 14 .7 .65 .5 5.5 0
+light 70 2.6 14 .7 .65 .5 5.5 1
+prop bed 51.01 6.22 0 
+prop wardrobe 52.94 5.57 0 
+prop mirror 54.23 5.37 0 
+prop tv 55.61 5.52 0 
+prop bed 57.26 6.22 0 
+prop painting 51.22 12.38 180 
+prop wardrobe 56.44 12.13 180 
+prop bed 51.22 7.88 90 
+prop painting 50.32 9.78 90 
+prop mirror 58.3 9.56 -90 
+prop tv 58.15 10.78 -90 
+prop rug 53.58 8.98 90 
+light 54.33 2.7 8.85 .9 .55 .35 7.19 1
+civs 2 50.8 5.8 57.87 11.9
+prop drip 60.8 5.42 0 
+prop cabinet 62.12 5.52 0 
+prop gurney 63.61 6.22 0 
+prop sink 64.68 5.52 0 
+prop monitor 66.38 5.52 0 
+prop gurney 59.72 11.48 180 
+prop gurney 63.79 11.48 180 
+prop sink 65.45 12.18 180 
+prop monitor 66.53 12.18 180 
+prop gurney 59.89 6.23 90 
+prop drip 59.09 7.13 90 
+prop cabinet 59.19 8.07 90 
+prop monitor 66.81 6.29 -90 
+prop drip 66.91 9.21 -90 
+prop cabinet 66.81 10.75 -90 
+light 63 2.7 8.85 .6 .9 .8 7.19 0
+obj s_refuge4 cabinet 59.19 9.31 90 | Шкаф с препаратами
+civs 2 59.47 5.8 66.53 11.9
+prop statue 68.49 5.72 0 
+prop candles 69.84 5.42 0 
+prop altar 71.62 5.72 0 
+prop cross 73.36 5.42 0 
+prop candles 74.69 5.42 0 
+prop statue 68.41 11.98 180 
+prop candles 69.77 12.28 180 
+prop candles 73.97 12.28 180 
+prop altar 68.05 7.86 90 
+prop cross 67.75 9.41 90 
+prop candles 67.75 10.63 90 
+prop candles 75.58 6.12 -90 
+prop altar 75.28 8.05 -90 
+prop cross 75.58 9.46 -90 
+prop candles 75.58 11.01 -90 
+prop pew 72.18 9.35 0 
+light 71.67 2.7 8.85 .9 .6 .3 7.19 0
+prop stove 51.03 15.92 0 
+prop fridge 52.64 15.92 0 
+prop stove 51.06 22.38 180 
+prop stove 52.11 22.38 180 
+prop fridge 50.62 19.66 90 
+prop sink 50.52 21.3 90 
+prop shelf 58.2 16.88 -90 
+prop fridge 58.05 21.25 -90 
+prop sink 58.15 22.27 -90 
+prop counter 53.75 19.82 0 
+light 54.33 2.7 19.15 .8 .8 .7 7.19 0
+civs 1 50.8 16.1 57.87 22.2
+prop bench 64.21 15.82 0 
+prop plant 66.14 15.82 0 
+prop bench 60.37 22.48 180 
+prop tv 62.29 22.48 180 
+prop bench 64.41 22.48 180 
+prop vending 66.47 22.38 180 
+prop bench 59.19 16.91 90 
+prop bench 66.81 17.1 -90 
+prop vending 66.71 19.03 -90 
+prop bench 66.81 20.95 -90 
+prop bench 63.98 19.03 0 
+light 63 2.7 19.15 .7 .8 .9 7.19 0
+obj s_refuge5 crate 59.44 21.46 90 | Забытая сумка
+civs 2 59.47 16.1 66.53 22.2
+prop washer 68.31 15.92 0 
+prop washer 69.57 15.92 0 
+prop sink 70.76 15.82 0 
+prop washer 68.34 22.38 180 
+prop sink 69.48 22.48 180 
+prop washer 73.12 22.38 180 
+prop washer 67.95 20.69 90 
+prop washer 75.38 16.3 -90 
+prop sink 75.48 17.7 -90 
+prop shelf 75.53 19.62 -90 
+prop bench 73.47 19.23 90 
+light 71.67 2.7 19.15 .7 .8 .9 7.19 1
+obj s_refuge6 crate 68.1 18.38 90 | Корзина с чужим бельём
+civs 1 68.13 16.1 75.2 22.2
+floor dirt 4 50.2 38 52.8 0
+door d_refuge7 metal 9.67 42 x | Старая мастерская
+door d_refuge8 metal 38 51.5 z | Старая мастерская
+floor concrete 4 42 15.33 50.2 0
+door d_refuge9 wood 11.62 50.2 x | Гараж
+floor concrete 15.33 42 26.67 50.2 0
+door d_refuge10 wood 21.83 50.2 x | Мастерская
+wall planks 15.33 42 15.33 50.2 3.2 0
+floor concrete 26.67 42 38 50.2 0
+door d_refuge11 wood 32.38 50.2 x | Казарма
+wall planks 26.67 42 26.67 50.2 3.2 0
+floor concrete 4 52.8 15.33 61 0
+floor stone 15.33 52.8 26.67 61 0
+door d_refuge12 wood 21.24 52.8 x | Погреб
+wall planks 15.33 52.8 15.33 56.1 3.2 0
+wall planks 15.33 57.7 15.33 61 3.2 0
+floor stone 26.67 52.8 38 61 0
+door d_refuge13 wood 30.19 52.8 x | Усыпальница
+wall planks 26.67 52.8 26.67 56.1 3.2 0
+wall planks 26.67 57.7 26.67 61 3.2 0
+wall planks 4 50.2 10.87 50.2 3.2 0
+wall planks 12.37 50.2 21.08 50.2 3.2 0
+wall planks 22.58 50.2 31.63 50.2 3.2 0
+wall planks 33.13 50.2 38 50.2 3.2 0
+wall planks 4 52.8 10.89 52.8 3.2 0
+wall planks 12.89 52.8 20.49 52.8 3.2 0
+wall planks 21.99 52.8 29.44 52.8 3.2 0
+wall planks 30.94 52.8 38 52.8 3.2 0
+wall ruin 4 42 8.92 42 3.4 0
+wall ruin 10.42 42 38 42 3.4 0
+wall ruin 4 61 38 61 3.4 0
+wall ruin 4 42 4 61 3.4 0
+wall ruin 38 42 38 50.75 3.4 0
+wall ruin 38 52.25 38 61 3.4 0
+light 8 2.6 51.5 .7 .65 .5 5.5 0
+light 16 2.6 51.5 .7 .65 .5 5.5 1
+light 24 2.6 51.5 .7 .65 .5 5.5 1
+light 32 2.6 51.5 .7 .65 .5 5.5 0
+prop workbench 5.61 42.67 0 
+prop tires 7.61 42.67 0 
+prop generator 13.39 42.72 0 
+prop workbench 5.56 49.53 180 
+prop tires 7.79 49.53 180 
+prop locker 9.43 49.68 180 
+prop barrel 10.29 49.63 180 
+prop generator 13.71 49.48 180 
+prop tires 4.67 45.78 90 
+prop locker 4.52 47 90 
+prop generator 14.61 43.6 -90 
+prop tires 14.66 47.42 -90 
+prop locker 14.81 48.97 -90 
+prop car 9.65 46.38 90 
+light 9.67 2.7 46.1 .7 .7 .6 8.67 0
+obj s_refuge7 crate 4.77 48.3 90 | Ящик с инструментом
+prop workbench 17.06 42.67 0 
+prop barrel 20.92 42.57 0 
+prop generator 22.41 42.72 0 
+prop workbench 24.82 42.67 0 
+prop locker 16.36 49.68 180 
+prop generator 24.09 49.48 180 
+prop workbench 16 44.73 90 
+prop shelf 15.8 47.19 90 
+prop barrel 15.9 48.77 90 
+prop workbench 26 45.19 -90 
+prop locker 26.15 47.02 -90 
+prop workbench 26 48.45 -90 
+prop workbench 22.12 45.78 90 
+light 21 2.7 46.1 .9 .6 .3 8.67 0
+obj s_refuge8 crate 20.1 49.43 180 | Верстак с двойным дном
+civs 1 16.13 42.8 25.87 49.4
+prop locker 29.41 42.52 0 
+prop locker 32.08 42.52 0 
+prop table 33.77 42.82 0 
+prop bed 35.61 43.22 0 
+prop locker 37.24 42.52 0 
+prop bed 27.72 48.98 180 
+prop locker 29.04 49.68 180 
+prop table 30.33 49.38 180 
+prop bed 34.86 48.98 180 
+prop locker 35.88 49.68 180 
+prop bed 27.89 43.07 90 
+prop locker 27.19 44.7 90 
+prop locker 37.48 44.86 -90 
+prop bed 36.78 46.33 -90 
+prop locker 37.48 47.49 -90 
+prop table 37.18 48.88 -90 
+prop table 32.37 46.5 0 
+light 32.33 2.7 46.1 .6 .6 .5 8.67 0
+civs 2 27.47 42.8 37.2 49.4
+prop crate 5.28 53.57 0 
+prop shelf 7.73 53.27 0 
+prop barrel 9.5 53.37 0 
+prop locker 14.06 53.32 0 
+prop trash 5.12 60.33 180 
+prop crate 6.65 60.23 180 
+prop shelf 8.74 60.53 180 
+prop barrel 10.67 60.43 180 
+prop pallet 12.33 60.18 180 
+prop crate 14.38 60.23 180 
+prop trash 4.67 55.68 90 
+prop crate 8.47 56.63 90 
+prop pallet 12.07 57.11 90 
+light 9.67 2.7 56.9 .6 .6 .5 8.67 1
+obj s_refuge9 crate 4.77 59.02 90 | Нераспечатанный ящик
+prop winerack 17.16 53.32 0 
+prop barrel 19.17 53.37 0 
+prop shelf 25.33 53.27 0 
+prop winerack 17.16 60.48 180 
+prop barrel 19.38 60.43 180 
+prop crate 20.99 60.23 180 
+prop winerack 22.96 60.48 180 
+prop barrel 26.1 58.87 -90 
+prop barrel 23.46 57.63 90 
+light 21 2.7 56.9 .8 .5 .2 8.67 1
+foe g2 hunter 21 56.9 0 21.24 51.5
+foe g2 hunter 21.9 56.9 90 21.24 51.5
+prop coffin 27.81 54.02 0 
+prop coffin 32.47 54.02 0 
+prop rubble 34.65 53.62 0 
+prop candles 27.7 60.58 180 
+prop coffin 28.94 59.78 180 
+prop coffin 32.23 59.78 180 
+prop statue 33.96 60.28 180 
+prop candles 35.29 60.58 180 
+prop coffin 36.69 59.78 180 
+prop candles 27.09 58.58 90 
+prop rubble 37.18 54.19 -90 
+prop coffin 36.78 55.82 -90 
+prop statue 37.28 57.43 -90 
+prop candles 37.58 58.75 -90 
+light 32.33 2.7 56.9 .7 .4 .25 8.67 1
+prop tomb 51.72 41.99 82.81 
+prop tomb 60.23 48.09 7.98 
+prop deadtree 61.23 55.86 175.81 
+prop tomb 44.08 47.55 269.77 
+prop statue 58.59 42.53 265.27 
+prop tomb 46.5 57.89 276.8 
+prop bush 70 55.35 265.49 
+prop tomb 66.82 57.47 4.4 
+prop pyre 46.35 42.16 95.47 
+light 46.35 1.5 42.16 1.5 .6 .2 6 1
+prop tomb 65.59 54.96 270.72 
+prop tomb 71.29 46.56 4 
+prop deadtree 56.53 52.27 -7.08 
+prop tomb 71.08 49.94 89.11 
+prop statue 72.88 60.29 266.93 
+prop tomb 63.34 41.82 271.24 
+prop bush 63.19 59.35 185.15 
+light 60 3 50 .4 .5 .8 9 0
+foe graves hunter 66 52 0 52 44
+foe graves hunter 70 44 0 62 58
+prop bench 65.89 35.3 97.97 
+prop pyre 29.89 35.67 3.87 
+light 29.89 1.5 35.67 1.5 .6 .2 6 1
+prop crate 67.94 30.51 94.31 
+prop fence 57.09 28.87 184.28 
+prop bush 55.31 31.92 178.93 
+prop car 74.36 35.28 0.22 
+civs 4 10 26 74 38
+civs 3 10 8 38 22

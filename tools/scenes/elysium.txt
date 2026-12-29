@@ -1,0 +1,38 @@
+size 24 24
+spawn 12 20
+indoor
+fog .03 .02 .04 9 20
+ambient .2 .15 .2
+moon .2 .26 .45
+floor carpet 3 3 21 21
+deco wood 0 0 24 24 -.01
+wall gothic 2 2 22 2 7
+wall gothic 2 2 2 22 7
+wall gothic 22 2 22 22 7
+wall gothic 2 22 22 22 7
+prop window 6 2.2 0
+prop window 12 2.2 0
+prop window 18 2.2 0
+prop window 2.2 7 90
+prop window 2.2 13 90
+prop window 21.8 7 -90
+prop window 21.8 13 -90
+prop pillar 4 4
+prop pillar 20 4
+prop pillar 4 18
+prop pillar 20 18
+prop bigtable 12 12
+prop candles 4.8 9
+prop candles 19.2 9
+prop candles 9 3.2
+prop candles 15 3.2
+prop shelf 7 21.5 180
+prop shelf 17 21.5 180
+prop statue 3.4 11 90
+prop statue 20.6 11 -90
+light 12 3.2 12 1 .62 .3 7 1
+light 4.8 1.8 9 .9 .5 .2 5 1
+light 19.2 1.8 9 .9 .5 .2 5 1
+light 9 1.8 3.4 .8 .4 .2 5 1
+light 15 1.8 3.4 .8 .4 .2 5 1
+light 12 4 2.8 .2 .3 .7 7

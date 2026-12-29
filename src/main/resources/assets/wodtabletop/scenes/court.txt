@@ -1,0 +1,494 @@
+size 92 76
+spawn 6 69
+rain
+fog .06 .03 .06 13 30
+ambient .26 .21 .25
+moon .3 .22 .36
+exit exit_court car 4 73 90 | Машина котерии
+floor asphalt 0 62 92 76 0
+floor sidewalk 0 59 92 62 0
+floor stone 8 46 84 59 0
+floor grass 0 0 8 59 0
+floor grass 84 0 92 59 0
+prop lamp 5 61 0 
+light 5 3.6 61 .8 .6 .35 6.5 0
+prop lamp 19 61 0 
+light 19 3.6 61 .8 .6 .35 6.5 0
+prop lamp 33 61 0 
+light 33 3.6 61 .8 .6 .35 6.5 1
+prop lamp 47 61 0 
+light 47 3.6 61 .8 .6 .35 6.5 1
+prop lamp 61 61 0 
+light 61 3.6 61 .8 .6 .35 6.5 0
+prop lamp 75 61 0 
+light 75 3.6 61 .8 .6 .35 6.5 1
+prop lamp 89 61 0 
+light 89 3.6 61 .8 .6 .35 6.5 0
+floor carpet 34 22 58 46 0
+floor stone 34 4 58 22 0
+floor carpet 43.5 9 48.5 22 0.01
+floor stone 40 4 52 9 0.4
+wall gothic 34 4 58 4 6 0
+wall gothic 34 22 45.25 22 5 0
+wall gothic 46.75 22 58 22 5 0
+wall gothic 34 46 45.25 46 6 0
+wall gothic 46.75 46 58 46 6 0
+door court_gate metal 46 46 x | Дворец Принца
+door court_throne wood 46 22 x | Тронный зал
+prop rug 46 49 0 
+prop rug 46 26 0 
+floor carpet 19.7 4 22.3 46 0
+door d_court1 metal 34 19.75 z | Западное крыло
+floor planks 8 4 19.7 14.5 0
+door d_court2 wood 19.7 10.07 z | Библиотека
+floor carpet 8 14.5 19.7 25 0
+door d_court3 wood 19.7 20.69 z | Спальня
+wall plaster 8 14.5 19.7 14.5 4.8 0
+floor metal 8 25 19.7 35.5 0
+door d_court4 metal 19.7 29.72 z | Оружейная
+wall plaster 8 25 19.7 25 4.8 0
+floor tile 8 35.5 19.7 46 0
+door d_court5 wood 19.7 42.48 z | Кухня
+wall plaster 8 35.5 19.7 35.5 4.8 0
+floor carpet 22.3 4 34 14.5 0
+door d_court6 wood 22.3 7.92 z | Салон
+floor carpet 22.3 14.5 34 25 0
+wall plaster 22.3 14.5 34 14.5 4.8 0
+floor carpet 22.3 25 34 35.5 0
+door d_court7 wood 22.3 30.3 z | Кабинет
+wall plaster 22.3 25 27.35 25 4.8 0
+wall plaster 28.95 25 34 25 4.8 0
+floor tile 22.3 35.5 34 46 0
+wall plaster 22.3 35.5 27.35 35.5 4.8 0
+wall plaster 28.95 35.5 34 35.5 4.8 0
+wall plaster 19.7 4 19.7 9.32 4.8 0
+wall plaster 19.7 10.82 19.7 19.94 4.8 0
+wall plaster 19.7 21.44 19.7 28.97 4.8 0
+wall plaster 19.7 30.47 19.7 41.73 4.8 0
+wall plaster 19.7 43.23 19.7 46 4.8 0
+wall plaster 22.3 4 22.3 7.17 4.8 0
+wall plaster 22.3 8.67 22.3 17.45 4.8 0
+wall plaster 22.3 19.45 22.3 29.55 4.8 0
+wall plaster 22.3 31.05 22.3 39.85 4.8 0
+wall plaster 22.3 41.85 22.3 46 4.8 0
+wall gothic 8 4 8 46 5 0
+wall gothic 34 4 34 19 5 0
+wall gothic 34 20.5 34 39.75 5 0
+wall gothic 34 41.75 34 46 5 0
+wall gothic 8 4 34 4 5 0
+wall gothic 8 46 34 46 5 0
+light 21 2.6 8 .7 .65 .5 5.5 1
+light 21 2.6 16 .7 .65 .5 5.5 0
+light 21 2.6 24 .7 .65 .5 5.5 0
+light 21 2.6 32 .7 .65 .5 5.5 0
+light 21 2.6 40 .7 .65 .5 5.5 0
+prop shelf 9.56 4.47 0 
+prop shelf 11.9 4.47 0 
+prop desk 14.18 4.62 0 
+prop shelf 16.59 4.47 0 
+prop shelf 12.36 14.03 180 
+prop shelf 14.92 14.03 180 
+prop desk 17.61 13.88 180 
+prop painting 8.32 5.49 90 
+prop shelf 8.47 7.43 90 
+prop shelf 8.47 9.74 90 
+prop shelf 8.47 12.44 90 
+prop shelf 19.23 5.6 -90 
+prop painting 19.38 7.78 -90 
+prop shelf 19.23 12.4 -90 
+prop table 13.46 11.8 0 
+prop rug 15.62 6.62 0 
+light 13.85 2.7 9.25 .9 .6 .3 9 0
+obj s_court1 shelf 9.78 14.03 180 | Книга с вырезанной серединой
+prop bed 9.38 15.72 0 
+prop wardrobe 11.28 15.07 0 
+prop mirror 12.76 14.87 0 
+prop tv 14.56 15.02 0 
+prop bed 16.02 15.72 0 
+prop painting 17.61 14.82 0 
+prop bed 9.14 23.78 180 
+prop mirror 12.59 24.63 180 
+prop tv 14.02 24.48 180 
+prop bed 15.51 23.78 180 
+prop painting 16.92 24.68 180 
+prop wardrobe 8.57 17.57 90 
+prop mirror 8.37 18.84 90 
+prop tv 8.52 20.39 90 
+prop bed 9.22 22.09 90 
+prop painting 8.32 24.05 90 
+prop bed 18.48 17.93 -90 
+prop tv 19.18 22.74 -90 
+prop rug 13.58 20.93 90 
+light 13.85 2.7 19.75 .9 .55 .35 9 0
+obj s_court2 crate 10.37 24.23 180 | Чемодан под кроватью
+foe west court 13.85 19.75 0 21 20.69
+prop locker 9.06 25.52 0 
+prop shelf 10.57 25.47 0 
+prop crate 12.6 25.77 0 
+prop locker 13.87 25.52 0 
+prop workbench 15.61 25.67 0 
+prop crate 9.09 34.73 180 
+prop locker 10.63 34.98 180 
+prop workbench 12.65 34.83 180 
+prop locker 14.44 34.98 180 
+prop shelf 16.28 35.03 180 
+prop crate 18.01 34.73 180 
+prop shelf 8.47 30.2 90 
+prop crate 8.77 32.58 90 
+prop locker 19.18 25.87 -90 
+prop shelf 19.23 27.74 -90 
+prop locker 19.18 31.07 -90 
+prop workbench 19.03 32.85 -90 
+prop locker 19.18 34.8 -90 
+prop crate 14.6 32.21 0 
+light 13.85 2.7 30.25 .7 .7 .8 9 0
+obj s_court3 crate 8.77 26.69 90 | Оружейный ящик
+prop stove 8.99 36.12 0 
+prop fridge 10.48 36.12 0 
+prop sink 11.56 36.02 0 
+prop counter 13.73 36.12 0 
+prop shelf 16.22 35.97 0 
+prop fridge 9.02 45.38 180 
+prop sink 10.23 45.48 180 
+prop counter 12.22 45.38 180 
+prop shelf 15.09 45.53 180 
+prop stove 17.23 45.38 180 
+prop sink 8.52 38.12 90 
+prop counter 8.62 39.99 90 
+prop shelf 8.47 42.49 90 
+prop fridge 19.08 36.78 -90 
+prop sink 19.18 38.11 -90 
+prop counter 19.08 40.35 -90 
+prop stove 19.08 44.75 -90 
+prop counter 12.33 41.48 90 
+light 13.85 2.7 40.75 .8 .8 .7 9 1
+civs 2 8.8 36.3 18.9 45.2
+prop couch 23.99 4.67 0 
+prop piano 26.23 4.62 0 
+prop painting 27.89 4.32 0 
+prop shelf 30.18 4.47 0 
+prop candles 32.24 4.42 0 
+prop plant 23.48 13.98 180 
+prop piano 27.64 13.88 180 
+prop shelf 31.66 14.03 180 
+prop piano 22.92 11.25 90 
+prop painting 22.62 13.49 90 
+prop shelf 33.53 5.64 -90 
+prop plant 33.48 10.99 -90 
+prop couch 33.33 12.44 -90 
+prop rug 27.47 9.13 0 
+prop table 30.84 11.01 90 
+light 28.15 2.7 9.25 .9 .45 .3 9 1
+obj s_court4 cabinet 33.48 8.05 -90 | Буфет
+civs 1 23.1 4.8 33.2 13.7
+prop painting 23.73 14.82 0 
+prop statue 25.22 15.22 0 
+prop painting 26.55 14.82 0 
+prop plant 28.27 15.02 0 
+prop statue 29.71 15.22 0 
+prop statue 23.55 24.28 180 
+prop painting 24.96 24.68 180 
+prop plant 26.12 24.48 180 
+prop painting 30.64 24.68 180 
+prop statue 32.46 24.28 180 
+prop plant 22.82 15.44 90 
+prop painting 22.62 20.56 90 
+prop statue 23.02 22.33 90 
+prop plant 33.48 15.53 -90 
+prop statue 33.28 17.18 -90 
+prop statue 33.28 21.86 -90 
+prop painting 33.68 23.6 -90 
+prop statue 26.23 21.55 90 
+prop rug 28.08 18.35 0 
+light 28.15 2.7 19.75 .9 .7 .45 9 0
+obj s_court5 cabinet 31.07 15.02 0 | Витрина
+foe west court 28.15 19.75 0 21 18.45
+foe west court 29.05 19.75 90 21 18.45
+prop cabinet 25.42 25.52 0 
+prop plant 29.69 25.52 0 
+prop painting 31.17 25.32 0 
+prop safe 32.48 25.62 0 
+prop cabinet 25.71 34.98 180 
+prop shelf 31.77 35.03 180 
+prop plant 22.82 25.98 90 
+prop painting 22.62 27.06 90 
+prop safe 22.92 28.54 90 
+prop cabinet 22.82 32.07 90 
+prop desk 22.92 34.1 90 
+prop cabinet 33.48 26.38 -90 
+prop plant 33.48 30.42 -90 
+prop painting 33.68 31.57 -90 
+prop safe 33.38 33.26 -90 
+prop table 26.19 30.84 0 
+light 28.15 2.7 30.25 .9 .7 .4 9 0
+prop couch 24.12 36.17 0 
+prop plant 25.79 36.02 0 
+prop painting 31.19 35.82 0 
+prop phonebooth 32.62 36.22 0 
+prop couch 23.82 45.33 180 
+prop couch 26.68 45.33 180 
+prop plant 28.73 45.48 180 
+prop vending 30.39 45.38 180 
+prop bench 32.34 45.48 180 
+prop plant 22.82 42.91 90 
+prop bench 33.48 37.18 -90 
+prop rug 30.05 39 90 
+prop pillar 27.73 42.77 0 
+light 28.15 2.7 40.75 .9 .75 .5 9 1
+obj s_court6 cabinet 22.82 38.16 90 | Стойка с ключами
+foe west court 28.15 40.75 0 21 40.85
+floor carpet 69.7 4 72.3 46 0
+door d_court8 metal 58 19.75 z | Восточное крыло
+floor stone 58 4 69.7 14.5 0
+door d_court9 wood 69.7 10.46 z | Молельня
+floor carpet 58 14.5 69.7 25 0
+door d_court10 wood 69.7 19.26 z | Салон
+wall plaster 58 14.5 63.05 14.5 4.8 0
+wall plaster 64.65 14.5 69.7 14.5 4.8 0
+floor carpet 58 25 69.7 35.5 0
+door d_court11 wood 69.7 31.74 z | Галерея
+wall plaster 58 25 69.7 25 4.8 0
+floor planks 58 35.5 69.7 46 0
+door d_court12 wood 69.7 39.95 z | Гримёрная
+wall plaster 58 35.5 69.7 35.5 4.8 0
+floor stone 72.3 4 84 14.5 0
+door d_court13 wood 72.3 8.16 z | Усыпальница
+floor planks 72.3 14.5 84 25 0
+door d_court14 metal 72.3 21.31 z | Архив
+wall plaster 72.3 14.5 84 14.5 4.8 0
+floor carpet 72.3 25 84 35.5 0
+door d_court15 wood 72.3 28.77 z | Спальня
+wall plaster 72.3 25 84 25 4.8 0
+floor stone 72.3 35.5 84 46 0
+door d_court16 wood 72.3 40.49 z | Погреб
+wall plaster 72.3 35.5 77.35 35.5 4.8 0
+wall plaster 78.95 35.5 84 35.5 4.8 0
+wall plaster 69.7 4 69.7 9.71 4.8 0
+wall plaster 69.7 11.21 69.7 18.51 4.8 0
+wall plaster 69.7 20.01 69.7 30.99 4.8 0
+wall plaster 69.7 32.49 69.7 39.2 4.8 0
+wall plaster 69.7 40.7 69.7 46 4.8 0
+wall plaster 72.3 4 72.3 7.41 4.8 0
+wall plaster 72.3 8.91 72.3 20.56 4.8 0
+wall plaster 72.3 22.06 72.3 28.02 4.8 0
+wall plaster 72.3 29.52 72.3 39.74 4.8 0
+wall plaster 72.3 41.24 72.3 46 4.8 0
+wall gothic 58 4 58 19 5 0
+wall gothic 58 20.5 58 39.75 5 0
+wall gothic 58 41.75 58 46 5 0
+wall gothic 84 4 84 46 5 0
+wall gothic 58 4 84 4 5 0
+wall gothic 58 46 84 46 5 0
+light 71 2.6 8 .7 .65 .5 5.5 0
+light 71 2.6 16 .7 .65 .5 5.5 0
+light 71 2.6 24 .7 .65 .5 5.5 0
+light 71 2.6 32 .7 .65 .5 5.5 1
+light 71 2.6 40 .7 .65 .5 5.5 0
+prop statue 59.27 4.72 0 
+prop candles 60.72 4.42 0 
+prop altar 62.52 4.72 0 
+prop statue 66.79 4.72 0 
+prop candles 67.87 4.42 0 
+prop cross 59.2 14.08 180 
+prop candles 60.25 14.08 180 
+prop statue 61.73 13.78 180 
+prop cross 66.46 14.08 180 
+prop candles 67.58 14.08 180 
+prop candles 58.42 5.17 90 
+prop altar 58.72 7.16 90 
+prop candles 58.42 10.78 90 
+prop statue 58.72 12.13 90 
+prop candles 58.42 13.79 90 
+prop altar 68.98 5.73 -90 
+prop cross 69.28 7.71 -90 
+prop pew 64.61 7.29 0 
+prop pew 62.21 11.18 0 
+prop pew 65.62 10.61 90 
+light 63.85 2.7 9.25 .9 .6 .3 9 1
+prop couch 59.88 15.17 0 
+prop shelf 66.71 14.97 0 
+prop candles 68.79 14.92 0 
+prop couch 59.55 24.33 180 
+prop plant 61.21 24.48 180 
+prop couch 63.16 24.33 180 
+prop piano 65.68 24.38 180 
+prop painting 67.84 24.68 180 
+prop couch 58.67 17.28 90 
+prop painting 69.38 15.67 -90 
+prop plant 69.18 23.16 -90 
+prop rug 62.16 21.16 0 
+prop table 65.36 20.03 90 
+light 63.85 2.7 19.75 .9 .45 .3 9 1
+foe east court 63.85 19.75 0 71 19.26
+foe east court 64.75 19.75 90 71 19.26
+prop painting 59.46 25.32 0 
+prop statue 61.18 25.72 0 
+prop painting 63.14 25.32 0 
+prop plant 64.42 25.52 0 
+prop statue 66.07 25.72 0 
+prop painting 67.62 25.32 0 
+prop statue 59.22 34.78 180 
+prop painting 61.19 35.18 180 
+prop statue 63.8 34.78 180 
+prop painting 65.76 35.18 180 
+prop painting 67.51 35.18 180 
+prop painting 58.32 26.49 90 
+prop plant 58.52 28.28 90 
+prop statue 58.72 29.51 90 
+prop painting 58.32 31.46 90 
+prop painting 58.32 33.25 90 
+prop painting 69.38 26.34 -90 
+prop plant 69.18 27.95 -90 
+prop statue 68.98 29.09 -90 
+prop statue 68.98 33.25 -90 
+prop statue 64 29.37 0 
+prop rug 61.34 28.29 90 
+light 63.85 2.7 30.25 .9 .7 .45 9 0
+prop mirror 59.09 35.87 0 
+prop wardrobe 60.92 36.07 0 
+prop couch 63.42 36.17 0 
+prop mirror 65.7 35.87 0 
+prop wardrobe 67.45 36.07 0 
+prop wardrobe 59.4 45.43 180 
+prop couch 61.58 45.33 180 
+prop mirror 63.69 45.63 180 
+prop wardrobe 65.48 45.43 180 
+prop mirror 67.44 45.63 180 
+prop mirror 58.37 38.7 90 
+prop wardrobe 58.57 43.88 90 
+prop wardrobe 69.13 41.99 -90 
+prop couch 69.03 44.02 -90 
+prop rug 63.16 38.99 90 
+light 63.85 2.7 40.75 1 .7 .5 9 1
+obj s_court7 crate 68.93 36.63 -90 | Сундук с костюмами
+civs 1 58.8 36.3 68.9 45.2
+prop coffin 73.44 5.22 0 
+prop statue 75.31 4.72 0 
+prop candles 76.63 4.42 0 
+prop rubble 79.67 4.82 0 
+prop coffin 81.56 5.22 0 
+prop coffin 74.69 13.28 180 
+prop rubble 76.83 13.68 180 
+prop coffin 78.81 13.28 180 
+prop statue 80.25 13.78 180 
+prop candles 81.36 14.08 180 
+prop coffin 83.04 13.28 180 
+prop candles 72.72 10.28 90 
+prop coffin 73.52 11.75 90 
+prop statue 83.28 6.64 -90 
+prop candles 83.58 8.06 -90 
+prop coffin 82.78 9.36 -90 
+prop sarcophagus 77.07 9.15 0 
+light 78.15 2.7 9.25 .7 .4 .25 9 0
+foe east hound 78.15 9.25 0 71 8.16
+prop shelf 74.06 14.97 0 
+prop cabinet 76.38 15.02 0 
+prop cabinet 79.89 15.02 0 
+prop shelf 81.59 14.97 0 
+prop cabinet 73.54 24.48 180 
+prop shelf 75.24 24.53 180 
+prop cabinet 77.03 24.48 180 
+prop shelf 81.74 24.53 180 
+prop shelf 72.77 16.01 90 
+prop shelf 83.53 16.26 -90 
+prop cabinet 83.48 18.42 -90 
+prop shelf 83.53 20.27 -90 
+prop shelf 83.53 22.64 -90 
+prop shelf 80.49 19.99 0 
+prop shelf 76.28 20.91 90 
+light 78.15 2.7 19.75 .7 .6 .4 9 1
+obj s_court8 cabinet 79.89 24.48 180 | Ящик картотеки
+prop bed 73.66 26.22 0 
+prop wardrobe 75.41 25.57 0 
+prop mirror 76.71 25.37 0 
+prop tv 78.15 25.52 0 
+prop bed 80.04 26.22 0 
+prop painting 81.65 25.32 0 
+prop bed 73.69 34.28 180 
+prop wardrobe 75.15 34.93 180 
+prop mirror 76.48 35.13 180 
+prop painting 80.84 35.18 180 
+prop desk 82.52 34.88 180 
+prop tv 72.82 30.83 90 
+prop bed 73.52 32.7 90 
+prop desk 83.38 26.56 -90 
+prop bed 82.78 28.14 -90 
+prop wardrobe 83.43 29.86 -90 
+prop mirror 83.63 31.3 -90 
+prop tv 83.48 32.55 -90 
+prop rug 77.35 30.7 90 
+light 78.15 2.7 30.25 .9 .55 .35 9 0
+prop winerack 73.95 36.02 0 
+prop barrel 75.93 36.07 0 
+prop shelf 82.03 35.97 0 
+prop barrel 73.45 45.43 180 
+prop crate 74.5 45.23 180 
+prop winerack 76.66 45.48 180 
+prop shelf 79.05 45.53 180 
+prop winerack 81.72 45.48 180 
+prop crate 73.07 37.91 90 
+prop barrel 83.43 36.46 -90 
+prop crate 83.23 37.59 -90 
+prop winerack 83.48 39.96 -90 
+prop shelf 83.53 42.19 -90 
+prop winerack 83.48 44.66 -90 
+prop barrel 79.39 43.47 0 
+light 78.15 2.7 40.75 .8 .5 .2 9 1
+foe east gargoyle 78.15 40.75 0 71 40.49
+prop throne 46 6 0 
+prop pillar 38 10 0 
+prop pillar 38 15 0 
+prop pillar 38 19 0 
+prop pillar 38 27 0 
+prop pillar 38 34 0 
+prop pillar 38 41 0 
+prop pillar 54 10 0 
+prop pillar 54 15 0 
+prop pillar 54 19 0 
+prop pillar 54 27 0 
+prop pillar 54 34 0 
+prop pillar 54 41 0 
+prop candles 41 6 0 
+prop statue 41 25 0 
+prop statue 41 43.6 180 
+prop candles 51 6 0 
+prop statue 51 25 0 
+prop statue 51 43.6 180 
+prop painting 34.25 30 90 
+prop painting 57.75 30 -90 
+prop painting 34.25 38 90 
+prop painting 57.75 38 -90 
+light 46 4 8 1 .3 .25 10 0
+light 46 4 17 .9 .6 .35 9 0
+light 46 4 27 1 .7 .4 9 0
+light 46 4 34 1 .7 .4 9 0
+light 46 4 41 1 .7 .4 9 0
+prop fountain 46 53 0 
+prop plant 30.38 49.2 95.33 
+prop statue 56.97 51.47 92.98 
+prop bench 70.2 56.9 84.93 
+prop plant 64.64 51.62 -5.33 
+prop lamp 19.05 57.16 -5.39 
+light 19.05 3.6 57.16 .8 .6 .35 6.5 0
+prop hedge 71.01 53.59 -6.07 
+prop hedge 78.69 49.3 179.18 
+prop plant 11.37 48.47 184.64 
+prop statue 24.86 48.61 275.31 
+prop bench 33.93 51.19 88.63 
+prop plant 17.73 50.98 7.08 
+prop lamp 39.26 53.92 87.84 
+light 39.26 3.6 53.92 .8 .6 .35 6.5 1
+prop hedge 24.72 56.21 266.58 
+prop hedge 61.16 56.17 88.63 
+prop car 56.23 71.42 3.48 
+prop car 87.3 70.35 276.34 
+prop puddle 60.58 70.92 86.12 
+prop car 38.54 70.37 186.68 
+prop car 31.93 68.89 91.69 
+npc prince prince 46 8.6 0 | Принц
+foe west court 30 52 0 60 52
+foe hallway court 42 36 0 50 28
+foe hallway court 50 40 0 42 30
+foe thronehall court 41 13 0 41 19
+foe thronehall hound 51 13 0 51 19
+civs 3 4 59.4 88 61.6
