@@ -1,0 +1,58 @@
+# the chapel where the spared are hiding
+size 46 36
+spawn 6 30
+rain
+fog .1 .08 .07 11 25
+ambient .3 .26 .22
+moon .26 .24 .28
+floor dirt 0 24 46 36
+floor grass 0 0 46 6
+floor grass 0 6 8 24
+floor grass 40 6 46 24
+floor planks 8 6 40 24
+floor carpet 22 8 26 24
+wall stone 8 6 40 6 4
+wall stone 8 6 8 24 4
+wall stone 40 6 40 24 4
+wall stone 8 24 23.25 24 4
+wall stone 24.75 24 40 24 4
+door refuge_front wood 24 24 x | Дверь приюта
+exit exit_refuge car 4 34 90 | Машина котерии
+prop lamp 19 26
+prop altar 24 7.6
+prop candles 21.6 7.4
+prop candles 26.4 7.4
+prop pew 19 12 180
+prop pew 29 12 180
+prop pew 19 15 180
+prop pew 29 15 180
+prop bed 10 9 90
+prop bed 10 12 90
+prop bed 10 15 90
+prop bed 38 9 -90
+prop bed 38 12 -90
+prop table 34 20
+prop barstool 33 21
+prop barstool 35 19
+prop shelf 13 6.8
+prop shelf 35 6.8
+prop statue 9.4 22.4 90
+prop deadtree 3 8
+prop deadtree 43.6 12 60
+prop fence 12 27
+prop fence 34 27
+prop puddle 28 31
+obj refuge_crypt trapdoor 14 21 | Люк под ковром
+obj s_refuge1 cabinet 38.8 22 -90 | Шкаф с пожертвованиями
+obj s_refuge2 crate 9.4 18.6 | Коробка с одеждой
+obj s_refuge3 barrel 42.6 21 | Бочка за углом
+alt refuge_crypt 31 8.4
+npc tikhon starved 29.6 16.4 200 | Тихон
+npc vera nun 27 10 180 | Сестра Вера
+npc rescued merc 12 14 90 | Человек с перевязанной рукой
+npc lost child 32 18.4 200 | Девочка с рисунком
+light 24 2.4 8 1 .7 .35 8 3
+light 12 2.6 14 1 .65 .35 7 3
+light 35 2.6 18 1 .65 .35 7 3
+light 24 2.8 20 .9 .6 .35 7 3
+light 19 3.6 26 .7 .7 .5 6 1

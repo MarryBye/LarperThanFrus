@@ -1,0 +1,17 @@
+// The autoplayer is a development tool and ships only in builds made with -Pautotest.
+def autotest = project.hasProperty("autotest")
+tasks.withType(org.gradle.jvm.tasks.Jar).configureEach {
+    inputs.property("autotest", autotest)
+    if (!autotest && name != "sourcesJar") exclude("com/larper/wod/client/AutoTest*")
+}
+
+// ./gradlew runClient runServer (runObfClient runObfServer) -Pautotest  only writes the launch lines; tools/play.js then runs the scenarios
+if (autotest) {
+    tasks.withType(JavaExec).matching { it.name in ["runClient", "runServer", "runObfClient", "runObfServer"] }.configureEach {
+        doFirst {
+            def f = project.file("build/launch-${name}.json")
+            f.text = groovy.json.JsonOutput.toJson([exe: javaLauncher.get().executablePath.asFile.path, jvm: allJvmArgs, cp: classpath.files*.path, main: mainClass.get(), args: args])
+            throw new StopExecutionException()
+        }
+    }
+}

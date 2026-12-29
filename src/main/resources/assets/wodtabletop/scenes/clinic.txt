@@ -1,0 +1,107 @@
+size 60 42
+spawn 5 36
+rain
+fog .05 .08 .1 10 23
+ambient .19 .22 .26
+moon .22 .28 .38
+floor planks 0 28 60 40
+deco water -20 40 80 60 -1
+floor tile 8 18 22 28
+floor tile 22 20 52 24
+floor tile 24 24 36 28
+floor tile 38 9 52 20
+floor concrete 22 9 36 20
+floor concrete 52 18 60 28
+wall plaster 8 18 8 28 3.2
+wall plaster 8 28 14.25 28 3.2
+wall plaster 15.75 28 52 28 3.2
+wall plaster 8 18 22 18 3.2
+wall plaster 22 18 22 21.25 3.2
+wall plaster 22 22.75 22 28 3.2
+wall plaster 22 24 28.25 24 3.2
+wall plaster 29.75 24 52 24 3.2
+wall plaster 36 24 36 28 3.2
+wall plaster 22 20 28.25 20 3.2
+wall plaster 29.75 20 44.25 20 3.2
+wall plaster 45.75 20 52 20 3.2
+wall plaster 22 9 52 9 3.2
+wall plaster 22 9 22 18 3.2
+wall plaster 37 9 37 20 3.2
+wall plaster 52 9 52 21.25 3.2
+wall plaster 52 22.75 52 28 3.2
+door clinic_front metal 15 28 x | Вход в клинику
+door clinic_hall wood 22 22 z | Двери отделения
+door clinic_side metal 52 22 z | Пожарный выход
+door clinic_ward wood 29 24 x | Палата
+door clinic_or wood 45 20 x | Операционная
+door clinic_server metal 29 20 x | Серверная
+exit exit_clinic car 4 38.4 90 | Машина котерии
+prop container 22 34 90
+prop container 34 37 80
+prop container 43 32.6 90
+prop container 57 35
+prop crate 14 33
+prop crate 15.4 33.4 20
+prop crate 28 30
+prop crate 49 36
+prop barrel 12 29.4
+prop barrel 38 30
+prop barrel 38.9 30.4
+prop crane 51 38.6
+prop lamp 10 30
+prop lamp 30 39
+prop lamp 47 30
+prop sign_clinic 15 28.3
+prop desk 12 21
+prop bench 10 26.6 90
+prop bench 18 26.6
+prop cabinet 20.6 18.6
+prop bed 26 26.4
+prop bed 32 26.4
+prop bed 34.4 26.4
+prop bed 40 23 90
+prop optable 45 14
+prop cabinet 39 10
+prop cabinet 41 10
+prop monitor 46.6 13
+prop server 24 10.4
+prop server 25.4 10.4
+prop server 26.8 10.4
+prop server 32 10.4
+prop server 33.4 10.4
+prop crate 54 26.6
+prop barrel 58 20
+obj clinic_files cabinet 13.6 18.6 | Картотека
+obj clinic_fridge cabinet 50.6 10 | Холодильник с кровью
+obj server_terminal monitor 29.6 11 | Терминал
+stash stash_clinic crate 57 27 | Контрабандный ящик
+npc doctor doctor 43 14.6 90 | Доктор Вейс
+foe pier patron 16 30.4 90 26 31.6
+foe pier patron 9 32 180 9 35
+foe hall patron 27 22 270 48 22
+foe hall patron 46 22 90 25 22
+foe extra patron 57 24 180 56 32
+light 10 3.6 30 .7 .7 .5 6 1
+light 30 3.6 39 .7 .7 .5 6
+light 47 3.6 30 .7 .7 .5 6 1
+light 15 3 24 .6 .9 .8 7
+light 28 2.7 22 .6 .9 .8 6 1
+light 42 2.7 22 .6 .9 .8 6 1
+light 45 2.6 14 .8 1 1 6
+light 29 1.6 12 .2 .8 .4 6
+light 24 2 26 .9 .1 .1 5 1
+light 15 3 28.6 .9 .1 .1 5
+obj s_clinic1 cabinet 17.4 18.6 | Шкаф регистратуры
+obj s_clinic2 crate 19 30.6 | Ящик у стены
+obj s_clinic3 barrel 40 39 | Бочка на причале
+obj s_clinic4 cabinet 50.8 14 -90 | Шкаф хирурга
+obj s_clinic5 crate 58.6 25 | Груз без накладной
+obj s_clinic6 cabinet 35.6 18.4 -90 | Серверный шкаф
+obj hatch_clinic hole 48.4 17 | Люк под плёнкой
+alt server_terminal 35.2 12 -90
+alt server_terminal 23.4 16 90
+alt clinic_files 9 24 90
+alt stash_clinic 13.4 38.8
+alt stash_clinic 47.4 31
+alt clinic_fridge 38 17.6 90
+alt doctor 41 18 90

@@ -1,0 +1,79 @@
+# the station: square, hall with lockers, platform with the train that waits
+size 58 40
+spawn 5 34
+rain
+fog .06 .07 .1 12 27
+ambient .24 .25 .3
+moon .24 .28 .4
+floor asphalt 0 29 58 40
+floor sidewalk 0 26 58 29
+floor tile 6 13 52 26
+floor concrete 0 7 58 13
+floor gravel 0 0 58 7 -1
+wall brick 6 26 27.25 26 5
+wall brick 30.75 26 52 26 5
+wall brick 6 13 6 26 5
+wall brick 52 13 52 26 5
+wall brick 6 13 17.25 13 4
+wall brick 18.75 13 41.25 13 4
+wall brick 42.75 13 52 13 4
+wall plaster 34 13 34 18 3
+wall plaster 34 21 34 26 3
+door st_plat glass 18 13 x | Выход к поездам
+door st_side metal 42 13 x | Служебный выход
+exit exit_station car 4 38 90 | Машина котерии
+prop wagon 12 3.4 90 1 -1
+prop wagon 28 3.4 90 1 -1
+prop wagon 44 3.4 90 1 -1
+prop lamp 10 27.6
+prop lamp 40 27.6
+prop lamp 14 11.6
+prop lamp 34 11.6
+prop lamp 50 11.6
+prop bench 12 18
+prop bench 12 21
+prop bench 18 18
+prop bench 18 21
+prop bench 26 11.8
+prop pillar 24 16
+prop pillar 24 23
+prop pillar 10 23.6
+prop cabinet 38 25.4 180
+prop cabinet 39.2 25.4 180
+prop cabinet 40.4 25.4 180
+prop cabinet 44 25.4 180
+prop cabinet 45.2 25.4 180
+prop cabinet 46.4 25.4 180
+prop cabinet 40 19 0
+prop cabinet 41.2 19 0
+prop cabinet 45 19 0
+prop phonebooth 8 14.6
+prop car 30 36 90
+prop car 48 37 90
+prop puddle 20 32
+prop crate 50 15
+prop crate 50.4 16.4 20
+npc vika thirsty 44 10.4 180 | Вика
+npc zoya conductor 27.6 9.4 180 | Зоя, проводница
+npc sleeper civ4 13 19.6 90 | Человек на чемодане
+obj st_locker cabinet 42.8 19 0 | Ячейка 317
+obj st_board monitor 28.6 13.8 | Табло отправления
+obj s_station1 crate 54 10 | Почтовые мешки
+obj s_station2 barrel 3 10 | Урна
+obj s_station3 dumpster 55 27.6 | Бак у входа
+obj s_station4 crate 30 24.6 10 | Брошенный чемодан
+alt st_locker 50.6 21 -90
+alt st_locker 36 14.4 0
+alt zoya 44 9.4 180
+foe lockers patron 38 22 90 47 22
+foe lockers patron 48 17 180
+foe rail patron 50 10 270 36 10
+light 10 3.6 27.6 .8 .6 .35 6 1
+light 40 3.6 27.6 .8 .6 .35 6
+light 15 3.8 19 .9 .8 .55 9
+light 28 3.8 19 .9 .8 .55 9 1
+light 43 2.8 21 .6 .8 .8 8 1
+light 14 3.6 11.6 .5 .7 .9 6
+light 34 3.6 11.6 .5 .7 .9 6
+light 50 3.6 11.6 .5 .7 .9 6 1
+light 28 .8 5 1 .7 .3 6

@@ -1,0 +1,73 @@
+# an abandoned film studio: the yard, the hall with a plywood street and a plywood Elysium, the cutting room
+size 50 38
+spawn 5 33
+rain
+fog .06 .05 .08 12 27
+ambient .24 .22 .26
+moon .2 .22 .36
+floor asphalt 0 28 50 38
+floor concrete 8 4 42 28
+floor asphalt 9 5 20 15
+floor carpet 23 5 33 14
+floor planks 35 4 42 16
+wall brick 8 28 18.25 28 5
+wall brick 19.75 28 42 28 5
+wall brick 8 4 8 28 5
+wall brick 8 4 42 4 5
+wall brick 42 4 42 28 5
+wall plaster 35 4 35 11.25 4
+wall plaster 35 12.75 35 16 4
+wall plaster 35 16 42 16 4
+wall planks 9 5.4 20 5.4 3.6
+wall gothic 23 5.4 33 5.4 3.8
+wall planks 21.4 5.4 21.4 11 3.6
+door pv_front metal 19 28 x | Ворота павильона
+door pv_cut wood 35 12 z | Монтажная
+exit exit_pavilion car 4 35 90 | Машина котерии
+prop lamp 14 29.4
+prop lamp 34 29.4
+prop puddle 10 32
+prop dumpster 40 30 0
+prop car 28 35 90
+prop lamp 11 7.4
+prop phonebooth 18.4 7
+prop hydrant 14.6 7.6
+prop puddle 14 11
+prop couch 24.6 11 180
+prop bench 25 7.4
+prop bench 28 7.4
+prop bench 31 7.4
+prop candles 23.8 6.4
+prop candles 32.2 6.4
+prop filmcam 28 16.4 180
+prop filmcam 14 17 180
+prop softbox 22 16 160
+prop softbox 32.6 16.4 200
+prop softbox 9.6 16 150
+prop crate 40.6 26.4
+prop crate 39.4 26.6 20
+prop crate 40.4 25.2 40
+prop speaker 9.2 26.4 90
+prop cord 20 21
+prop table 24 21.6
+prop shelf 41.2 7 -90
+prop screen 38.4 4.5
+prop desk 40.6 13.6 -90
+npc director director 25.6 19.6 180 | Аделина Рейн
+obj pv_reel filmcam 38.4 9.6 180 | Проектор
+obj pv_set couch 31.4 11.4 180 | Кресло с именем
+obj s_pavilion1 cabinet 9 23 90 | Шкаф с костюмами
+obj s_pavilion2 crate 36.4 14.6 | Ящик с плёнкой
+obj s_pavilion3 barrel 33.4 26.6 | Бочка с бутафорской кровью
+obj s_pavilion4 crate 45.6 30 20 | Ящик у ворот
+foe set patron 37 20 270 37 26
+foe set patron 14 21 90 30 24
+foe set patron 40 11 270
+light 14 3.6 29.4 .8 .6 .35 6 1
+light 34 3.6 29.4 .8 .6 .35 6
+light 14 3.4 10 .45 .6 1 8
+light 28 3.4 10 1 .3 .25 8
+light 28 2.6 18 1 .85 .6 8 1
+light 38.4 2.4 8 .8 .85 1 6 1
+light 38 2.6 22 1 .75 .45 7
+light 12 2.6 23 1 .75 .45 7

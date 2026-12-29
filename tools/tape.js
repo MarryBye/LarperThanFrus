@@ -1,0 +1,18 @@
+// node tools/tape.js <folder with 44.1 or 48 kHz stereo wav files> : packs music for the mixer of the mod. 22 kHz stereo, 4 bits a sample (IMA ADPCM, left in the low half of a byte), even loudness, soft ends for the loop
+const fs = require('fs'), path = require('path'), dir = process.argv[2], to = path.join(__dirname, '../src/main/resources/assets/wodtabletop/music'); fs.mkdirSync(to, { recursive: true });
+const STEP = [7]; for (const x of [8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767]) STEP.push(x);
+const TURN = [-1, -1, -1, -1, 2, 4, 6, 8], N = 48, Q = 441; // cut at 10.4 kHz before most samples go
+const fir = rate => Array.from({ length: Q }, (_, k) => { const l = new Float64Array(N); let sum = 0; for (let i = 0; i < N; i++) { const x = i - N / 2 + 1 - k / Q, c = 10400 / rate * 2; sum += l[i] = (Math.abs(x) > 1e-9 ? Math.sin(Math.PI * x * c) / (Math.PI * x) : c) * (0.54 + 0.46 * Math.cos(Math.PI * Math.max(-1, Math.min(1, x / (N / 2))))); } return l.map(v => v / sum); });
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.wav'))) {
+  const b = fs.readFileSync(path.join(dir, f)); let p = 12, rate = 0, ch = 0; while (b.toString('latin1', p, p + 4) !== 'data') { if (b.toString('latin1', p, p + 4) === 'fmt ') { ch = b.readUInt16LE(p + 10); rate = b.readUInt32LE(p + 12); if (b.readUInt16LE(p + 22) !== 16) throw new Error(f + ' is not 16 bit'); } p += 8 + b.readUInt32LE(p + 4); }
+  if (rate !== 44100 && rate !== 48000 || ch !== 2) throw new Error(f + ' ' + rate + ' ' + ch); const R = rate / 22050, FIR = fir(rate); p += 8;
+  const all = (b.length - p) >> 2, x = new Int16Array(b.buffer.slice(b.byteOffset + p, b.byteOffset + p + all * 4)); let from = 0, end = all - 1; const loud = i => Math.abs(x[i * 2]) + Math.abs(x[i * 2 + 1]) > 160; while (from < end && !loud(from)) from++; while (end > from && !loud(end)) end--;
+  const n = Math.floor((end - from) / R), o = [new Float64Array(n), new Float64Array(n)]; let e = 0;
+  for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) { let v = 0; const w = from + i * R + 1e-7, w0 = Math.floor(w), l = FIR[Math.floor((w - w0) * Q)]; for (let k = 0; k < N; k++) { const q = w0 + k - N / 2 + 1; if (q >= 0 && q < all) v += x[q * 2 + c] * l[k]; } o[c][i] = v; e += o[c][i] ** 2; }
+  const g = 4200 / Math.sqrt(e / n / 2), F = 22050 * 0.05, T = 22050 * 1.2, out = Buffer.alloc(n), st = [[0, 0], [0, 0]]; let err = 0, pow = 0;
+  for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) {
+    const want = 30000 * Math.tanh(o[c][i] * g * Math.min(1, i / F, (n - i) / T) / 30000), s = st[c], step = STEP[s[1]]; let d = want - s[0], q = 0; if (d < 0) { q = 8; d = -d; }
+    q |= Math.min(7, Math.floor(d * 4 / step)); const v = (step >> 3) + (q & 4 ? step : 0) + (q & 2 ? step >> 1 : 0) + (q & 1 ? step >> 2 : 0); s[0] = Math.max(-32768, Math.min(32767, s[0] + (q & 8 ? -v : v))); s[1] = Math.max(0, Math.min(88, s[1] + TURN[q & 7])); out[i] |= q << (c * 4); err += (want - s[0]) ** 2; pow += want ** 2;
+  }
+  fs.writeFileSync(path.join(to, f.replace('.wav', '.tape')), out); console.log(f, (n / 22050).toFixed(0) + ' s', (n / 1e6).toFixed(1) + ' MB', 'gain ' + g.toFixed(2), 'noise ' + (10 * Math.log10(err / pow)).toFixed(0) + ' dB');
+}

@@ -1,0 +1,1 @@
+{ "required": true, "minVersion": "0.8.5", "package": "com.larper.wod.mixins", "refmap": "mixins.wodtabletop.refmap.json", "target": "@env(DEFAULT)", "compatibilityLevel": "JAVA_8", "mixins": ["MixinEventBus", "MixinEntityPlayerMP"], "client": ["MixinEntityRenderer", "MixinEntityClientPlayerMP", "MixinGuiAchievement"], "injectors": { "defaultRequire": 1 } }

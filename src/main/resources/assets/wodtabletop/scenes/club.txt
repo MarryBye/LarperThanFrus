@@ -1,0 +1,110 @@
+size 46 40
+spawn 9 31
+rain
+fog .07 .05 .11 11 25
+ambient .2 .19 .3
+moon .2 .24 .4
+floor asphalt 0 28 46 40
+floor sidewalk 0 26 46 28
+floor asphalt 36 2 46 26
+floor club 10 10 36 26
+floor concrete 4 4 10 26
+floor concrete 10 4 16 10
+ramp carpet 16 4 22 10 0 2.5 x
+floor carpet 22 4 36 10 2.5
+# outer walls
+wall brick 4 26 19.25 26 5
+wall brick 20.75 26 36 26 5
+wall brick 4 4 4 26 5
+wall brick 4 4 36 4 5
+wall brick 36 4 36 13.25 5
+wall brick 36 14.75 36 26 5
+wall brick 46 2 46 28 5
+wall brick 36 2 46 2 5
+wall plaster 10 10 10 17.25 3
+wall plaster 10 18.75 10 26 3
+wall plaster 10 10 22 10 3
+wall velvet 22 10 36 10 3.4
+door club_front wood 20 26 x | Вход в «Кровавый бархат»
+door club_back metal 36 14 z | Чёрный ход
+door club_staff metal 10 18 z | Служебная дверь
+# street
+prop lamp 3 28.6
+prop lamp 25 28.6
+prop lamp 43 28.6
+prop car 14 36 90
+prop car 30 36.6 90
+prop dumpster 45 20 90
+prop crate 37.2 20
+prop crate 37.4 21.2 20
+prop hydrant 29 27.4
+prop phonebooth 33 27.2
+prop sign_velvet 20 26.3 0
+prop puddle 12 32
+prop puddle 26 33 40
+prop puddle 41 14
+exit exit_club car 5 35.5 90 | Машина котерии
+obj bin_club dumpster 38 6 90 | Мусорный бак
+stash stash_club crate 44.6 4 | Ящик с двойным дном
+# hall
+box bar 29 13 30 23 1.1
+prop bottles 34.9 18 -90
+prop barstool 28.2 15
+prop barstool 28.2 18
+prop barstool 28.2 21
+prop dj 16 11.2
+prop speaker 13.6 11
+prop speaker 18.4 11
+prop dance 17 17
+prop couch 12 24.6 180
+prop couch 24 24.6 180
+prop table 12 22.8
+prop table 24 22.8
+prop pillar 23 13
+prop pillar 23 21
+# corridor and vip
+prop crate 5 24.8
+prop barrel 5 23.4
+prop desk 6 6
+prop couch 29 4.9
+prop table 29 6.6
+prop couch 33 9.2 180
+prop candles 23 5
+obj guard_note monitor 6 5.4 | Монитор охраны
+obj vip_safe safe 35 5 -90 | Сейф
+npc lyova starved 30.5 37.4 20 | Лёва
+npc rocks rocks 31.6 18 -90 | Рокс
+npc fedor bouncer 18 27 0 | Фёдор
+npc laura lady 31 7.4 180 | Лаура
+npc dancer1 dancer 15.5 16 40 | Девушка в неоне
+npc dancer2 punk 18.5 18 200 | Парень с ирокезом
+npc dancer3 dancer 17 19.6 120 | Незнакомка
+npc rnd1_photo photo 11 29.4 90 | Пьяный фотограф
+npc rnd2_scout scout 40 30 200 | Разведчица Анархов
+foe corridor guard 7 14 0 7 23
+foe corridor guard 13 7 90 6 8
+light 20 3.4 27.2 1 .1 .25 8
+light 3 3.6 28.6 .8 .6 .35 6
+light 25 3.6 28.6 .8 .6 .35 6
+light 43 3.6 28.6 .8 .6 .35 6 1
+light 17 3 17 .9 .1 .5 7 2
+light 33 2.4 18 .9 .5 .15 6
+light 7 2.6 14 .7 .8 .6 6 1
+light 11 2.6 7 .7 .8 .6 5
+light 29 4.8 7 1 .25 .2 6
+light 40 3 10 .3 .7 .45 6 1
+light 24 2.4 24 .5 .1 .8 5
+# containers with something else every evening, other places for the known things
+obj s_club1 crate 8.6 22 | Коробки с афишами
+obj s_club2 cabinet 14.6 4.8 | Шкаф персонала
+obj s_club3 dumpster 44.8 24 90 | Контейнер во дворе
+obj s_club4 crate 22 38.4 15 | Ящик на обочине
+obj s_club5 cabinet 24.4 4.9 | Витрина ложи
+obj s_club6 barrel 37.3 9.6 | Бочка
+alt stash_club 37.4 24.6
+alt stash_club 6 28.8
+alt guard_note 9 12.6 -90
+alt bin_club 41 3.2
+alt laura 26 7.4 180
+alt rnd1_photo 39 28.8 200
+alt rnd2_scout 41 8 180

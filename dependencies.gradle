@@ -1,0 +1,9 @@
+// Minecraft 1.7.10, Forge 10.13.4.1614, UniMixins 0.3.2 and nothing else.
+dependencies {
+    runtimeOnlyNonPublishable("com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.3.2:dev")
+}
+
+// the build script brings an older UniMixins for running; only one may be in the game
+["runtimeClasspath", "runtimeOnlyNonPublishable"].each { n ->
+    configurations.matching { it.name == n }.configureEach { exclude group: "io.github.legacymoddingmc", module: "unimixins" }
+}

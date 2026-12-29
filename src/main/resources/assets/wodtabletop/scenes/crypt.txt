@@ -1,0 +1,64 @@
+# below the wine cellar of the Prince: barrels, a gate, a hall with a chained sarcophagus
+size 40 46
+spawn 20 41
+fog .04 .02 .03 9 22
+ambient .2 .16 .18
+moon .12 .1 .16
+floor stone 12 26 28 44
+floor stone 16 20 24 26
+floor stone 8 3 32 20
+floor carpet 18 5 22 26 .01
+wall stone 12 44 28 44 4
+wall stone 12 26 12 44 4
+wall stone 28 26 28 44 4
+wall stone 12 26 16 26 4
+wall stone 24 26 28 26 4
+wall stone 16 20 16 26 4
+wall stone 24 20 24 26 4
+wall stone 8 20 16 20 5
+wall stone 24 20 32 20 5
+wall stone 16 23 19.25 23 4
+wall stone 20.75 23 24 23 4
+wall gothic 8 3 32 3 5
+wall stone 8 3 8 20 5
+wall stone 32 3 32 20 5
+door cr_gate metal 20 23 x | Решётка
+exit exit_crypt trapdoor 24.6 42 | Ступени наверх
+prop barrel 13 30
+prop barrel 13 31.2
+prop barrel 13 32.4
+prop barrel 13 36
+prop barrel 13 37.2
+prop winerack 27.4 31 -90
+prop winerack 27.4 34 -90
+prop winerack 15 26.6
+prop candles 17.2 25
+prop candles 22.8 25
+prop pillar 12 8
+prop pillar 12 15
+prop pillar 28 8
+prop pillar 28 15
+prop statue 10 5 0
+prop statue 30 5 0
+prop candles 16.6 8
+prop candles 23.4 8
+prop candles 16.6 12
+prop candles 23.4 12
+prop tomb 9.6 11 90
+prop tomb 30.4 11 270
+prop rubble 30 18
+obj cr_tomb sarcophagus 20 8 | Саркофаг
+obj cr_wine winerack 27.4 38 -90 | Стеллаж 1911 года
+obj cr_wall bench 9 17.4 90 | Исцарапанная стена
+obj s_crypt1 crate 13.2 42.6 | Ящик с соломой
+obj s_crypt2 barrel 26.8 28 | Бочка без клейма
+obj s_crypt3 cabinet 31.4 15 -90 | Ризница
+foe wards elders 14 16 180 14 6
+foe wards elders 26 16 180 26 6
+foe wards ratghoul 20 34 0 20 28
+light 20 3 38 1 .6 .3 8 4
+light 20 3 30 1 .5 .25 7 4
+light 20 2.6 24.6 1 .5 .2 6 4
+light 20 3.4 8 1 .15 .1 9 3
+light 12 3 12 .9 .45 .25 7 4
+light 28 3 12 .9 .45 .25 7 4

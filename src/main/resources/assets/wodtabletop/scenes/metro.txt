@@ -1,0 +1,102 @@
+size 56 36
+spawn 4 17
+fog .04 .07 .06 9 22
+ambient .17 .2 .19
+moon .14 .18 .2
+floor asphalt 0 10 10 24
+ramp stairs 10 14 18 20 0 -3 x
+floor metro 18 10 52 24 -3
+floor gravel 18 4 52 10 -3.5
+floor concrete 38 24 42 32 -3
+floor concrete 20 28 38 32 -3
+floor tile 8 25 20 34 -3
+wall brick 0 10 10 10 3
+wall brick 0 24 10 24 3
+wall tilewall 10 14 18 14 5 -3
+wall tilewall 10 20 18 20 5 -3
+wall tilewall 18 4 18 14 4 -3.5
+wall tilewall 18 20 18 24 4 -3
+wall tilewall 18 4 52 4 4 -3.5
+wall tilewall 52 4 52 24 4 -3.5
+wall tilewall 18 24 39.25 24 4 -3
+wall tilewall 40.75 24 52 24 4 -3
+wall concrete 42 24 42 32 3 -3
+wall concrete 20 32 42 32 3 -3
+wall concrete 20 28 38 28 3 -3
+wall concrete 38 24 38 28 3 -3
+wall concrete 20 25 20 29.25 3 -3
+wall concrete 20 30.75 20 34 3 -3
+wall concrete 8 25 20 25 3 -3
+wall concrete 8 34 20 34 3 -3
+wall concrete 8 25 8 34 3 -3
+door metro_tech metal 40 24 x | Техническая дверь
+door metro_server metal 20 30 z | Логово брокера
+exit exit_metro car 3 21.5 90 | Машина котерии
+prop sign_metro 10 13.6 90
+prop lamp 8 11.2
+prop bush 2 11.5
+prop bush 9 22.8
+prop vine 14 14.2 0 1 -1
+prop wagon 36 7 90
+prop pillar 24 13
+prop pillar 32 13
+prop pillar 40 13
+prop pillar 48 13
+prop pillar 24 20
+prop pillar 32 20
+prop pillar 48 20
+prop bench 28 22.6
+prop bench 36 22.6
+prop rubble 46 21 30
+prop rubble 21 8 60
+prop crate 50.4 22.6
+prop barrel 50.6 12
+prop barrel 40.9 27
+prop pipes 30 28.3
+prop pipes 24 28.3
+prop pipes 35 28.3
+prop server 9 26
+prop server 10.2 26
+prop server 11.4 26
+prop desk 12 30 90
+prop couch 17 33.2 180
+prop candles 9 33
+obj metro_wagon crate 46.6 8 | Чемодан у вагона
+obj metro_wall graffiti 27 23.8 180 | Знаки на стене
+stash stash_metro crate 41 31 | Ниша за трубами
+trap trap_m1 trap 34 30 | Растяжка
+trap trap_m2 trap 26 29.6 | Растяжка
+trap trap_m3 trap 30 11 | Прогнивший настил
+npc kira kira 30.5 10.4 160 | Кира Калимари
+npc gleb starved 14 29.4 90 | Глеб
+npc broker nosferatu 11 30 90 | Крысолов
+npc rnd1_child nosferatu 25 17 200 | Слепая Агата
+npc rnd2_courier scout 45 16 250 | Курьер Анархов
+foe rats ratghoul 44 18 200 30 18
+foe rats ratghoul 28 9 90 20 6
+foe rats ratghoul 38 16 270 48 17
+light 8 3.6 11.2 .7 .6 .4 6 1
+light 14 1 17 .3 .5 .4 6
+light 26 .4 17 .5 .8 .6 7 1
+light 44 .4 17 .5 .8 .6 7
+light 36 -1 7 .9 .2 .1 5 1
+light 40 -.6 28 .8 .5 .2 5
+light 28 -.6 30 .5 .7 .4 5 1
+light 12 -1 29 .2 .9 .5 6
+obj s_metro1 crate 20 23 | Ящик с инструментом
+obj s_metro2 barrel 50.6 5.6 | Ржавая бочка
+obj s_metro3 cabinet 14.6 26 | Архив Крысолова
+obj s_metro4 crate 14 33.2 | Коробка с крысиными метками
+obj s_metro5 barrel 1.4 13.6 | Бочка у входа
+obj s_metro6 crate 44 5.4 20 | Багаж на путях
+obj hatch_metro hole 22 16 | Влажная дыра
+alt hatch_metro 48 18
+alt stash_metro 22.5 31.2
+alt stash_metro 48.6 5.4
+alt metro_wagon 26 7
+alt metro_wall 45 23.8 180
+alt trap_m1 23 30
+alt trap_m2 31 30
+alt trap_m3 43 11
+alt rnd1_child 34 21 200
+alt rnd2_courier 22 18 90

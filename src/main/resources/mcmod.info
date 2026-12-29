@@ -1,0 +1,1 @@
+{ "modListVersion": 2, "modList": [{ "modid": "${modId}", "name": "${modName}", "description": "Мир Тьмы: До рассвета. Настольная кампания для всего сервера: /wod start", "version": "${modVersion}", "mcversion": "${minecraftVersion}", "authorList": ["Larper"], "requiredMods": [], "dependencies": [], "dependants": [], "useDependencyInformation": false }] }
