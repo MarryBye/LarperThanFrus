@@ -54,3 +54,6 @@
 
 # The soundtrack of the mod
 *.tape                  binary
+
+# Voices
+*.wav                   binary
