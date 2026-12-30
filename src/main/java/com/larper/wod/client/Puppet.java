@@ -24,6 +24,44 @@ final class Puppet {
     /** Seconds since the flight and the bleeding began. */
     float rise, bleed;
 
+    private String read, bare = ",";
+
+    /** What he wears without the parts of the weapons, a comma before every word. */
+    String plain() {
+        if (read != look) bare = "," + (read = look).replaceAll("\\+[a-z+]+", "") + ",";
+        return bare;
+    }
+
+    /** The weapon with what is fixed to it. */
+    String rig(String weapon) {
+        int i = ("," + look).indexOf("," + weapon + "+");
+        return weapon.isEmpty() || i < 0 ? weapon : look.substring(i)
+            .split("[.,]")[0];
+    }
+
+    /** How sure he is that somebody is there, per cent. */
+    int notice;
+    /** Weapons hang on the back and the belt while there is no fight; at stowAt the hand has gone for them. */
+    boolean stowed, wants;
+    float stowAt = -99;
+
+    boolean chief() {
+        return (flags & 32768) != 0;
+    }
+
+    static final float STOW = 0.55F;
+
+    /** Takes the weapon in the hands or puts it away; a blow does not wait. */
+    void arm(boolean fight, float t) {
+        boolean strikes = (anim.equals("attack") || anim.equals("shoot") || anim.equals("slam")) && t - animStart < 4;
+        boolean away = !fight && !strikes && !beast();
+        if (away != wants) {
+            wants = away;
+            stowAt = t;
+        }
+        if (stowed != wants && (t - stowAt > STOW / 2 || strikes)) stowed = wants;
+    }
+
     boolean beast() {
         return (flags & 512) != 0;
     }

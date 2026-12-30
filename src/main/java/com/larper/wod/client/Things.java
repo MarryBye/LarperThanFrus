@@ -22,13 +22,46 @@ final class Things {
     }
 
     static {
+        // what is fixed to weapons
+        part("bottle", 1.6F, .18, 0);
+        part("silencer", 1.6F, .2, 0);
+        part("brake", 2.6F, .09, 0);
+        part("choke", 2.8F, .07, 0);
+        part("laser", 2.8F, 0, .06);
+        part("redsight", 2.7F, 0, .08);
+        part("scope", 1.5F, 0, .09);
+        part("longmag", 1.6F, 0, -.22);
+        part("drum", 1.2F, 0, -.28);
+        part("saddle", 1.9F, 0, 0);
+        part("quiver", 2, 0, -.08);
+        part("foldstock", 1.6F, -.24, -.03);
+        part("pad", 2.6F, -.05, 0);
+        part("foregrip", 2.2F, 0, -.16);
+        part("pearl", 2.3F, 0, -.01);
+        StringBuilder nails = new StringBuilder("metal 8a5a40 0 -.3 0 .01 .01 .01");
+        for (int i = 0; i < 9; i++) nails.append(String.format(java.util.Locale.ROOT, ";@ %d 0 %d;metal %s %.2f %.2f %.2f .035 .62 .035 .01 .01;@ %d 0 %d;metal a8a49c %.2f %.2f %.2f .1 .025 .1", i * 7 - 28, i * 41 % 150 - 75, i % 3 == 0 ? "8a5a40" : "a8a49c", i % 3 * .16 - .16, i / 3 * .16 - .3, i % 2 * .12 - .06, i * 7 - 28, i * 41 % 150 - 75, i % 3 * .16 - .16, i / 3 * .16 - .3, i % 2 * .12 - .06));
+        a("nails", 0, 10, 0, 1, nails.toString());
+        a("wire", 20, 28, 0, 1.15F, Rigs.coil());
+        a("cog", -25, 12, 10, 1.05F, Rigs.sprocket());
+        a("studs", -20, 14, 0, 1.1F, "metal 6a6a72 0 -.3 0 .9 .1 .2;metal 8a5a40 -.3 -.2 0 .18 .05 .16;metal 8a5a40 0 -.2 0 .18 .05 .16;metal 8a5a40 .3 -.2 0 .18 .05 .16;@ 0 0 6;metal b0b4bc -.3 -.17 0 .13 .5 .13 .01 .01;@ 0 0 -3;metal b0b4bc 0 -.17 0 .13 .56 .13 .01 .01;@ 0 0 -8;metal b0b4bc .3 -.17 0 .13 .48 .13 .01 .01");
+        a("whet", -25, 24, 14, 1.15F, "stone 80828a 0 -.1 0 .95 .2 .3 .9 .26;stone 9a9ca4 0 .1 0 .6 .012 .2;cloth 5a4a3a -.34 -.12 0 .24 .24 .33");
+        a("saw", -20, 12, 24, 1.05F, teeth());
+        a("silver", -25, 18, 20, 1.1F, "white c8ccd8 0 -.06 0 1 .06 .2 .96 .16;white ffffff 0 .05 0 1 .16 .03 .98 .006;white 8a8e9c -.3 .0 .1 .12 .012 .01;white 8a8e9c -.36 -.04 .1 .012 .09 .01;white 8a8e9c -.24 -.04 .1 .012 .09 .01;white 8a8e9c -.3 .04 .1 .12 .012 .01");
+        a("tape", -30, 24, 0, 1.15F, "@ 90 0 0;o cloth 2a5ad0 0 0 -.12 .42 .42 .24 18;@ 90 0 0;o white b8a07a 0 0 .121 .24 .24 .004 16;@ 90 0 0;o white 14100e 0 0 .126 .2 .2 .004 16;@ 90 0 0;o white b8a07a 0 0 -.13 .24 .24 .004 16;@ 0 0 -72;cloth 2a5ad0 .2 -.4 0 .02 .42 .24");
+        a("braid", -20, 24, 0, 1.1F, cord());
         a("bat", 25, 12, -42, 1, "leather 2a1c18 0 -.62 0 .07 .26 .07;wood 8a6a46 0 -.36 0 .07 .4 .07 .13 .13;wood 9a7850 0 .04 0 .13 .5 .13 .15 .15;wood 7a5c3c 0 .54 0 .15 .05 .15 .09 .09;metal 6a6460 0 .2 0 .15 .03 .15;metal 6a6460 0 .38 0 .16 .03 .16;white 5a0c10 .03 .42 .07 .07 .12 .012;white 14100e 0 -.66 0 .1 .05 .1");
         a("blade", 25, 10, -42, 1.15F, "leather 2a1a14 0 -.52 0 .09 .34 .06 .08 .05;white 8a7848 0 -.18 0 .2 .04 .08;white 8e96a4 0 -.14 0 .12 .46 .025 .09 .018;white a8b0bc .02 .32 0 .09 .2 .018 .008 .004;white 560a0e -.01 .16 0 .1 .1 .03 .05 .024;white 8a7848 0 -.56 0 .1 .05 .07");
         a("katana", 25, 10, -42, .95F, "leather 4a1018 0 -.72 0 .065 .34 .055;white 8a7038 0 -.38 0 .19 .03 .15;white 9098a8 0 -.35 0 .06 .6 .02 .055 .018;@ 0 0 -5;white b0b8c4 0 .24 0 .055 .5 .018 .012 .006;white 1a1416 0 -.66 0 .07 .03 .06;white 1a1416 0 -.54 0 .07 .03 .06;white 5a0a10 .01 .02 0 .062 .14 .024");
         a("axe", 25, 10, -40, 1, "wood 7a5a3c 0 -.66 0 .075 .7 .06 .07 .055;wood 7a5a3c 0 .04 0 .07 .46 .055;metal 5a5a62 .02 .26 0 .16 .24 .1;@ 0 0 -90;white 8e949e .1 .38 0 .24 .16 .08 .4 .012;white 5c0c10 .22 .24 0 .06 .16 .05;leather 2a1a14 0 -.6 0 .09 .2 .075");
+        a("fireaxe", 25, 10, -40, .92F, "wood a01c1c 0 -.72 0 .07 1.1 .06 .065 .055;wood b02020 0 -.74 0 .09 .2 .075;metal 9a1a1a .02 .28 0 .15 .22 .1;@ 0 0 -90;white a8b0ba .1 .4 0 .2 .18 .08 .44 .012;@ 0 0 90;metal 8a8c94 -.06 .39 0 .1 .26 .09 .02 .02;white 5c0c10 .24 .24 0 .05 .14 .05");
+        a("uzi", -28, 12, 8, 1.15F, "metal 2a2a30 .02 .02 0 .56 .2 .13;metal 3e3e46 .36 .08 0 .16 .06 .06;leather 1a1618 -.02 -.3 0 .13 .34 .11;?mag metal 26262c -.02 -.56 0 .1 .3 .08;metal 4a4a52 .04 .22 0 .08 .05 .06;?stock metal 3c3c44 -.34 .04 0 .18 .03 .05;?stock metal 3c3c44 -.42 -.12 0 .03 .2 .08;metal 4a4a52 .14 -.1 0 .14 .025 .04");
+        a("tommy", -28, 12, 8, .8F, "metal 34343c 0 .02 0 .64 .15 .085;metal 4a4a54 .08 .17 0 .05 .045 .03;metal 4a4a54 -.26 .17 0 .06 .05 .05;metal 2a2a30 -.1 -.05 0 .4 .08 .07;@ 0 0 -90;o metal 44444e .3 .105 0 .034 .03 .5 8;@ 0 0 -90;o metal 3a3a42 .34 .105 0 .052 .052 .02 10;@ 0 0 -90;o metal 3a3a42 .39 .105 0 .052 .052 .02 10;@ 0 0 -90;o metal 3a3a42 .44 .105 0 .052 .052 .02 10;@ 0 0 -90;o metal 3a3a42 .49 .105 0 .05 .05 .02 10;?muzzle @ 0 0 -90;?muzzle o metal 2c2c34 .78 .105 0 .044 .044 .1 8;metal 3a3a42 .76 .13 0 .03 .06 .014;@ 0 0 -18;wood 74482a -.31 -.36 0 .1 .34 .08 .12 .075;?grip wood 74482a .44 -.2 0 .1 .24 .075 .12 .078;metal 3a3a42 .4 .05 0 .22 .035 .05;?mag @ 0 0 -90;?mag o metal 3a3a42 .04 -.17 0 .2 .2 .17 12;?mag @ 0 0 -90;?mag o metal 54545e .21 -.17 0 .16 .15 .014 12;?mag @ 0 0 -90;?mag o metal 54545e .026 -.17 0 .15 .16 .014 12;?mag metal 8a7038 .235 -.23 0 .016 .12 .035;metal 34343c -.09 -.16 0 .17 .02 .03;@ 0 0 10;metal 5a5a64 -.1 -.13 0 .022 .09 .02;metal 34343c -.36 0 0 .12 .12 .07;@ 0 0 12;wood 74482a -.61 -.1 0 .5 .16 .075 .46 .07;?stock @ 0 0 12;?stock metal 2a2a30 -.862 -.16 0 .02 .17 .08");
+        a("gas", 22, 8, 0, 1.1F, "o metal 5a6248 0 -.5 0 .2 .2 .74 10;o metal 3e4432 0 -.3 0 .205 .205 .06 10;o white a89838 0 -.1 0 .206 .206 .1 10;o metal 6a6a72 0 .24 0 .13 .09 .12 8;metal 8a8a94 .1 .28 0 .24 .05 .07;@ 0 0 -14;metal 8a8a94 .24 -.12 0 .035 .42 .07;@ 90 0 0;o metal a0a0aa -.16 .3 -.02 .09 .09 .02 8");
+        a("frag", 22, 8, 0, 1.15F, "o metal 3a4430 0 -.42 0 .2 .3 .16 9;o metal 414c36 0 -.26 0 .3 .32 .18 9;o metal 3a4430 0 -.08 0 .32 .28 .16 9;o metal 343e2a 0 .08 0 .28 .14 .12 9;o metal 6a6a72 0 .2 0 .1 .08 .14 8;metal 8a8a94 .08 .3 0 .2 .05 .07;@ 0 0 -20;metal 8a8a94 .26 -.02 0 .035 .36 .07;@ 90 0 0;o metal a0a0aa -.16 .28 -.02 .09 .09 .02 8");
+        a("cash", 24, 26, 0, 1.1F, "bone 6a7a58 0 -.2 0 .9 .06 .44;@ 0 8 0;bone 74845e 0 -.14 0 .9 .06 .44;@ 0 -6 0;bone 687a56 .02 -.08 0 .9 .05 .44;white a8b090 0 -.028 0 .2 .004 .24;bone b0a070 0 -.2 0 .12 .2 .46");
         a("cane", 25, 10, -42, .95F, "white 161216 0 -.72 0 .04 .8 .04 .055 .055;white 161216 0 .08 0 .055 .4 .055;white 8c8c98 0 .48 0 .08 .05 .08;o white a8a8b6 0 .53 0 .05 .1 .07 6;o white a8a8b6 0 .6 0 .1 .04 .08 6;white 700c14 .05 .6 .06 .03 .03 .03;white 700c14 -.05 .6 .06 .03 .03 .03;metal 6a6a72 0 -.76 0 .05 .06 .05");
         a("pistol", -28, 12, 8, 1.2F, "metal 34343c .06 .06 0 .74 .14 .11;metal 26262c .04 -.02 0 .68 .09 .1;@ 0 0 -14;leather 1c1618 -.24 -.42 0 .17 .42 .1 .19 .1;metal 4a4a52 -.04 -.16 0 .2 .025 .04;metal 4a4a52 .06 -.15 0 .025 .14 .04;metal 5a5a62 -.03 -.12 0 .025 .1 .03;white 0a080a .435 .1 0 .01 .06 .05;metal 4a4a54 .38 .2 0 .04 .03 .02;metal 4a4a54 -.27 .2 0 .05 .03 .06;metal 5e5e68 .1 .1 .054 .16 .05 .01");
-        a("smg", -28, 12, 8, 1, "metal 303038 -.02 .02 0 .72 .18 .12;metal 45454e .44 .08 0 .26 .06 .06;leather 1a1618 -.22 -.3 0 .12 .34 .1;metal 26262c .1 -.46 0 .13 .48 .08 .14 .09;metal 3c3c44 -.52 .1 0 .34 .035 .04;metal 3c3c44 -.68 -.1 0 .035 .26 .1;metal 4a4a54 .3 .2 0 .03 .06 .03;metal 4a4a54 -.2 .2 0 .08 .04 .05;leather 1a1618 .28 -.12 0 .07 .16 .08;white 0a080a .575 .09 0 .01 .04 .04");
+        a("smg", -28, 12, 8, 1, "metal 303038 -.02 .02 0 .72 .18 .12;metal 45454e .44 .08 0 .26 .06 .06;leather 1a1618 -.22 -.3 0 .12 .34 .1;?mag metal 26262c .1 -.46 0 .13 .48 .08 .14 .09;?stock metal 3c3c44 -.52 .1 0 .34 .035 .04;?stock metal 3c3c44 -.68 -.1 0 .035 .26 .1;metal 4a4a54 .3 .2 0 .03 .06 .03;metal 4a4a54 -.2 .2 0 .08 .04 .05;?grip leather 1a1618 .28 -.12 0 .07 .16 .08;white 0a080a .575 .09 0 .01 .04 .04");
         a("shotgun", -28, 12, 8, .95F, "metal 3a3a42 .32 .1 0 .76 .06 .065;metal 2c2c34 .3 .02 0 .68 .06 .06;metal 2c2c34 .6 .05 0 .04 .08 .05;wood 5e3c26 .26 -.01 0 .28 .1 .12;metal 34343c -.16 0 0 .28 .16 .1;@ 0 0 14;wood 5e3c26 -.51 -.1 0 .5 .16 .09 .46 .08;metal 4a4a52 -.09 -.08 0 .16 .02 .03;metal 4a4a52 -.02 -.08 0 .02 .09 .03;metal 5a5a62 -.08 -.07 0 .02 .08 .02;white 0a080a .705 .11 0 .01 .04 .045;leather 7a1a18 -.16 .05 .06 .16 .05 .03;metal 8a7838 -.24 .05 .06 .02 .05 .032");
         a("crossbow", -35, 35, 0, .95F, "wood 5a3c28 0 -.05 0 1.1 .1 .1;leather 1c1614 -.3 -.26 0 .1 .24 .08;metal 5e646e .42 -.02 0 .1 .07 .3;@ 0 -35 0;metal 5e646e .3 -.01 .3 .05 .06 .42;@ 0 35 0;metal 5e646e .3 -.01 -.3 .05 .06 .42;@ 0 -57.7 0;white b0a890 .03 .042 .2375 .57 .014 .014;@ 0 57.7 0;white b0a890 .03 .042 -.2375 .57 .014 .014;wood a08058 .24 .05 0 .66 .03 .03;white a8b0bc .6 .05 0 .08 .04 .04;white 7a1218 -.06 .05 0 .1 .05 .07;wood 4a3020 -.6 -.14 0 .2 .22 .09");
         a("mask", 18, 4, 0, 1.15F, "bone c8bcae 0 -.44 0 .24 .22 .1 .5 .16;bone d0c4b6 0 -.22 0 .5 .36 .16 .56 .18;bone c4b8aa 0 .14 0 .56 .26 .18 .38 .1;white 0a0608 -.13 .02 .085 .15 .1 .02 .11 .02;white 0a0608 .13 .02 .085 .15 .1 .02 .11 .02;bone b4a898 0 -.12 .1 .07 .16 .06 .04 .02;white 5a0a10 0 -.25 .075 .24 .035 .02;white 7a0e14 -.14 -.2 .09 .025 .22 .012;white 7a0e14 .16 -.12 .09 .02 .14 .012;white 1c1416 .08 .1 .1 .012 .3 .012 .03 .01");
@@ -61,16 +94,42 @@ final class Things {
         a("dagger", 25, 10, -42, 1.1F, "leather 1c1420 0 -.5 0 .07 .3 .06;metal 8a7038 0 -.2 0 .34 .05 .08;metal 8a7038 0 -.56 0 .1 .07 .09;white 8e96a4 0 -.15 0 .1 .4 .04 .08 .03;white b0b8c4 0 .25 0 .08 .28 .03 .006 .004;white 3a4048 0 -.14 .021 .02 .4 .004;white 560a0e .015 .3 .012 .05 .1 .012");
         a("hammer", 25, 10, -40, 1.05F, "wood 8a6438 0 -.62 0 .075 .8 .06 .065 .055;leather 2a1a14 0 -.62 0 .09 .24 .075;metal 5a5a64 0 .16 0 .14 .16 .13;@ 0 0 -90;metal 6a6a74 .06 .24 0 .12 .16 .12 .17 .17;@ 0 0 78;metal 5a5a64 -.06 .25 0 .1 .28 .12 .02 .1;white 560a0e .2 .18 .06 .05 .06 .04");
         a("machete", 25, 10, -42, 0.98F, "wood 3a281c 0 -.68 0 .09 .3 .06 .08 .05;metal 6a6a72 0 -.6 .032 .03 .03 .004;metal 6a6a72 0 -.46 .032 .03 .03 .004;white 868e9a 0 -.38 0 .11 .56 .022 .17 .018;white 9aa2ae .01 .18 0 .17 .26 .018 .08 .008;white 5a4030 -.03 -.2 .012 .04 .2 .01;white 560a0e .03 .1 .01 .08 .16 .012");
-        a("revolver", -28, 12, 8, 1.15F, "metal 5c5c66 .24 .1 0 .52 .08 .07;metal 4a4a54 .22 .02 0 .4 .06 .05;metal 5c5c66 -.1 -.02 0 .3 .24 .09;@ 0 0 -90;o metal 6e6e7a -.18 .09 0 .115 .115 .2 6;@ 0 0 -24;wood 5a3020 -.3 -.44 0 .13 .44 .1 .15 .09;metal 4a4a54 .02 -.14 0 .16 .02 .03;metal 5a5a62 .01 -.12 0 .02 .1 .03;metal 5c5c66 -.27 .2 0 .05 .09 .03;metal 5c5c66 .47 .18 0 .03 .04 .02;white 0a080a .505 .11 0 .01 .05 .04");
+        a("revolver", -28, 12, 8, 1.1F, "@ 0 0 -90;o metal 62626c .06 .15 0 .046 .04 .46 8;metal 4a4a54 .25 .06 0 .36 .055 .045;metal 5c5c66 .47 .185 0 .05 .05 .016;metal 5c5c66 -.045 .2 0 .33 .045 .06;metal 5c5c66 -.05 -.05 0 .32 .055 .07;metal 5c5c66 .085 -.05 0 .05 .27 .07;metal 5c5c66 -.2 -.05 0 .09 .28 .07;@ 0 0 -90;o metal 74747e -.15 .09 0 .108 .108 .21 8;white 1c1c22 -.03 .085 0 .13 .016 .222;@ 60 0 0;white 1c1c22 -.03 .09 0 .13 .1 .014;@ -60 0 0;white 1c1c22 -.03 .09 0 .13 .1 .014;@ 0 0 -20;wood 6a3824 -.36 -.44 0 .13 .42 .085 .15 .072;@ 0 0 -20;wood 4a2616 -.375 -.48 0 .17 .07 .1;@ 0 0 24;metal 6a6a74 -.235 .19 0 .045 .11 .03;metal 5c5c66 .01 -.18 0 .19 .02 .032;metal 5c5c66 .095 -.175 0 .02 .14 .032;metal 5c5c66 -.075 -.175 0 .02 .14 .032;@ 0 0 10;metal 74747e -.0 -.15 0 .022 .11 .022;white 0a080a .522 .125 0 .006 .05 .05");
         a("sawn", -28, 12, 8, 1.1F, "@ 0 0 -90;o metal 3e3e46 -.02 .12 .045 .05 .05 .6 6;@ 0 0 -90;o metal 3e3e46 -.02 .12 -.045 .05 .05 .6 6;wood 5e3c26 .16 .0 0 .3 .08 .13;metal 4a4a52 -.12 -.02 0 .22 .18 .14;@ 0 0 -28;wood 5e3c26 -.36 -.34 0 .15 .4 .1 .17 .11;metal 4a4a52 -.08 -.13 0 .16 .02 .04;metal 5a5a62 -.18 .16 .03 .06 .06 .03;metal 5a5a62 -.18 .16 -.03 .06 .06 .03;leather 2a1a14 -.4 -.36 0 .18 .05 .13;white 0a080a .585 .1 .045 .01 .05 .05;white 0a080a .585 .1 -.045 .01 .05 .05");
-        a("auto", -28, 12, 8, 0.92F, "metal 2e2e34 .02 .02 0 .56 .15 .1;metal 3a3a42 .06 .17 0 .4 .04 .07;wood 5a3a24 .38 .04 0 .26 .11 .1;metal 3a3a42 .62 .09 0 .3 .035 .035;metal 3a3a42 .4 .17 0 .28 .03 .03;metal 34343c .74 .08 0 .04 .12 .03;wood 5a3a24 -.48 -.08 0 .4 .17 .07 .44 .08;leather 1a1618 -.14 -.24 0 .1 .26 .08;@ 0 0 12;metal 3c3428 .1 -.18 0 .13 .22 .07;@ 0 0 30;metal 3c3428 .17 -.36 0 .12 .22 .065 .13 .07;metal 4a4a54 -.12 .19 0 .06 .05 .05;white 0a080a .775 .1 0 .01 .03 .03");
+        a("auto", -28, 12, 8, 0.92F, "metal 2e2e34 .02 .02 0 .56 .15 .1;metal 3a3a42 .06 .17 0 .4 .04 .07;wood 5a3a24 .38 .04 0 .26 .11 .1;metal 3a3a42 .62 .09 0 .3 .035 .035;metal 3a3a42 .4 .17 0 .28 .03 .03;metal 34343c .74 .08 0 .04 .12 .03;wood 5a3a24 -.48 -.08 0 .4 .17 .07 .44 .08;leather 1a1618 -.14 -.24 0 .1 .26 .08;?mag @ 0 0 12;?mag metal 3c3428 .1 -.18 0 .13 .22 .07;?mag @ 0 0 30;?mag metal 3c3428 .17 -.36 0 .12 .22 .065 .13 .07;metal 4a4a54 -.12 .19 0 .06 .05 .05;white 0a080a .775 .1 0 .01 .03 .03");
         a("sledge", 25, 10, -40, 0.95F, "wood 6e4c2e 0 -.74 0 .08 1.06 .07 .075 .065;leather 1c1614 0 -.72 0 .1 .28 .09;@ 0 0 -90;metal 4c4c56 -.3 .42 0 .24 .6 .22;@ 0 0 -90;metal 5e5e6a -.36 .42 0 .28 .08 .26;@ 0 0 -90;metal 5e5e6a .28 .42 0 .28 .08 .26;white 560a0e .34 .34 .06 .06 .14 .1;metal 3a3a42 0 .53 0 .1 .05 .09");
         a("sword", 25, 10, -42, 0.95F, "leather 3a1016 0 -.68 0 .07 .28 .06;o metal 8a7038 0 -.78 0 .07 .07 .1 6;metal 8a7038 0 -.4 0 .46 .05 .07;metal 6a0c14 0 -.4 .036 .06 .05 .01;white 8e96a6 0 -.35 0 .1 .78 .026 .08 .02;white b0b8c4 0 .43 0 .08 .22 .02 .006 .004;white 4a505c 0 -.34 .014 .024 .6 .004;metal 8a7038 -.23 -.42 0 .05 .09 .08;metal 8a7038 .23 -.42 0 .05 .09 .08");
-        a("rifle", -28, 12, 8, 0.85F, "metal 32323a .06 .04 0 .5 .1 .08;@ 0 0 -90;o metal 3e3e46 .28 .1 0 .03 .025 .5 6;@ 0 0 -90;o metal 26262c .72 .1 0 .05 .05 .2 6;wood 4e3420 .2 -.02 0 .5 .08 .09;@ 0 0 -8;wood 4e3420 -.44 -.14 0 .5 .18 .08 .5 .09;leather 1a1416 -.14 -.18 0 .09 .22 .07;@ 0 0 -90;o metal 26262c -.14 .23 0 .045 .045 .4 8;@ 0 0 -90;o white 3a5a78 .262 .23 0 .04 .04 .006 8;metal 3a3a42 -.04 .14 0 .04 .06 .04;metal 3a3a42 .16 .14 0 .04 .06 .04;white c8bca0 -0.56 -.04 .044 .015 .07 .004;white c8bca0 -0.51 -.04 .044 .015 .07 .004;white c8bca0 -0.46 -.04 .044 .015 .07 .004;white c8bca0 -0.41 -.04 .044 .015 .07 .004;metal 26262c .06 -.1 0 .12 .14 .06");
+        a("rifle", -28, 12, 8, 0.85F, "metal 32323a .06 .04 0 .5 .1 .08;@ 0 0 -90;o metal 3e3e46 .28 .1 0 .03 .025 .5 6;?muzzle @ 0 0 -90;?muzzle o metal 26262c .72 .1 0 .05 .05 .2 6;wood 4e3420 .2 -.02 0 .5 .08 .09;@ 0 0 -8;wood 4e3420 -.44 -.14 0 .5 .18 .08 .5 .09;leather 1a1416 -.14 -.18 0 .09 .22 .07;?sight @ 0 0 -90;?sight o metal 26262c -.14 .23 0 .045 .045 .4 8;?sight @ 0 0 -90;?sight o white 3a5a78 .262 .23 0 .04 .04 .006 8;?sight metal 3a3a42 -.04 .14 0 .04 .06 .04;?sight metal 3a3a42 .16 .14 0 .04 .06 .04;white c8bca0 -0.56 -.04 .044 .015 .07 .004;white c8bca0 -0.51 -.04 .044 .015 .07 .004;white c8bca0 -0.46 -.04 .044 .015 .07 .004;white c8bca0 -0.41 -.04 .044 .015 .07 .004;?mag metal 26262c .06 -.1 0 .12 .14 .06");
         a("dragon", -28, 12, 8, 0.95F, "@ 0 0 -90;o metal 5a2a20 -.02 .12 0 .075 .085 .74 8;metal 34343c .28 0 0 .6 .06 .06;wood 2a1a16 .24 -.03 0 .28 .11 .13;metal 3a3036 -.18 -.02 0 .3 .19 .12;@ 0 0 14;wood 2a1a16 -.52 -.12 0 .5 .17 .09 .46 .08;white b04818 .73 .075 0 .04 .09 .1;white d08030 .75 .095 0 .015 .05 .05;metal 8a7038 -.18 .02 .064 .16 .1 .008;white 6a0c12 -.18 .05 .07 .03 .04 .006;metal 4a4a52 -.1 -.1 0 .16 .02 .04;metal 4a4a52 -.03 -.1 0 .02 .1 .03;metal 5a5a62 -.1 -.09 0 .02 .08 .02;metal 8a7038 0.16 .02 0 .03 .19 .19;metal 8a7038 0.32 .02 0 .03 .19 .19;metal 8a7038 0.48 .02 0 .03 .19 .19");
         a("tome", 24, 14, -6, 1.05F, "bone a89878 .02 -.38 0 .54 .74 .12;leather 34141a 0 -.42 .075 .62 .82 .03;leather 34141a 0 -.42 -.075 .62 .82 .03;leather 260e14 -.3 -.42 0 .04 .82 .18;white 1a0c0e .24 -.44 .076 .16 .2 .034;metal 8a7038 .27 .32 .078 .1 .1 .036;metal 8a7038 .27 -.02 0 .1 .08 .2;@ 0 0 0;white 8a1018 0 -.16 .092 .03 .34 .004;@ 0 0 60;white 8a1018 .14 -.08 .092 .03 .32 .004;@ 0 0 -60;white 8a1018 -.14 -.08 .092 .03 .32 .004");
         a("whistle", 25, 14, -14, 1.1F, "@ 0 0 -90;o bone b8aa8e -.42 .02 0 .06 .1 .6 7;o bone b8aa8e .2 -.12 0 .17 .13 .28 7;white 0a0608 -.06 .084 0 .12 .022 .06;white 0a0608 .2 .16 0 .1 .006 .1;leather 2a1c16 .34 .1 0 .05 .06 .05;@ 0 0 30;leather 2a1c16 .36 .12 0 .02 .4 .02;@ 0 0 -20;leather 2a1c16 .38 .12 0 .02 .42 .02;white 5a0a10 -.24 .02 .08 .02 .06 .01");
         a("locket", 22, 6, 0, 1.1F, "@ 90 0 0;o metal 8a7038 0 -.12 -.05 .32 .32 .1 10;@ 90 0 0;o white 4a1420 0 -.12 .052 .26 .26 .008 10;bone c0b4a4 0 -.26 .06 .1 .12 .012 .17 .012;bone c0b4a4 0 -.14 .06 .17 .1 .012 .1 .012;metal 8a7038 0 .2 0 .07 .08 .05;@ 0 0 26;metal 7a6230 0 .26 0 .018 .42 .018;@ 0 0 -26;metal 7a6230 0 .26 0 .018 .42 .018;white 6a0c14 -.1 -.32 .062 .03 .1 .006");
+        for (int k = 0; k < 6; k++) {
+            for (String[] q : new String[][] {
+                { "jeans", "cloth # -.15 -.62 0 .2 .86 .24 .26 .26;cloth # .15 -.62 0 .2 .86 .24 .26 .26;cloth # 0 .2 0 .56 .24 .28 .5 .26;leather 2a1c14 0 .42 0 .52 .06 .28;white c0a050 0 .35 .15 .03 .03 .01;cloth 8a8a80 -.16 -.2 .125 .12 .14 .01" },
+                { "leathers", "leather # -.15 -.62 0 .2 .86 .24 .26 .26;leather # .15 -.62 0 .2 .86 .24 .26 .26;leather # 0 .2 0 .56 .24 .28 .5 .26;leather 2a1c14 0 .42 0 .52 .06 .28" },
+                { "cargo", "cloth # -.15 -.62 0 .2 .86 .24 .26 .26;cloth # .15 -.62 0 .2 .86 .24 .26 .26;cloth # 0 .2 0 .56 .24 .28 .5 .26;leather 2a1c14 0 .42 0 .52 .06 .28;cloth # -.29 -.14 0 .06 .26 .2;cloth # .29 -.14 0 .06 .26 .2;leather 2a2018 -.32 .06 0 .02 .06 .2;leather 2a2018 .32 .06 0 .02 .06 .2" },
+                { "slacks", "cloth # -.15 -.62 0 .2 .86 .24 .26 .26;cloth # .15 -.62 0 .2 .86 .24 .26 .26;cloth # 0 .2 0 .56 .24 .28 .5 .26;leather 2a1c14 0 .42 0 .52 .06 .28;white 6a6a74 -.15 -.6 .125 .012 .8 .01;white 6a6a74 .15 -.6 .125 .012 .8 .01" },
+                { "greaves", "cloth # -.15 -.62 0 .2 .86 .24 .26 .26;cloth # .15 -.62 0 .2 .86 .24 .26 .26;cloth # 0 .2 0 .56 .24 .28 .5 .26;leather 2a1c14 0 .42 0 .52 .06 .28;metal 5a5e58 -.15 -.2 .14 .24 .24 .08 .2 .06;metal 5a5e58 .15 -.2 .14 .24 .24 .08 .2 .06;metal 4a4e48 -.15 -.56 .12 .18 .32 .06 .2 .06;metal 4a4e48 .15 -.56 .12 .18 .32 .06 .2 .06" },
+                { "boots", "leather # -.1 -.3 0 .3 0.72 .28 .28 .26;leather # .1 -.36 0 .7 .2 .28 .5 .22;leather 14100e .1 -.4 0 .72 .05 .3;white a8a090 -.02 -.04 .145 .16 .02 .01;white a8a090 -.02 .08 .145 .16 .02 .01;white a8a090 -.02 .2 .145 .16 .02 .01" },
+                { "sneakers", "cloth # -.1 -.3 0 .3 0.4 .28 .28 .26;cloth # .1 -.36 0 .7 .2 .28 .5 .22;leather 14100e .1 -.4 0 .72 .05 .3;white d8d4c8 .1 -.42 0 .74 .09 .31;white b02020 .06 -.1 .13 .2 .03 .01;white e8e8e0 .1 -.18 .14 .2 .03 .01" },
+                { "oxfords", "leather # -.1 -.3 0 .3 0.3 .28 .28 .26;leather # .1 -.36 0 .7 .2 .28 .5 .22;leather 14100e .1 -.4 0 .72 .05 .3;white 8a8a94 .3 -.18 .06 .16 .01 .08" },
+                { "cossacks", "leather # -.1 -.3 0 .3 0.8 .28 .28 .26;leather # .1 -.36 0 .7 .2 .28 .5 .22;leather 14100e .1 -.4 0 .72 .05 .3;leather 2a1a10 -.2 -.46 0 .16 .12 .2;leather # .46 -.36 0 .24 .1 .2 .06 .08;white b0a070 -.1 .3 .14 .16 .02 .01" },
+                { "waders", "leather # -.1 -.3 0 .3 0.95 .28 .28 .26;leather # .1 -.36 0 .7 .2 .28 .5 .22;leather 14100e .1 -.4 0 .72 .05 .3;leather 5a4a30 .1 -.4 0 .74 .1 .31;leather 14100e -.1 .6 0 .33 .05 .3" } })
+                a(q[0] + (k == 0 ? "" : "." + k), java.util.Arrays.asList(Models.FEET)
+                    .contains(q[0]) ? -25 : 20, 8, 0, 1.05F, q[1].replace("#", String.format("%06x", Models.cloth(q[0], k))));
+        }
+        a("signet", 30, 18, 0, 1.2F, ring() + "metal 9a9aa4 0 .24 0 .24 .12 .22 .32 .28;white 3a3a44 0 .361 0 .2 .008 .16;white c8c8d0 -.02 .37 0 .05 .008 .1");
+        a("bonering", 30, 18, 0, 1.2F, ring().replace("7a5e2a", "b0a080")
+            .replace("8a6c34", "c8b894") + "bone c8b894 0 .26 0 .14 .1 .16 .1 .1");
+        a("wedding", 30, 18, 0, 1.2F, ring());
+        a("nut", 30, 24, 0, 1.2F, "@ 90 0 0;o metal 6a6a74 0 0 -.12 .4 .4 .24 6;@ 90 0 0;o white 0c0a0c 0 0 .122 .24 .24 .01 10;@ 90 0 0;o metal 80808a 0 0 .11 .33 .33 .012 6");
+        a("dogtags", 20, 6, 0, 1.1F, beads().replace("4a2a1c", "8a8a94")
+            .replace("8a7038", "8a8a94") + "metal a0a4ac -.08 -.6 0 .24 .4 .03 .24 .03;metal b0b4bc .1 -.56 .04 .24 .4 .03;white 4a4a52 .1 -.3 .057 .16 .02 .004;white 4a4a52 .1 -.38 .057 .16 .02 .004");
+        a("fang", 20, 6, 0, 1.1F, beads().replace("4a2a1c", "2a1c16")
+            .replace("8a7038", "2a1c16") + "leather 3a2a20 0 -.26 0 .12 .1 .12;@ 180 0 0;bone d8ccb0 0 -.26 0 .14 .4 .12 .02 .02");
+        a("eye", 20, 6, 0, 1.1F, beads().replace("4a2a1c", "8a8a94")
+            .replace("8a7038", "8a8a94") + "white d8d8d4 0 -.6 0 .24 .18 .24 .34 .34;white d8d8d4 0 -.42 0 .34 .18 .34 .22 .22;white 2060a0 0 -.5 .168 .16 .16 .012;white 08080c 0 -.46 .176 .07 .08 .01");
         for (String s : Models.HEAD) for (int k = 0; k < 6; k++) a(k == 0 ? s : s + "." + k, 24, 8, 0, s.equals("shades") ? 5 : 2.5F, "");
         for (String s : Models.BODY) for (int k = 0; k < 6; k++) a(k == 0 ? s : s + "." + k, s.equals("pack") ? 200 : 20, 6, 0, s.equals("chain") ? 2.9F : 1.5F, "");
         for (String s : new String[] { "coat", "jacket", "hat" }) for (int k = 1; k < 6; k++) {
@@ -95,6 +154,40 @@ final class Things {
         return b.toString();
     }
 
+    /** A part of a gun looks alone as it does on the gun. */
+    private static void part(String id, float size, double x, double y) {
+        a(id, -28, 12, 8, size, Rigs.alone(id, x, y));
+    }
+
+    private static String teeth() {
+        StringBuilder b = new StringBuilder("metal 8a8078 0 .0 0 1.1 .16 .03;metal d0b060 -.44 .06 0 .05 .05 .05;metal d0b060 .44 .06 0 .05 .05 .05;white 7a3a28 .1 .05 0 .3 .06 .034");
+        for (int i = 0; i < 13; i++) b.append(String.format(java.util.Locale.ROOT, ";@ 0 0 190;metal b8bcc4 %.3f .02 0 .085 .13 .026 .008 .012", i * .084 - .5));
+        return b.toString();
+    }
+
+    private static String cord() {
+        StringBuilder b = new StringBuilder();
+        for (int k = 0; k < 3; k++) for (int i = 0; i < 16; i++) {
+            double a = Math.PI * i / 8, r = .4 - k * .07;
+            b.append(String.format(java.util.Locale.ROOT, "@ 0 0 %.1f;leather %s %.3f %.3f %.3f .07 %.3f .07;", Math.toDegrees(a) + 11, (i + k) % 2 == 0 ? "1c161c" : "6a5030", Math.cos(a) * r, Math.sin(a) * r, k * .07 - .07, r * .42));
+        }
+        return b + "@ 0 0 30;leather 1c161c .3 -.55 .1 .06 .3 .06;leather 6a5030 .3 -.62 .1 .1 .1 .1";
+    }
+
+    /** Makes the picture of a weapon with everything that is fixed to it. */
+    private static boolean known(String id) {
+        if (VIEW.containsKey(id)) return true;
+        int k = id.indexOf('+');
+        if (k < 0 || !VIEW.containsKey(id.substring(0, k))) return false;
+        String base = id.substring(0, k);
+        float[] v = VIEW.get(base)
+            .clone();
+        if (id.matches(".*\\+(silencer|bottle|foldstock|drum|longmag).*")) v[3] *= 0.84F;
+        ART.put(id, Rigs.art(id, ART.get(base)));
+        VIEW.put(id, v);
+        return true;
+    }
+
     private static String thorns() {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < 14; i++) {
@@ -117,7 +210,7 @@ final class Things {
 
     static java.util.Set<String> all() {
         java.util.Set<String> l = new java.util.HashSet<>(ART.keySet());
-        l.removeIf(s -> s.contains("."));
+        l.removeIf(s -> s.contains(".") || s.contains("+"));
         return l;
     }
 
@@ -139,6 +232,18 @@ final class Things {
             .split(";")) {
             String[] p = s.trim()
                 .split(" ");
+            if (p[0].startsWith("?")) p = java.util.Arrays.copyOfRange(p, 1, p.length);
+            if (p[0].equals("[")) { // a part in a place of its own
+                glPushMatrix();
+                glTranslatef(Float.parseFloat(p[1]), Float.parseFloat(p[2]), 0);
+                glRotatef(Float.parseFloat(p[3]), 0, 0, 1);
+                glScalef(Float.parseFloat(p[4]), Float.parseFloat(p[4]), Float.parseFloat(p[4]));
+                continue;
+            }
+            if (p[0].equals("]")) {
+                glPopMatrix();
+                continue;
+            }
             if (p[0].equals("@")) {
                 turn = new float[] { Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]) };
                 continue;
@@ -197,10 +302,28 @@ final class Things {
 
     /** Draws a thing into a part of the window. mark: words to scratch into it, or "". */
     static void draw(String id, float x, float y, float w, float h, float yaw, float pitch, float zoom, String mark, boolean lit) {
+        if (id.startsWith("prop.")) { // a piece of furniture out of the place itself
+            Stage.port(x, y, w, h, 0, 0, 3.1F / zoom, 0);
+            uni("res", w / 1.4F, h / 1.4F);
+            uni("amb", 0.95F, 0.88F, 0.9F);
+            uni("moon", 0.5F, 0.5F, 0.62F);
+            java.util.List<float[]> q = new java.util.ArrayList<>();
+            q.add(new float[] { -1.2F, 1.4F, 1.6F, 1, 0.86F, 0.66F, 4, 0 });
+            Gfx.lights(q, 0, 0, 0);
+            glRotatef(18, 1, 0, 0);
+            glRotatef(30 + yaw, 0, 1, 0);
+            float s = com.larper.wod.game.Scene.fits(id.substring(5));
+            glScalef(s, s, s);
+            glTranslatef(0, -0.6F / s, 0);
+            Models.prop(id.substring(5), 1, false);
+            Stage.unport();
+            return;
+        }
+        known(id);
         float[] v = VIEW.get(id);
         if (v == null) return;
         Stage.port(x, y, w, h, 0, 0, 3.1F / zoom, 0);
-        uni("res", w / 3, h / 3);
+        uni("res", w / 1.4F, h / 1.4F);
         uni("amb", 0.95F, 0.88F, 0.9F);
         uni("moon", 0.5F, 0.5F, 0.62F);
         java.util.List<float[]> l = new java.util.ArrayList<>();
@@ -227,8 +350,23 @@ final class Things {
         Stage.unport();
     }
 
+    /** The thing itself, for the one who has set the place: it flies. */
+    static void model(String id) {
+        if (known(id)) Models.part("thing." + id, () -> build(id));
+    }
+
     /** The picture of a worn thing in its own colour. */
     static String look(com.google.gson.JsonObject g) {
+        if (g.has("m") && g.getAsJsonArray("m")
+            .size() > 0) {
+            StringBuilder b = new StringBuilder(g.get("b")
+                .getAsString());
+            for (com.google.gson.JsonElement e : g.getAsJsonArray("m")) b.append('+')
+                .append(e.getAsJsonObject()
+                    .get("b")
+                    .getAsString());
+            return b.toString();
+        }
         String id = g.get("b")
             .getAsString() + "."
             + g.get("u")
@@ -238,12 +376,20 @@ final class Things {
     }
 
     static void icon(String id, float x, float y, float s, float turn) {
+        known(id);
         float[] v = VIEW.get(id);
-        if (v != null) draw(id, x, y, s, s, v[0] + turn, v[1], 1.12F, "", false);
+        if (id.startsWith("prop.")) draw(id, x, y, s, s, turn, 0, 1.12F, "", false);
+        else if (v != null) draw(id, x, y, s, s, v[0] + turn, v[1], 1.12F, "", false);
         else Icons.draw(id, x, y, s, 1);
     }
 
+    /** The same model for the hand; the fist is where the matrix stands. */
+    static void raw(String id) {
+        if (known(id)) build(id);
+    }
+
     static float yaw(String id) {
+        known(id);
         return VIEW.containsKey(id) ? VIEW.get(id)[0] : 0;
     }
 

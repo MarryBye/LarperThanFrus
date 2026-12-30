@@ -25,7 +25,39 @@ import com.larper.wod.game.Scene;
 /** Draws the three dimensional picture: the hall with the table or a location, seen by the camera of the moment. */
 final class Stage {
 
-    static final int LINES = 300;
+    /** Lines of the picture before it is enlarged: a little less than the window has, just enough to feel the points. */
+    static int lines(int h) {
+        return Math.min(h, Math.round(Math.max(480, Math.min(900, h * 0.74F)) * fine));
+    }
+
+    /** Falls below one, by steps, on a computer that cannot keep up. */
+    private static float fine = 1;
+    private static long frameAt, windowAt;
+    private static int frames;
+
+
+    private static void pace() {
+        long t = System.nanoTime();
+        if (t - frameAt > 300000000L) { // a load, not a slow card
+            windowAt = t;
+            frames = 0;
+        }
+        frameAt = t;
+        frames++;
+        if (t - windowAt < 5000000000L) return;
+        float fps = frames * 1e9F / (t - windowAt), want = Math.min(40, MC.gameSettings.limitFramerate * 0.75F);
+        if (fps < want && Light.level > 0 && Light.on() && fine < 0.9F && org.lwjgl.opengl.Display.isActive()) {
+            Light.level--;
+            fine = 1;
+            com.larper.wod.Wod.LOG.info("Plainer light: " + Math.round(fps) + " frames a second, step " + Light.level);
+        } else if (fps < want && fine > 0.6F && org.lwjgl.opengl.Display.isActive()) {
+            fine -= 0.14F;
+            com.larper.wod.Wod.LOG.info("The picture gets coarser: " + Math.round(fps) + " frames a second");
+        }
+        windowAt = t;
+        frames = 0;
+    }
+
     /** For the search of surfaces that fight for the same place (AutoTest): how equal depths are treated, the near plane, whether corners move to whole pixels. */
     static int equal = GL_LEQUAL;
     static float near = 0.05F;
@@ -43,6 +75,10 @@ final class Stage {
     static double fx, fy, fz;
     static float yaw = 45, dist = 15, wantYaw = 45, wantDist = 15, pitch = 42, tilt;
     /** Things somebody of the party has already had before his eyes. */
+    /** What the cameras do: on, the tick of the server, red once they have seen the party; and those of them that have been found. */
+    static com.google.gson.JsonObject lens;
+    static float lensAt;
+    static final java.util.Set<Scene.Cam> LENSES = new java.util.HashSet<>();
     static final java.util.Set<String> KNOWN = new java.util.HashSet<>();
     private static final java.util.Set<String> OPENED = new java.util.HashSet<>();
     private static float lookedAt;
@@ -112,6 +148,7 @@ final class Stage {
             BOXES.add(l);
         }
         KNOWN.clear();
+        LENSES.clear();
         there = false;
         goneAt = -9;
         OPENED.clear();
@@ -119,6 +156,7 @@ final class Stage {
         tilt = 0;
         cine = POOL[2] = 0;
         Sky.load(shown);
+        Glow.load(shown);
         fx = shown.spawnX;
         fz = shown.spawnZ;
         fy = shown.smooth(fx, fz);
@@ -145,6 +183,61 @@ final class Stage {
         return table() ? 0 : (float) (((x - fx) * Math.cos(a) - (z - fz) * Math.sin(a)) / 12);
     }
 
+    /**
+     * How well a sound from there is heard, 0 to 1. The ear is where the camera looks, farther off when it is drawn back; it fades over "reach" steps.
+     * Whom no hero of the party stands near ("round" steps) is not heard at all, a wall between them takes the half.
+     */
+    static float ear(double x, double z, double reach, double round) {
+        if (table() || shown == null) return 1;
+        double d = Math.hypot(x - fx, z - fz) + Math.max(0, dist - 13) * 0.5, near = 99;
+        Puppet by = null;
+        for (Puppet p : PUPPETS.values()) if (p.hero >= 0) {
+            double q = Math.hypot(p.x - x, p.z - z);
+            if (q < near) {
+                near = q;
+                by = p;
+            }
+        }
+        if (by == null) near = 0; // a scene played without them
+        double k = Math.max(0, Math.min(1, 1 - (d - 4) / reach)), g = Math.max(0, Math.min(1, 1 - (near - round) / (round * 0.6)));
+        return (float) (k * k * g * (by != null && near > 1.5 && !shown.sees(by.x, by.z, x, z) ? 0.5 : 1));
+    }
+
+    /** What lies under the feet there, "" where there is nothing. */
+    static String floor(double x, double z) {
+        String t = "";
+        if (shown != null) for (com.larper.wod.game.Scene.Floor f : shown.floors) if (x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) t = f.tex;
+        return t;
+    }
+
+    private static String ground(String tex) {
+        switch (tex) {
+            case "asphalt":
+            case "roof":
+            case "helipad":
+                return "asphalt";
+            case "tile":
+            case "white":
+            case "club":
+            case "metro":
+                return "tile";
+            case "planks":
+            case "wood":
+                return "wood";
+            case "carpet":
+            case "grass":
+            case "dirt":
+            case "gravel":
+            case "metal":
+                return tex;
+            case "gut":
+            case "mire":
+                return "mud";
+            default:
+                return "stone";
+        }
+    }
+
     static int seats() {
         return state == null ? 1 : state.getAsJsonArray("heroes")
             .size();
@@ -163,7 +256,7 @@ final class Stage {
         float fly = t < 1.6F && leaving ? t / 1.6F : 0, land = !leaving ? smooth((t - 1.6F) / 1.6F) : 1;
         if (table()) {
             double[] s = seat(mySeat(), seats());
-            boolean speaks = Audio.gm != null && !Audio.gm.over() || GM.talkEnd > now;
+            boolean speaks = Audio.telling() || GM.talkEnd > now;
             gmLook += ((speaks ? 1 : 0) - gmLook) * Math.min(1, dt * 2.6F);
             float mx = screen.mx / (float) Math.max(1, MC.displayWidth) - 0.5F, my = screen.my / (float) Math.max(1, MC.displayHeight) - 0.5F;
             float reach = screen.modal() ? 0.12F : 1;
@@ -319,16 +412,21 @@ final class Stage {
             if (shown == null || !shown.name.equals(next)) load(next);
             leaving = false;
         }
+        java.util.Set<Integer> war = new java.util.HashSet<>();
+        if (fight() != null) for (com.google.gson.JsonElement e : fight().getAsJsonArray("order")) war.add(e.getAsInt());
         for (Puppet p : PUPPETS.values()) {
             p.move(dt);
+            if (p.hero >= 0) p.arm(war.contains(p.id), now);
             p.y = table() ? 0 : shown.smooth(p.x, p.z);
             int s = (int) Math.floor(p.step / Math.PI);
             if (p.moving > 0.4F && s != p.hashStep) {
                 p.hashStep = s;
-                if ((p.flags & 2) == 0) Audio.play("step", 0.28F, pan(p.x, p.z), 0.85F + RND.nextFloat() * 0.3F);
+                boolean mine = state != null && p.id == i(me(), "actor");
+                float loud = (p.flags & 2) != 0 || table() ? 0 : ear(p.x, p.z, 13, 8) * (mine ? 0.3F : 0.17F);
+                if (loud > 0.012F) Audio.play("step_" + ground(floor(p.x, p.z)), loud, pan(p.x, p.z), 0.95F + RND.nextFloat() * 0.1F, Audio.STEPS);
             }
         }
-        for (Audio.Speech s : new Audio.Speech[] { Audio.npc, Audio.gm }) if (s != null && !s.over() && s.age() >= 0) {
+        for (Audio.Speech s : new Audio.Speech[] { Audio.npc, Audio.gm }) if (s != null && !s.done() && s.age() >= 0) {
             if (s.gm) GM.talkEnd = now + 0.15F;
             else if (PUPPETS.get(s.actor) != null) PUPPETS.get(s.actor).talkEnd = now + 0.15F;
         }
@@ -336,13 +434,14 @@ final class Stage {
         camera(t);
         watch();
 
-        int w = MC.displayWidth, h = MC.displayHeight, lh = Math.min(h, LINES), lw = Math.max(1, w * lh / Math.max(1, h));
+        pace();
+        int w = MC.displayWidth, h = MC.displayHeight, lh = lines(h), lw = Math.max(1, w * lh / Math.max(1, h));
         boolean soft = OpenGlHelper.isFramebufferEnabled();
         if (soft) {
             if (fbo == null || fbo.framebufferWidth != lw || fbo.framebufferHeight != lh) {
                 if (fbo != null) fbo.deleteFramebuffer();
                 fbo = new Framebuffer(lw, lh, true);
-                fbo.setFramebufferFilter(GL_NEAREST);
+                fbo.setFramebufferFilter(GL_LINEAR);
             }
             fbo.bindFramebuffer(true);
         } else {
@@ -380,7 +479,40 @@ final class Stage {
         glPushMatrix();
         glLoadIdentity();
 
+        List<float[]> lamps = lamps();
+        boolean rich = soft && Light.ready(lw, lh);
+        if (rich) {
+            Light.shadows(lamps, table() ? 12 : fx, table() ? 0 : fy, table() ? 12 : fz, (float) dist, dt, table());
+            Light.plane = (float) ground(fx, fz);
+            use(true);
+            uni("lax", lax ? 1 : 0);
+            uni("cut", 0, 0);
+            Gfx.lights(lamps, table() ? 12 : fx, table() ? 12 : fz, now);
+            if (!table() && Light.mirror()) { // the same night upside down, for what is wet
+                dress(f, 0, 0, true);
+                glMatrixMode(GL_PROJECTION);
+                glPushMatrix();
+                glTranslatef(0, 2 * Light.plane, 0);
+                glScalef(1, -1, 1);
+                glMatrixMode(GL_MODELVIEW);
+                pass = 2;
+                world(sky());
+                pass = 0;
+                glMatrixMode(GL_PROJECTION);
+                glPopMatrix();
+                glMatrixMode(GL_MODELVIEW);
+                Light.mirrored();
+            }
+            Light.begin();
+            glClearColor(r, g, b, 0);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        }
         use(true);
+        if (Gfx.rich) {
+            uni("cut", 0, 0);
+            if (rich) Light.uniforms(table(), false);
+            else quiet();
+        }
         uni("lax", lax ? 1 : 0);
         uni("res", snap ? lw / 2F : 99999, snap ? lh / 2F : 99999);
         float veil = leaving ? smooth((t - 0.7F) / 0.8F) : flying() ? 1 - smooth((t - 1.7F) / 1.3F) : 0;
@@ -389,13 +521,17 @@ final class Stage {
         float extra = table() ? 0 : Math.max(0, dist - 15) * 0.7F;
         float wide = table() ? 1 : 1.55F;
         uni("cam", 0, 0, 0, 0);
+        uni("eye", (float) ex, (float) ey, (float) ez);
+        uni("time", now % 1000);
+        uni("rain", shown.rain ? 1 : 0);
+        uni("mist", table() ? 0 : Glow.outside ? 0.3F : 0.17F, (float) fy, 0, 0);
         if (!table()) {
-            uni("amb", shown.ambient[0], shown.ambient[1], shown.ambient[2]);
-            uni("moon", shown.moon[0], shown.moon[1], shown.moon[2]);
+            uni("amb", shown.ambient[0] * Glow.dim, shown.ambient[1] * Glow.dim, shown.ambient[2] * Glow.dim);
+            uni("moon", shown.moon[0] * Glow.dim, shown.moon[1] * Glow.dim, shown.moon[2] * Glow.dim);
             uni("tint", 0, 0, 0, 0);
             uni("fogc", r, g, b);
             uni("focus", (float) fx, (float) fy, (float) fz, 0);
-            Gfx.lights(burning(), fx, fz, now);
+            if (!rich) Gfx.lights(burning(), fx, fz, now);
             double q = Math.toRadians(yaw);
             Sky.draw(ex, ey, ez, fx, fz, Math.sin(q), Math.cos(q), (f[4] + extra) * far * wide);
             holes(lw, lh);
@@ -407,33 +543,28 @@ final class Stage {
         if (shown.rain && now > nextFlash) {
             nextFlash = now + 9 + RND.nextInt(16);
             flash = now;
-            Audio.play("thunder", 0.9F, RND.nextFloat() - 0.5F, 0.8F + RND.nextFloat() * 0.4F);
+            Audio.play("thunder", 0.9F, RND.nextFloat() - 0.5F, 0.8F + RND.nextFloat() * 0.4F, Audio.WEATHER);
         }
         float bolt = shown.rain && now - flash < 0.35F && Math.sin(now * 60) > -0.2 ? 0.6F : 0;
-        float[] am = shown.ambient, mo = shown.moon, sky = sky();
+        float d0 = Glow.dim;
+        float[] am = { shown.ambient[0] * d0, shown.ambient[1] * d0, shown.ambient[2] * d0 }, mo = { shown.moon[0] * d0, shown.moon[1] * d0, shown.moon[2] * d0 }, sky = sky();
         if (table()) mo = new float[] { sky[0] * 0.7F, sky[1] * 0.7F, sky[2] * 0.7F };
         uni("amb", am[0] + bolt, am[1] + bolt, am[2] + bolt * 1.2F);
         uni("moon", mo[0], mo[1], mo[2]);
         uni("emit", 0);
         uni("tint", 0, 0, 0, 0);
-        List<float[]> lights = burning();
-        for (Fx q : FX) {
-            float a = now - q.start;
-            if (q.kind.equals("fire") && a < 2.5F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1, (float) q.z, 2, 0.9F, 0.2F, 6 * (1 - a / 2.6F), 1 });
-            if (q.kind.equals("power") && a < 1.4F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1.4F, (float) q.z, (q.color >> 16 & 255) / 140F * (1 - a / 1.5F), (q.color >> 8 & 255) / 140F * (1 - a / 1.5F), (q.color & 255) / 140F * (1 - a / 1.5F), q.n > 0 ? 8 : 5, 0 });
-            if (q.kind.equals("disc") && a < 1.4F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1.4F, (float) q.z, (q.color >> 16 & 255) / 160F, (q.color >> 8 & 255) / 160F, (q.color & 255) / 160F, 5, 0 });
-            if (q.kind.equals("shot") && a < 0.09F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1.4F, (float) q.z, 2, 1.6F, 0.8F, 5, 0 });
-        }
-        Gfx.lights(lights, table() ? 12 : fx, table() ? 12 : fz, now);
+        Gfx.lights(lamps, table() ? 12 : fx, table() ? 12 : fz, now);
         world(sky);
         effects();
         use(false);
+        if (!table()) Glow.draw(ex, ey, ez, fx, fy, fz, (f[4] + extra) * far * wide, flying());
 
         glMatrixMode(GL_PROJECTION);
         glPopMatrix();
         glMatrixMode(GL_MODELVIEW);
         glPopMatrix();
         glPopAttrib();
+        if (rich) Light.finish(fbo, lamps, new double[] { ex, ey, ez }, new double[] { lx, ly, lz }, fov, near, 140, table());
         if (soft) {
             MC.getFramebuffer()
                 .bindFramebuffer(true);
@@ -450,6 +581,7 @@ final class Stage {
             glDisable(GL_CULL_FACE);
             glEnable(GL_TEXTURE_2D);
             glColor4f(1, 1, 1, 1);
+            if (Glow.finish(fbo, lw, lh, w, h, true)) return;
             fbo.bindFramebufferTexture();
             glBegin(GL_QUADS);
             float u = lw / (float) fbo.framebufferTextureWidth, v = lh / (float) fbo.framebufferTextureHeight;
@@ -464,6 +596,108 @@ final class Stage {
             glEnd();
             fbo.unbindFramebufferTexture();
         }
+    }
+
+    /** What is drawn now: 0 the scene, 1 what throws shadows, 2 the mirror under the ground. */
+    private static int pass;
+
+    /** The numbers of the scene for its mirror image. */
+    private static void dress(float[] f, float veil, float bolt, boolean mirror) {
+        Light.uniforms(table(), mirror);
+        uni("cut", Light.plane + 0.03F, 1);
+        uni("res", 99999, 99999);
+        uni("cam", 0, 0, 0, 0);
+        uni("eye", (float) ex, (float) (2 * Light.plane - ey), (float) ez);
+        uni("time", now % 1000);
+        uni("rain", 0);
+        uni("mist", 0, 0, 0, 0);
+        uni("amb", shown.ambient[0] * Glow.dim, shown.ambient[1] * Glow.dim, shown.ambient[2] * Glow.dim);
+        uni("moon", shown.moon[0] * Glow.dim, shown.moon[1] * Glow.dim, shown.moon[2] * Glow.dim);
+        uni("tint", 0, 0, 0, 0);
+        uni("emit", 0);
+        uni("fogc", f[0], f[1], f[2]);
+        uni("focus", (float) fx, (float) fy, (float) fz, 0);
+        uni("fogv", f[3] * 1.5F, f[4] * 1.5F, 0, 1);
+    }
+
+    /** No shadows and no mirrors: figures in the windows of the interface, or a card that is too slow. */
+    static void quiet() {
+        uni("post", 0);
+        uni("moonv", 1, 40, 0, 0);
+        uni("plane", 0, 0, 1, 1);
+        uni("envk", 0);
+        uni("affine", 0);
+        uni("cut", 0, 0);
+        uni("vault", 0);
+    }
+
+    /** Everything that burns at this moment. */
+    private static List<float[]> lamps() {
+        List<float[]> lights = burning();
+        for (Fx q : FX) {
+            float a = now - q.start;
+            if (q.kind.equals("fire") && a < 2.5F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1, (float) q.z, 2, 0.9F, 0.2F, 6 * (1 - a / 2.6F), 1 });
+            if (q.kind.equals("power") && a < 1.4F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1.4F, (float) q.z, (q.color >> 16 & 255) / 140F * (1 - a / 1.5F), (q.color >> 8 & 255) / 140F * (1 - a / 1.5F), (q.color & 255) / 140F * (1 - a / 1.5F), q.n > 0 ? 8 : 5, 0 });
+            if (q.kind.equals("disc") && a < 1.4F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1.4F, (float) q.z, (q.color >> 16 & 255) / 160F, (q.color >> 8 & 255) / 160F, (q.color & 255) / 160F, 5, 0 });
+            if (q.kind.equals("shot") && a < 0.09F) lights.add(new float[] { (float) q.x, ground(q.x, q.z) + 1.4F, (float) q.z, 2, 1.6F, 0.8F, 5, 0 });
+        }
+        return lights;
+    }
+
+    /** Whatever can throw a shadow within r of a point; nobody's shadow tells of him who is not seen. */
+    static void casters(double x, double z, double r) {
+        pass = 1;
+        for (int i = 0; i < BOXES.size(); i++) {
+            Scene.Box b = shown.boxes.get(i);
+            if (Math.hypot(Math.max(0, Math.max(b.x0 - x, x - b.x1)), Math.max(0, Math.max(b.z0 - z, z - b.z1))) > r + (b.door != null ? 1.5 : 0)) continue;
+            wall(i, b);
+        }
+        int n = 0;
+        for (Scene.Prop p : shown.props) {
+            n++;
+            if (p.gone || p.type.equals("skyline") || Math.hypot(p.x - x, p.z - z) > r + 1.5 * Math.max(1, p.scale)) continue;
+            place(p.type, p.x, p.y, p.z, p.rot, p.scale, n, null);
+        }
+        for (Scene.Thing h : shown.things) if (!h.model.equals("watcher") && !h.kind.equals("npc") && !h.kind.equals("door") && VISIBLE.contains(h.id) && (table() || KNOWN.contains(h.id)) && Math.hypot(h.x - x, h.z - z) < r + 2) place(h.model, h.x, shown.smooth(h.x, h.z), h.z, h.rot, 1, 1, null);
+        if (!table()) for (Puppet p : PUPPETS.values()) {
+            if (!p.seen || p.dust() > 0 || p.model.equals("watcher") || Math.hypot(p.x - x, p.z - z) > r + 1.5) continue;
+            glPushMatrix();
+            stand(p);
+            Models.draw(p, now);
+            glPopMatrix();
+        }
+        pass = 0;
+    }
+
+    /** Puts one of the puppets on its place. */
+    private static void stand(Puppet p) {
+        glTranslatef((float) p.x, (float) (p.y + p.lift), (float) p.z);
+        float turn = p.rise * p.rise;
+        glRotatef(p.yaw + turn * 14, 0, 1, 0);
+        if (p.rise > 0) { // both lie on the air, one upon the other, and are wrung like a rope
+            glRotatef(-88, 1, 0, 0);
+            glRotatef(turn * 38, 0, 1, 0);
+            glTranslatef(0, -0.95F, p.model.equals("barabul") ? 0.3F : -0.1F * smooth(p.rise));
+        }
+    }
+
+    /** One box of the walls, or a door on its hinges. */
+    private static void wall(int i, Scene.Box b) {
+        if (b.door == null) {
+            glCallList(BOXES.get(i));
+            return;
+        }
+        float[] d = DOORS.computeIfAbsent(b.door, k -> new float[1]);
+        if (pass == 0) d[0] += ((OPEN.contains(b.door) ? 1 : 0) - d[0]) * Math.min(1, dt * 5);
+        boolean ax = b.x1 - b.x0 > b.z1 - b.z0;
+        glPushMatrix();
+        glTranslatef(b.x0, 0, b.z0);
+        glRotatef(d[0] * 86 * (ax ? 1 : -1), 0, 1, 0);
+        glTranslatef(-b.x0, 0, -b.z0);
+        if (!OPEN.contains(b.door) && screen.hover.equals(b.door)) uni("tint", 1, 0.8F, 0.4F, 0.25F);
+        glCallList(BOXES.get(i));
+        uni("tint", 0, 0, 0, 0);
+        glPopMatrix();
     }
 
     /** Who and what is in sight of the party: nothing is shown behind a wall. */
@@ -481,6 +715,10 @@ final class Stage {
             }
             if (v) p.seenAt = now;
             p.seen = now - p.seenAt < 0.7F; // somebody who steps behind a corner does not vanish at once
+        }
+        for (Scene.Cam c : shown.cams) if (!LENSES.contains(c)) for (Puppet e : eyes) if (Math.hypot(e.x - c.x, e.z - c.z) < 22 && shown.sees(e.x, e.z, c.x, c.z)) {
+            LENSES.add(c);
+            break;
         }
         for (Scene.Thing h : shown.things) if (!KNOWN.contains(h.id)) for (Puppet e : eyes) {
             double d = Math.max(0.1, Math.hypot(e.x - h.x, e.z - h.z)), k = Math.max(0, d - 0.9) / d; // furniture itself does not hide what lies in it
@@ -535,9 +773,12 @@ final class Stage {
         glPushMatrix();
         glLoadIdentity();
         use(true);
+        if (Gfx.rich) quiet();
         uni("res", 9999, 9999);
         uni("fogv", 50, 60, 0, 0);
         uni("cam", 0, 0, 0, 0);
+        uni("mist", 0, 0, 0, 0);
+        uni("rain", 0);
         uni("focus", 0, 0, 0, 0);
         uni("amb", 0.62F, 0.58F, 0.6F);
         uni("moon", 0.35F, 0.4F, 0.6F);
@@ -546,7 +787,15 @@ final class Stage {
     }
 
     static void doll(Puppet p, float x, float y, float w, float h, float turn) {
-        port(x, y, w, h, 1.45F, 1.02F, 4.7F, 0);
+        doll(p, x, y, w, h, turn, 0, 1);
+    }
+
+    /** near: how many times closer than the whole figure; what is larger than a man is taken from farther away. */
+    static void doll(Puppet p, float x, float y, float w, float h, float turn, float tilt, float near) {
+        float tall = p.model.equals("deer") ? 1.9F : Models.eyeHeight(p), big = Math.max(1, tall / 1.95F), wide = p.model.equals("weaver") || p.model.equals("deer") || p.model.equals("gargoyle") ? 1.35F : 1;
+        if (p.model.equals("quad")) port(x, y, w, h, 2.1F, 1.75F, 4.2F / near, 0);
+        else port(x, y, w, h, 1.45F * big, (near > 1.2F ? 1.3F : 1.02F) * big, 4.7F * big * wide / near, 0);
+        glRotatef(Math.max(-50, Math.min(50, tilt)), 1, 0, 0);
         List<float[]> l = new ArrayList<>();
         l.add(new float[] { 1.5F, 2.2F, 2.4F, 1, 0.7F, 0.45F, 5, 0 });
         Gfx.lights(l, 0, 0, now);
@@ -581,38 +830,51 @@ final class Stage {
         if (fight() == null) return warcry = "";
         if (warcry.isEmpty()) {
             war++;
-            String l = "crypt metro morgue womb pavilion".contains(n) ? "crypt twisted" : "clinic aurora forest".contains(n) ? "twisted combat" : "combat battle twisted";
+            String l = "crypt metro morgue womb pavilion hearth".contains(n) ? "combat3 escape3" : "clinic aurora forest pier".contains(n) ? "escape2 combat3" : "combat1 escape1 combat3";
             warcry = l.split(" ")[war % l.split(" ").length];
         }
-        for (Puppet p : PUPPETS.values()) if (p.side == 1 && !p.down() && p.magic.contains(" ")) warcry = "boss";
-        return warcry + (warcry.equals("battle") ? ":0.5" : ":0.8");
+        for (Puppet p : PUPPETS.values()) if (p.side == 1 && !p.down() && p.chief()) warcry = "combat2="; // drums and strings are for the leaders alone
+        return warcry + ":0.72";
     }
 
+    private static float murmurAt;
+
     private static void sound() {
-        String n = shown.name, rain = shown.rain ? "rain:0.5" : "rain:0", music = warcry(n);
+        if (!table() && me() != null && i(me(), "hunger") > 3 && now > murmurAt) { // it talks to the hungry, and nobody else hears it
+            if (murmurAt > 0) Audio.play("murmur", 0.4F, RND.nextFloat() - 0.5F, 0.94F + RND.nextFloat() * 0.1F);
+            murmurAt = now + 35 + RND.nextInt(40);
+        }
+        String n = shown.name, music = warcry(n), under = floor(fx, fz);
+        boolean open = under.isEmpty() || " asphalt sidewalk dirt grass gravel roof helipad mire ".contains(" " + under + " ") || n.equals("roof") || n.equals("bridge") || n.equals("pier") && under.equals("planks");
+        float up = Math.max(0, Math.min(1, (dist - 13) / 11F)), air = open ? 1 : 0.3F + 0.4F * up; // from high above more of the street is heard than of the room
+        String rain = "rain:" + (shown.rain ? 0.42F * air : 0), town = "city:" + (" club station street opera flat court pier morgue pavilion clinic bridge den roof refuge ".contains(" " + n + " ") ? (open ? 0.34F : 0.06F + 0.12F * up) : 0);
         boolean war = !music.isEmpty();
         if (n.equals("elysium")) {
             boolean first = state == null || s(state, "phase").equals("create");
-            Audio.beds(dawn ? "rain:0" : "rain:0.13", first || ending != null ? "menu:0.6" : "organ:0.55");
+            Audio.beds(dawn ? "rain:0" : "rain:0.13", ending != null ? "ambient2:0.55" : first ? "plan1:0.5" : "plan2:0.45");
         } else if (n.equals("club")) {
-            boolean in = fx > 4 && fx < 36 && fz > 4 && fz < 26;
-            Audio.beds(rain, war ? music : in ? "dread:0.1" : "downtown:0.4", "club:" + (war ? 0.12 : in ? 0.6 : 0.12));
-        } else if (n.equals("forest")) Audio.beds("wind:0.6", war ? music : "creepy:0.55");
-        else if (n.equals("metro")) Audio.beds("drip:0.5", "hum:0.2", war ? music : "creepy:0.55");
-        else if (n.equals("clinic")) Audio.beds(rain, "hum:0.35", war ? music : "dread:0.5");
-        else if (n.equals("hearth")) Audio.beds("wind:0.5", "heart:0.6", war ? music : "dread:0.5");
-        else if (n.equals("womb")) Audio.beds("heart:0.8", "drip:0.4", war ? music : "dread:0.5");
-        else if (n.equals("crypt")) Audio.beds("drip:0.4", "heart:0.25", war ? music : "dread:0.5");
-        else if (n.equals("aurora")) Audio.beds(rain, "hum:0.4", war ? music : "asylum:0.5");
-        else if (n.equals("pavilion")) Audio.beds(rain, war ? music : "creepy:0.55");
-        else if (n.equals("morgue")) Audio.beds("hum:0.45", "drip:0.25", war ? music : "creepy:0.5");
-        else if (n.equals("station")) Audio.beds(rain, "wind:0.25", "hum:0.2", war ? music : "downtown:0.55");
-        else if (n.equals("refuge")) Audio.beds(rain, war ? music : "asylum:0.5");
-        else if (n.equals("opera")) Audio.beds(rain, war ? music : "vesuvius:0.55");
-        else if (n.equals("court")) Audio.beds(rain, war ? music : "vesuvius:0.5");
-        else if (n.equals("pier")) Audio.beds(rain, "wind:0.55", war ? music : "creepy:0.5");
-        else if (n.equals("roof")) Audio.beds(rain, "wind:0.3", "heli:" + Math.max(0.05, 0.5 - Math.hypot(fx - 43, fz - 20) / 60), war ? music : "dread:0.5");
-        else Audio.beds(rain, war ? music : "downtown:0.55");
+            double off = Math.hypot(Math.max(0, Math.max(4 - fx, fx - 36)), Math.max(0, Math.max(4 - fz, fz - 26))); // steps from the walls of the hall
+            float hall = (off == 0 ? 0.6F : (float) (0.2 * Math.max(0, 1 - off / 8))) * (1 - 0.55F * up);
+            Audio.beds(rain, town, war ? music : off == 0 ? "ambient3:0" : "ambient3:" + (float) (0.32 * Math.min(1, off / 8)), "club1:" + (war ? hall * 0.2F : hall));
+        } else if (n.equals("forest")) Audio.beds("wind:" + 0.6F * air, war ? music : "forest1:0.5");
+        else if (n.equals("metro")) Audio.beds("hum:0.2", war ? music : "dungeon1:0.5");
+        else if (n.equals("clinic")) Audio.beds(rain, town, "hum:" + (open ? 0.06 : 0.25), war ? music : "tension3:0.5");
+        else if (n.equals("hearth")) Audio.beds("bog:0.6", "heart:0.4", war ? music : "dread:0.5");
+        else if (n.equals("womb")) Audio.beds("heart:" + (war ? 0.3 : 0.8), war ? music : "dungeon2:0.45");
+        else if (n.equals("crypt")) Audio.beds(war ? music : "dungeon2:0.5");
+        else if (n.equals("aurora")) Audio.beds(rain, town, "hum:0.4", war ? music : "dungeon3:0.45");
+        else if (n.equals("pavilion")) Audio.beds(rain, town, war ? music : "tension2:0.5");
+        else if (n.equals("morgue")) Audio.beds(town, "hum:" + (open ? 0.1 : 0.45), war ? music : "tension1:0.42");
+        else if (n.equals("station")) Audio.beds(rain, town, "wind:" + 0.25F * air, "hum:0.2", war ? music : "ambient2:0.5");
+        else if (n.equals("refuge")) Audio.beds(rain, town, war ? music : "chapel3:0.45");
+        else if (n.equals("opera")) Audio.beds(rain, town, war ? music : "chapel2:0.5");
+        else if (n.equals("court")) Audio.beds(rain, town, war ? music : "chapel1:0.45");
+        else if (n.equals("den")) Audio.beds(rain, town, "hum:0.2", war ? music : "club3:0.4");
+        else if (n.equals("street")) Audio.beds(rain, town, "wind:" + 0.4F * air, war ? music : "ambient1:0.45");
+        else if (n.equals("bridge")) Audio.beds(rain, town, "wind:" + 0.7F * air, war ? music : "tension3:0.42");
+        else if (n.equals("pier")) Audio.beds(rain, town, "wind:" + 0.55F * air, war ? music : "ambient1:0.45");
+        else if (n.equals("roof")) Audio.beds(rain, town, "wind:" + 0.3F * air, "heli:" + Math.max(0.05, 0.5 - Math.hypot(fx - 43, fz - 20) / 60), war ? music : "tension1:0.45");
+        else Audio.beds(rain, town, war ? music : "ambient3:0.5");
     }
 
     static float ground(double x, double z) {
@@ -620,7 +882,7 @@ final class Stage {
     }
 
     private static boolean tall(String type) {
-        return "fridge wardrobe vending locker boiler kiosk cage throne deadtree crypt container wagon crane pillar statue lamp phonebooth shelf cabinet server speaker gutwall ribs cord eyes facewall maw".contains(type);
+        return "fridge wardrobe vending locker boiler kiosk cage throne deadtree crypt container wagon crane pillar statue lamp truck van pane panelit phonebooth shelf cabinet server speaker gutwall ribs cord eyes facewall maw stake spire".contains(type);
     }
 
     /** Whether anything within r of the point can be on the screen now. */
@@ -638,41 +900,31 @@ final class Stage {
     }
 
     private static void world(float[] sky) {
-        glCallList(floors);
+        if (pass == 0) glCallList(floors);
         boolean iso = !table();
         double edge = shown.fog[4] * 2.4 + Math.max(0, dist - 15) * 1.7 + 6; // the fog has swallowed everything behind it
-        if (iso) through(true);
+        if (iso && pass == 0) through(true);
         for (int i = 0; i < BOXES.size(); i++) {
             Scene.Box b = shown.boxes.get(i);
             if (iso) {
                 double hx = (b.x1 - b.x0) / 2, hz = (b.z1 - b.z0) / 2, l = Math.sqrt(hx * hx + hz * hz);
                 if (Math.hypot(b.x0 + hx - fx, b.z0 + hz - fz) - l > edge * 1.5 || !onScreen(b.x0 + hx, (b.y0 + b.y1) / 2, b.z0 + hz, (b.door != null ? l * 3 : l) + (b.y1 - b.y0) / 2 + 0.3)) continue;
             }
-            if (b.door != null) {
-                float[] d = DOORS.computeIfAbsent(b.door, k -> new float[1]);
-                d[0] += ((OPEN.contains(b.door) ? 1 : 0) - d[0]) * Math.min(1, dt * 5);
-                boolean ax = b.x1 - b.x0 > b.z1 - b.z0;
-                glPushMatrix();
-                glTranslatef(b.x0, 0, b.z0);
-                glRotatef(d[0] * 86 * (ax ? 1 : -1), 0, 1, 0);
-                glTranslatef(-b.x0, 0, -b.z0);
-                if (!OPEN.contains(b.door) && screen.hover.equals(b.door)) uni("tint", 1, 0.8F, 0.4F, 0.25F);
-                glCallList(BOXES.get(i));
-                uni("tint", 0, 0, 0, 0);
-                glPopMatrix();
-                continue;
-            }
-            glCallList(BOXES.get(i));
+            wall(i, b);
         }
         int n = 0;
         for (Scene.Prop p : shown.props) {
             n++;
+            if (p.gone) continue;
             double mx = p.x - fx, mz = p.z - fz;
             if (iso && !p.type.equals("skyline") && Math.hypot(mx, mz) > shown.fog[4] * 2 + Math.max(0, dist - 15)) continue;
-            if (iso && !onScreen(p.x, p.y + 1.5, p.z, 5 * Math.max(1, p.scale))) continue;
-            if (iso) through(tall(p.type));
+            if (pass == 2 && Math.hypot(mx, mz) > 20) continue;
+            if (iso && !onScreen(p.x, p.y + 1.5, p.z, p.type.equals("oilring") ? 9 : 5 * Math.max(1, p.scale))) continue;
+            if (iso && pass == 0) through(tall(p.type));
             if (p.type.equals("skyline")) continue;
+            dead = Glow.DEAD.contains(p);
             place(p.type, p.x, p.y, p.z, p.rot, p.scale, n, sky);
+            dead = false;
             if (p.type.equals("pyre") || p.type.equals("watcher")) {
                 glPushMatrix();
                 glTranslatef(p.x, p.y, p.z);
@@ -701,34 +953,30 @@ final class Stage {
             hall();
             return;
         }
+        eyes();
         for (Puppet p : PUPPETS.values()) {
-            if (!p.seen || !onScreen(p.x, p.y + 1 + p.lift, p.z, 3.5)) continue;
+            if (!p.seen || !onScreen(p.x, p.y + 1 + p.lift, p.z, pass == 2 ? 1.6 : 3.5) || pass == 2 && Math.hypot(p.x - fx, p.z - fz) > 13) continue;
             glPushMatrix();
             if (p.dust() > 0.22F) {
                 glPopMatrix();
                 continue;
             }
-            glTranslatef((float) p.x, (float) p.y, (float) p.z);
             boolean hot = screen.hover.equals("#" + p.id);
-            glPushMatrix();
-            shadow();
-            glRotatef(p.yaw, 0, 1, 0);
-            Models.flat = true;
-            Models.draw(p, now);
-            Models.flat = false;
-            unshadow();
-            glPopMatrix();
-            glTranslatef(0, p.lift, 0);
-            float turn = p.rise * p.rise;
-            glRotatef(p.yaw + turn * 14, 0, 1, 0);
-            if (p.rise > 0) { // both lie on the air, one upon the other, and are wrung like a rope
-                glRotatef(-88, 1, 0, 0);
-                glRotatef(turn * 38, 0, 1, 0);
-                glTranslatef(0, -0.95F, p.model.equals("barabul") ? 0.3F : -0.1F * smooth(p.rise));
+            if (!Light.on()) {
+                glPushMatrix();
+                glTranslatef((float) p.x, (float) p.y, (float) p.z);
+                shadow();
+                glRotatef(p.yaw, 0, 1, 0);
+                Models.flat = true;
+                Models.draw(p, now);
+                Models.flat = false;
+                unshadow();
+                glPopMatrix();
             }
+            stand(p);
             if (hot) uni("tint", p.side == 1 ? 1 : 0.9F, p.side == 1 ? 0.1F : 0.8F, p.side == 1 ? 0.1F : 0.5F, 0.3F);
-            float[] am = shown.ambient;
-            uni("amb", am[0] * 1.5F + 0.26F, am[1] * 1.5F + 0.25F, am[2] * 1.5F + 0.25F); // figures stand out of the dark
+            float[] am = { shown.ambient[0] * Glow.dim, shown.ambient[1] * Glow.dim, shown.ambient[2] * Glow.dim };
+            uni("amb", am[0] * 1.3F + 0.2F, am[1] * 1.3F + 0.195F, am[2] * 1.3F + 0.2F); // figures stand out of the dark
             if ((p.flags & 2) != 0) {
                 uni("sieve", 1);
             }
@@ -786,7 +1034,7 @@ final class Stage {
 
     /** Lights of the place; the fire of the mirage goes out with it. */
     private static List<float[]> burning() {
-        List<float[]> l = new ArrayList<>(shown.lights);
+        List<float[]> l = Glow.lights();
         for (Scene.Thing h : shown.things) if (h.model.equals("watcher") && !VISIBLE.contains(h.id) && !there && now - goneAt > 0.8F) l.removeIf(q -> q[0] == (float) h.x && q[2] == (float) h.z);
         return l;
     }
@@ -861,16 +1109,61 @@ final class Stage {
         glTranslatef((float) x, (float) y, (float) z);
         glRotatef(rot, 0, 1, 0);
         glScalef(scale, scale, scale);
-        if (type.equals("window")) {
+        if (type.equals("window") && pass != 1) {
             uni("emit", 0.75F);
             uni("tint", sky[0], sky[1], sky[2], 0.45F);
         }
         Models.prop(type, seed, false);
         if (type.equals("window")) uni("tint", 0, 0, 0, 0);
-        uni("emit", 1);
-        Models.prop(type, seed, true);
-        uni("emit", 0);
+        if (!dead && pass != 1) {
+            uni("emit", 1);
+            Models.prop(type, seed, true);
+            uni("emit", 0);
+        }
         glPopMatrix();
+    }
+
+    /** The lamp that is drawn now does not burn. */
+    private static boolean dead;
+
+    /** A thing on its way through the air: out of the hand, over the heads and down, turning all the while. */
+    private static void flight(Fx f, float k) {
+        boolean prop = f.text.startsWith("prop.");
+        String id = prop ? f.text.substring(5) : f.text;
+        double x = f.x + (f.tx - f.x) * k, z = f.z + (f.tz - f.z) * k, far = Math.hypot(f.tx - f.x, f.tz - f.z), y0 = ground(f.x, f.z) + (prop ? 0.4 : 1.4), y1 = ground(f.tx, f.tz) + (prop ? 0.3 : 0.6);
+        double y = y0 + (y1 - y0) * k + 4 * k * (1 - k) * (0.7 + far * 0.13);
+        uni("emit", 0);
+        glPushMatrix();
+        glTranslatef((float) x, (float) y, (float) z);
+        glRotatef((float) Math.toDegrees(Math.atan2(f.tx - f.x, f.tz - f.z)), 0, 1, 0);
+        glRotatef(k * (prop ? 300 : 900), 1, 0, 0);
+        if (prop) {
+            glTranslatef(0, -0.4F, 0);
+            Models.prop(id, 1, false);
+            uni("emit", 1);
+            Models.prop(id, 1, true);
+        } else {
+            glScalef(0.42F, 0.42F, 0.42F);
+            Things.model(id);
+        }
+        glPopMatrix();
+        uni("emit", 1);
+        tex("white");
+        glNormal3f(0, 1, 0);
+    }
+
+    /** What is left of it: splinters, shards or crumbs that jump off the ground once and lie there. */
+    private static void pieces(Fx f, float a, Random r) {
+        boolean prop = f.text.startsWith("prop.");
+        int[] c = f.shape.equals("wood") ? new int[] { 0x4a3018, 0x38220f, 0x563c22 } : f.shape.equals("glass") ? new int[] { 0x6a8a92, 0x202428, 0x3a444c } : f.shape.equals("stone") ? new int[] { 0x54524c, 0x403e3a, 0x64605a } : f.shape.equals("soft") ? new int[] { 0x1c1a1c, 0x2a282a, 0x141214 } : new int[] { 0x42444a, 0x585a62, 0x26282c };
+        double g = ground(f.tx, f.tz);
+        glBegin(GL_QUADS);
+        for (int k = 0; k < (prop ? 34 : 7); k++) {
+            double b = r.nextDouble() * 6.28, v = 0.6 + r.nextDouble() * 2.4, up = 1.5 + r.nextDouble() * 2.5, t = Math.min(a, up / 5 + 0.25), size = (prop ? 0.09 : 0.04) * (0.5 + r.nextDouble()) * Math.min(1, (3.5 - a) * 1.5);
+            color(c[k % 3]);
+            bit(f.tx + Math.sin(b) * v * t, Math.max(g + 0.05, g + 0.4 + up * t - 6 * t * t), f.tz + Math.cos(b) * v * t, (float) size);
+        }
+        glEnd();
     }
 
     private static void rotor() {
@@ -1087,14 +1380,82 @@ final class Stage {
         glEnd();
     }
 
+    static double turned(Scene.Cam c) {
+        return c.turn(i(lens, "t") + Math.min(45, (now - lensAt) * 20)); // the server says the time every two seconds, and is silent while the world stands still
+    }
+
+    /** The cameras themselves. */
+    private static void eyes() {
+        if (lens == null) return;
+        boolean on = b(lens, "on");
+        for (Scene.Cam c : shown.cams) {
+            if (!LENSES.contains(c) || !onScreen(c.x, c.y, c.z, 1.5)) continue;
+            glPushMatrix();
+            glTranslatef(c.x, c.y, c.z);
+            glRotatef(c.yaw, 0, 1, 0);
+            tex("metal");
+            color(0x50505a);
+            box(-0.04F, 0.06F, -0.5F, 0.04F, 0.14F, 0.04F);
+            glRotatef(on ? (float) turned(c) - c.yaw : 0, 0, 1, 0);
+            glRotatef(on ? 24 : 58, 1, 0, 0);
+            color(0xc8c8d0);
+            box(-0.13F, -0.12F, -0.18F, 0.13F, 0.1F, 0.34F);
+            color(0x16161c);
+            box(-0.08F, -0.08F, 0.34F, 0.08F, 0.06F, 0.42F);
+            if (on && now % 1 < 0.6F) {
+                uni("emit", 1);
+                tex("white");
+                color(0xff2018);
+                box(0.05F, 0.1F, 0.18F, 0.11F, 0.16F, 0.25F);
+                uni("emit", 0);
+            }
+            glPopMatrix();
+        }
+    }
+
+    /** What they see now: a weak red light on the floor that ends at the walls. */
+    private static void cones() {
+        if (lens == null || !b(lens, "on")) return;
+        int far = 9, wide = 16;
+        for (Scene.Cam c : shown.cams) {
+            if (!LENSES.contains(c) || !onScreen(c.x, c.y - 2, c.z, Scene.EYE + 1)) continue;
+            double t = turned(c);
+            float[][] x = new float[wide + 1][far + 1], z = new float[wide + 1][far + 1];
+            for (int i = 0; i <= wide; i++) {
+                double a = Math.toRadians(t + (i * 2.0 / wide - 1) * Scene.LENS), dx = Math.sin(a) * Scene.EYE, dz = Math.cos(a) * Scene.EYE, k = Math.min(1, shown.stop(c.x, c.z, c.x + dx, c.z + dz));
+                for (int n = 0; n <= far; n++) {
+                    x[i][n] = (float) (c.x + dx * k * n / far);
+                    z[i][n] = (float) (c.z + dz * k * n / far);
+                }
+            }
+            for (int layer = 0; layer < 2; layer++) {
+                uni("sieve", layer == 0 ? 1 : 0);
+                color(layer == 0 ? 0x5a0e0c : 0xa01c16);
+                glBegin(GL_QUADS);
+                glNormal3f(0, 1, 0);
+                for (int i = 0; i < wide; i++) for (int n = layer == 0 ? 0 : far - 1; n < far; n++) {
+                    float w = layer == 0 ? 0 : 0.93F;
+                    float[][] q = { { x[i][n], z[i][n] }, { x[i + 1][n], z[i + 1][n] }, { x[i + 1][n + 1], z[i + 1][n + 1] }, { x[i][n + 1], z[i][n + 1] } };
+                    if (layer == 1) for (int e = 0; e < 2; e++) for (int v = 0; v < 2; v++) q[e][v] += (q[3 - e][v] - q[e][v]) * w;
+                    for (float[] p : q) glVertex3f(p[0], ground(p[0], p[1]) + 0.045F + layer * 0.01F, p[1]);
+                }
+                glEnd();
+            }
+            uni("sieve", 0);
+        }
+    }
+
     private static void effects() {
         uni("emit", 1);
         tex("white");
-        if (!table()) gore();
+        if (!table()) {
+            cones();
+            gore();
+        }
         for (int i = 0; i < FX.size(); i++) {
             Fx f = FX.get(i);
             float a = now - f.start;
-            if (a > 5) {
+            if (a > Math.max(5, f.kind.equals("chat") ? f.tx : 0)) {
                 FX.remove(i--);
                 continue;
             }
@@ -1124,6 +1485,26 @@ final class Stage {
                     bit(f.x + Math.sin(b) * d, g + 0.1 + o * 1.3, f.z + Math.cos(b) * d, (float) (0.16 * (1 - o) * (2.6 - a)));
                 }
                 glEnd();
+            } else if (f.kind.equals("burst") && a < (f.shape.equals("gas") ? 4.5F : 1.4F)) {
+                boolean gas = f.shape.equals("gas");
+                glBegin(GL_QUADS);
+                for (int k = 0; k < (gas ? 70 : 60); k++) {
+                    double b = r.nextDouble() * 6.28, d = Math.sqrt(r.nextDouble()), o = r.nextDouble();
+                    if (gas) {
+                        double w = 3.2 * d * Math.min(1, a * 1.3);
+                        color(k % 3 == 0 ? 0x8a9070 : k % 3 == 1 ? 0x6e7458 : 0xa0a688);
+                        bit(f.x + Math.sin(b + a * 0.3) * w, g + 0.2 + o * 1.5 * Math.min(1, a), f.z + Math.cos(b + a * 0.3) * w, (float) (0.17 * Math.min(1, (4.5 - a) / 2)));
+                    } else {
+                        double v = 3 + 7 * o, up = 2 + r.nextDouble() * 5;
+                        color(a < 0.18F ? 0xfff0b0 : k % 3 == 0 ? 0xff8020 : 0x4a4440);
+                        bit(f.x + Math.sin(b) * v * d * a, Math.max(g + 0.05, g + 0.4 + up * a - 7 * a * a), f.z + Math.cos(b) * v * d * a, (float) (0.12 * (1.4 - a)));
+                    }
+                }
+                glEnd();
+            } else if (f.kind.equals("toss") && f.n > 0) {
+                float k = a * 20 / f.n;
+                if (k < 1) flight(f, k);
+                else if (!f.shape.equals("fire") && !f.shape.equals("gas") && !f.shape.equals("frag") && a - f.n / 20F < 3.5F) pieces(f, a - f.n / 20F, r);
             } else if (f.kind.equals("disc") && a < 1.3F) {
                 for (int k = 0; k < 3; k++) ring(f.x, f.z, Math.max(0.1, a * 3.4 - k * 0.4), 0.09, f.color);
                 glBegin(GL_QUADS);
@@ -1197,7 +1578,8 @@ final class Stage {
                     double x = fx + (r.nextDouble() - 0.5) * 34, z = fz + (r.nextDouble() - 0.5) * 34;
                     if (under(x, z)) continue;
                     double y = fy + r.nextDouble() * 9;
-                    color(0x6a7a98);
+                    float shine = Glow.inCone(x, y, z);
+                    color(shine > 0.3F ? 0xc8b488 : 0x56647e);
                     glVertex3f((float) x, (float) y, (float) z);
                     glVertex3f((float) x + 0.05F, (float) y + 0.7F, (float) z);
                 }

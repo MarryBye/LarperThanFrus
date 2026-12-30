@@ -26,7 +26,7 @@ public class Beast {
             boolean none = c == 23 || t == null, walled = c == 22;
             if (none) s.actors.removeIf(e -> e != h.actor);
             else {
-                t.side = Actor.NEUTRAL; t.gun = false; t.starve = 0;
+                t.side = Actor.NEUTRAL; t.gun = false; t.sheet.hunger = 2;
                 if (c > 2) for (int i = 0; i < 9000; i++) { double x = r.nextDouble() * s.scene.w, z = r.nextDouble() * s.scene.d; if (s.scene.walkable(x, z) && (i > 6000 || h.actor.dist(x, z) > 18)) { t.x = x; t.z = z; break; } }
                 if (walled) for (int k = 0; k < 8; k++) { Actor q = new Actor(); q.id = 900 + k; q.key = "marcus"; q.model = "elder"; q.name = "wall"; q.hp = q.max = 9; q.side = Actor.NEUTRAL; q.x = t.x + Math.sin(k * Math.PI / 4); q.z = t.z + Math.cos(k * Math.PI / 4); s.actors.add(q); }
             }

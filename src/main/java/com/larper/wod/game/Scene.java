@@ -33,6 +33,8 @@ public final class Scene {
 
         public String type;
         public float x, y, z, rot, scale = 1;
+        /** Taken from its place and thrown. */
+        public boolean gone;
     }
 
     /** kind: obj, npc, door, trap, stash, exit. */
@@ -62,11 +64,22 @@ public final class Scene {
             + "bigtable 2.2 1.3 .9,container 1.25 3 2.6,crate .55 .55 1,barrel .35 .35 1,wagon 1.4 7 3,bench .9 .3 .6,pillar .4 .4 4,bed .5 1 .8,cabinet .5 .3 2,server .45 .45 2,desk .9 .4 .9,vent .9 .9 1.3,"
             + "heli 1.2 3 2.4,pew 1.3 .3 .9,altar .9 .5 1.1,optable .5 1.1 .9,fence 1.5 .1 1.1,statue .5 .5 2.6,dj 1.2 .5 1.3,speaker .5 .4 1.8,monitor .4 .3 1.2,crane 1 1 6,hydrant .2 .2 .7,phonebooth .5 .5 2.2,rubble .8 .6 .7,shelf 1 .25 2,safe .4 .4 .9,filmcam .35 .5 1.3,softbox .3 .3 .8,sarcophagus .8 1.4 1.1,winerack 1 .3 2.2,"
             + "plant .3 .3 1.3,toilet .3 .35 .9,sink .4 .3 .9,stove .45 .4 1,fridge .45 .4 1.9,wardrobe .7 .35 2.1,vending .5 .4 1.9,piano .8 .4 1.2,tv .5 .3 1.1,gurney .45 1 .9,pallet .7 .6 .5,trash .5 .45 .6,locker .35 .3 1.9,generator .7 .5 1.1,boiler .6 .6 2.4,"
-            + "mirror .4 .15 1.8,counter 1 .4 1.1,kiosk 1 .8 2.4,bike .8 .2 1,workbench .9 .45 1,tires .45 .45 .9,coffin .5 1 .8,cage .6 .6 2,cross .3 .2 2.2,drip .2 .2 1.8,washer .4 .4 1,mannequin .25 .25 1.7,fountain 1.6 1.6 1.2,hedge 1.2 .35 1.2,throne .7 .6 2.4,boat 1.6 4 1.6";
+            + "mirror .4 .15 1.8,counter 1 .4 1.1,kiosk 1 .8 2.4,bike .8 .2 1,workbench .9 .45 1,tires .45 .45 .9,coffin .5 1 .8,cage .6 .6 2,cross .3 .2 2.2,drip .2 .2 1.8,washer .4 .4 1,mannequin .25 .25 1.7,fountain 1.6 1.6 1.2,hedge 1.2 .35 1.2,throne .7 .6 2.4,boat 1.6 4 1.6,stake .25 .25 3,spire .9 .9 6,chair .22 .22 .9,sedan .9 2.1 1.2,taxi .9 2.1 1.2,jeep .9 2.1 1.7,van 1 2.4 2.1,truck 1.2 3.5 2.9,bin .22 .22 .8,tipped .5 .45 .5";
         for (String s : t.split(",")) {
             String[] p = s.split(" ");
             SOLID.put(p[0], new float[] { Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]) });
         }
+    }
+
+    /** Half the width, half the depth, height; null for what one walks through. */
+    public static float[] size(String type) {
+        return SOLID.get(type);
+    }
+
+    /** How much a piece of furniture shrinks to fit a picture of the size of two. */
+    public static float fits(String type) {
+        float[] q = SOLID.get(type);
+        return q == null ? 1.1F : Math.min(1.5F, 1.25F / Math.max(q[2] * 0.62F, Math.max(q[0], q[1])));
     }
 
     public static final float CELL = 0.5F;
@@ -114,8 +127,89 @@ public final class Scene {
                 if (!line.isEmpty() && line.charAt(0) != '#') parse(line);
             }
             hide();
+            watch();
         } catch (Exception e) {
             throw new IllegalStateException("Scene " + name + ":" + no + " " + line, e);
+        }
+    }
+
+    /** An eye under the ceiling that turns from side to side. */
+    public static final class Cam {
+
+        public float x, y, z, yaw, phase;
+        /** What it sees now is the same on both sides: only the tick is needed. */
+        public double turn(double t) {
+            return yaw + Math.sin(t * 0.018 + phase) * SWING;
+        }
+    }
+
+    public static final double EYE = 9, LENS = 24, SWING = 46;
+    public final List<Cam> cams = new ArrayList<>();
+    private int[] reach;
+    private List<Integer> edges;
+
+    public boolean films(Cam c, double t, double x, double z) {
+        double d = Math.hypot(x - c.x, z - c.z), a = Math.toDegrees(Math.atan2(x - c.x, z - c.z)) - c.turn(t);
+        return d < EYE && (d < 0.8 || Math.abs((a % 360 + 540) % 360 - 180) < LENS) && sees(c.x, c.z, x, z);
+    }
+
+    /** Where the wall is behind the back, in degrees to look away from it; NaN when there is none, or more than one. */
+    private double back(float x, float z) {
+        double at = Double.NaN;
+        for (int k = 0; k < 4; k++) if (aim(x, z, x + Math.sin(k * Math.PI / 2) * 1.2, z + Math.cos(k * Math.PI / 2) * 1.2, 1.75, false) == 3) {
+            if (!Double.isNaN(at)) return Double.NaN;
+            at = k * 90 + 180;
+        }
+        return at;
+    }
+
+    /** The eyes of the guards and the one computer all of them write to. The seed decides, the same on both sides. */
+    private void watch() {
+        JsonObject o = Story.ROOT.getAsJsonObject("cams");
+        if (o == null || !o.has(name) || edges == null || edges.isEmpty()) return;
+        java.util.Random r = new java.util.Random(seed * 53L + name.hashCode());
+        Thing pc = null;
+        for (int i = 0; i < 700 && pc == null; i++) {
+            int c = edges.get(r.nextInt(edges.size()));
+            float x = (c % gw + 0.5F) * CELL, z = (c / gw + 0.5F) * CELL;
+            String on = "";
+            for (Floor f : floors) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) on = f.tex;
+            if (reach[c] < 30 || i < 500 && "asphalt sidewalk dirt grass water planks".contains(on)) continue;
+            double a = back(x, z);
+            boolean ok = !Double.isNaN(a);
+            for (Thing t : things) ok &= Math.hypot(t.x - x, t.z - z) > 2;
+            for (Foe f : foes) ok &= Math.hypot(f.x - x, f.z - z) > 2;
+            if (!ok) continue;
+            pc = new Thing();
+            pc.kind = "obj";
+            pc.id = "guardpc";
+            pc.model = "monitor";
+            pc.x = x;
+            pc.z = z;
+            pc.rot = (float) a;
+            pc.label = "Компьютер охраны";
+        }
+        if (pc == null) return;
+        things.add(pc);
+        int n = o.get(name)
+            .getAsInt();
+        for (int i = 0; i < 900 && cams.size() < n; i++) {
+            int c = edges.get(r.nextInt(edges.size()));
+            float x = (c % gw + 0.5F) * CELL, z = (c / gw + 0.5F) * CELL;
+            boolean ok = Math.hypot(x - spawnX, z - spawnZ) > 9;
+            for (Cam q : cams) ok &= Math.hypot(q.x - x, q.z - z) > (i < 600 ? 15 : 9);
+            double a = ok ? back(x, z) : Double.NaN;
+            if (Double.isNaN(a)) continue;
+            int open = 0;
+            for (int k = -4; k <= 4; k++) if (stop(x, z, x + Math.sin(Math.toRadians(a + k * 15)) * 5, z + Math.cos(Math.toRadians(a + k * 15)) * 5) > 1) open++;
+            if (open < (i < 600 ? 7 : 5)) continue;
+            Cam q = new Cam();
+            q.x = x;
+            q.z = z;
+            q.y = height(x, z) + 2.35F;
+            q.yaw = (float) a;
+            q.phase = r.nextFloat() * 6;
+            cams.add(q);
         }
     }
 
@@ -131,7 +225,7 @@ public final class Scene {
             float cx = (x + 0.5F) * CELL, cz = (z + 0.5F) * CELL;
             if (cx > b.x0 - 0.25F && cx < b.x1 + 0.25F && cz > b.z0 - 0.25F && cz < b.z1 + 0.25F) door[z * gw + x] = true;
         }
-        int[] far = new int[gw * gd];
+        int[] far = reach = new int[gw * gd];
         Arrays.fill(far, -1);
         java.util.PriorityQueue<int[]> q = new java.util.PriorityQueue<>((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
         int s = cell(spawnX, spawnZ);
@@ -147,7 +241,7 @@ public final class Scene {
                 q.add(new int[] { c[0] + (door[n] ? 9 : 1), n });
             }
         }
-        List<Integer> l = new ArrayList<>();
+        List<Integer> l = edges = new ArrayList<>();
         for (int z = 1; z < gd - 1; z++) for (int x = 1; x < gw - 1; x++) {
             int c = z * gw + x;
             if (far[c] < 8 || solid[c] != 0) continue;
@@ -472,6 +566,40 @@ public final class Scene {
         }
     }
 
+    /** Furniture that has been taken away tonight, by its number in the list; the same on both sides. */
+    public final List<Integer> taken = new ArrayList<>();
+
+    /** Whether somebody who stands here can lay hands on it. */
+    public boolean reach(int i, double x, double z) {
+        if (i < 0 || i >= props.size()) return false;
+        Prop p = props.get(i);
+        float[] q = SOLID.get(p.type);
+        return !p.gone && Math.abs(p.y - height(p.x, p.z)) < 0.3F && Math.hypot(p.x - x, p.z - z) < 1.7 + (q == null ? 0.2 : Math.max(q[0], q[1]) * p.scale);
+    }
+
+    /** Lifts a piece of furniture out of the place: what it covered is free ground again. */
+    public void take(int i) {
+        if (i < 0 || i >= props.size() || props.get(i).gone) return;
+        Prop p = props.get(i);
+        p.gone = true;
+        taken.add(i);
+        parts = null;
+        float[] q = SOLID.get(p.type);
+        if (q == null) return;
+        Shape me = null;
+        for (Shape t : shapes) if (t.box == null && !t.leaf && t.x == p.x && t.z == p.z && t.hw == q[0] * p.scale) me = t;
+        if (me == null) return;
+        shapes.remove(me);
+        double far = me.hw + me.hd + 1;
+        for (int z = Math.max(0, (int) ((p.z - far) / CELL)); z < gd && z * CELL < p.z + far; z++) for (int x = Math.max(0, (int) ((p.x - far) / CELL)); x < gw && x * CELL < p.x + far; x++) {
+            double cx = (x + 0.5) * CELL, cz = (z + 0.5) * CELL;
+            if (!me.fills(cx, cz)) continue;
+            boolean held = false;
+            for (Shape t : shapes) held |= t.fills(cx, cz);
+            if (!held) solid[z * gw + x] = 0;
+        }
+    }
+
     public Thing thing(String id) {
         for (Thing t : things) if (t.id.equals(id)) return t;
         return null;
@@ -494,6 +622,32 @@ public final class Scene {
             if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1) return (float) (q.h0 + (q.h1 - q.h0) * (q.alongX ? (x - q.x0) / (q.x1 - q.x0) : (z - q.z0) / (q.z1 - q.z0)));
         }
         return 0;
+    }
+
+    /** Marks what can be seen from here: free ground, and the walls and things that stand next to it. fresh gets the new squares. */
+    void chart(java.util.BitSet seen, double x, double z, double r, List<Integer> fresh) {
+        List<Integer> l = new ArrayList<>();
+        for (int b = Math.max(0, (int) (z - r)); b < d && b <= z + r; b++) for (int a = Math.max(0, (int) (x - r)); a < w && a <= x + r; a++) {
+            double m = Math.hypot(a + 0.5 - x, b + 0.5 - z);
+            if (m > r || seen.get(b * w + a) && m > 2) continue;
+            if (m < 1.5 || clear(x, z, a + 0.5, b + 0.5)) l.add(b * w + a);
+        }
+        for (int i : l) for (int k = 0; k < 9; k++) {
+            int a = i % w + k % 3 - 1, b = i / w + k / 3 - 1;
+            if (a < 0 || b < 0 || a >= w || b >= d || k != 4 && walkable(a + 0.5, b + 0.5) || seen.get(b * w + a)) continue;
+            seen.set(b * w + a);
+            fresh.add(b * w + a);
+        }
+    }
+
+    /** A quick look over the walking grid, for the map only. */
+    private boolean clear(double x0, double z0, double x1, double z1) {
+        int n = (int) Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.4);
+        for (int i = 1; i <= n; i++) {
+            int c = cell(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n);
+            if (c < 0 || solid[c] == 2) return false;
+        }
+        return true;
     }
 
     public boolean walkable(double x, double z) {
@@ -521,6 +675,13 @@ public final class Scene {
         boolean holds(double px, double pz) {
             double dx = px - x, dz = pz - z;
             return Math.abs(dx * c - dz * s) < hw + 0.05 && Math.abs(dx * s + dz * c) < hd + 0.05;
+        }
+
+        /** The cells of the walking grid it takes, by the same rule as fill() and block(). */
+        boolean fills(double px, double pz) {
+            if (box != null) return px > box.x0 - 0.25F && px < box.x1 + 0.25F && pz > box.z0 - 0.25F && pz < box.z1 + 0.25F;
+            double dx = px - x, dz = pz - z;
+            return !leaf && Math.abs(dx * c - dz * s) < hw + 0.2 && Math.abs(dx * s + dz * c) < hd + 0.2;
         }
 
         /** A thin wall with the two on its different sides, however tightly one of them is pressed to it. */

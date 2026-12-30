@@ -49,7 +49,7 @@ public class WodClient extends Wod.Proxy {
         String kind;
         float start;
         double x, y, z, tx, ty, tz;
-        int id = -1, n, color = 0xffffff;
+        int id = -1, n, color = 0xffffff, said;
         String text = "", shape = "";
     }
 
@@ -75,6 +75,10 @@ public class WodClient extends Wod.Proxy {
     static final List<Line> LOG = new ArrayList<>(), NOTES = new ArrayList<>();
     static final Set<String> VISIBLE = new HashSet<>(), OPEN = new HashSet<>(), USED = new HashSet<>();
     static JsonObject dialog, dice, ending;
+    /** Who listens to the talk with this player and what each of them would say; what the one who speaks has said last. */
+    static JsonArray hints = new JsonArray();
+    static JsonObject picked;
+    static float pickedAt = -99;
     static String secret, card = "";
     static JsonObject spoils, loot, result;
     static float resultAt = -99, spoilsAt = -99, pulseAt = -99, diceAt = -99, secretAt = -99, turnAt = -99, cardAt = -99, beastAt = -99, now, dt;
@@ -299,7 +303,13 @@ public class WodClient extends Wod.Proxy {
             case "state":
                 state = o;
                 break;
+            case "cams":
+                Stage.lens = o;
+                Stage.lensAt = now;
+                break;
             case "scene":
+                Stage.lens = null;
+                Chart.clear();
                 sceneName = s(o, "name");
                 dawn = b(o, "dawn");
                 PUPPETS.clear();
@@ -310,13 +320,41 @@ public class WodClient extends Wod.Proxy {
                 Stage.travel(sceneName, s(o, "from"));
                 Audio.play("whoosh", 0.8F, 0, 0.5F);
                 break;
+            case "map":
+                Chart.take(o);
+                break;
             case "spoils":
                 spoils = o;
                 spoilsAt = now;
                 break;
-            case "loot":
-                loot = o.has("name") ? o : null;
+            case "study":
+                studied = o;
+                studiedAt = now;
                 break;
+            case "loot":
+                if (loot == null || !b(loot, "shop") || o.has("name")) loot = o.has("name") ? o : null;
+                break;
+            case "shop": { // the same window as for a body, with prices
+                if (!o.has("name")) {
+                    if (loot != null && b(loot, "shop")) loot = null;
+                    break;
+                }
+                JsonArray it = new JsonArray();
+                JsonObject ask = new JsonObject();
+                for (JsonElement e : o.getAsJsonArray("items")) {
+                    it.add(e.getAsJsonObject()
+                        .get("id"));
+                    ask.add(s(e.getAsJsonObject(), "id"), e.getAsJsonObject()
+                        .get("ask"));
+                }
+                for (JsonElement e : o.getAsJsonArray("gear")) ask.add("g" + i(e.getAsJsonObject(), "u"), e.getAsJsonObject()
+                    .get("ask"));
+                o.add("items", it);
+                o.add("ask", ask);
+                o.addProperty("shop", true);
+                loot = o;
+                break;
+            }
             case "result":
                 result = o;
                 resultAt = now;
@@ -328,6 +366,7 @@ public class WodClient extends Wod.Proxy {
                 set(VISIBLE, o.getAsJsonArray("on"));
                 set(OPEN, o.getAsJsonArray("open"));
                 set(USED, o.getAsJsonArray("used"));
+                if (Stage.shown != null && o.has("gone")) for (JsonElement e : o.getAsJsonArray("gone")) Stage.shown.take(e.getAsInt());
                 break;
             case "actors": {
                 Set<Integer> seen = new HashSet<>();
@@ -365,6 +404,8 @@ public class WodClient extends Wod.Proxy {
                         .getAsString();
                     p.magic = a.get(13)
                         .getAsString();
+                    p.notice = a.get(14)
+                        .getAsInt();
                 }
                 PUPPETS.keySet()
                     .retainAll(seen);
@@ -376,18 +417,34 @@ public class WodClient extends Wod.Proxy {
                 q.who = s(o, "who");
                 q.text = s(o, "t");
                 q.actor = i(o, "actor");
+                q.model = model(q.actor);
+                q.weigh = b(o, "weigh");
                 if (b(o, "narrator")) note(q.text);
                 else Audio.say(q);
                 log((q.who.isEmpty() ? "" : q.who + ": ") + q.text, q.gm ? 0xFFD09070 : 0xFFB0B8C8);
                 break;
             }
+            case "hints":
+                hints = o.getAsJsonArray("l");
+                break;
+            case "pick":
+                picked = o;
+                pickedAt = now;
+                log(s(o, "who") + ": «" + s(o, "t") + "»", 0xFFD8C090);
+                Audio.play("click", 0.6F, 0, 1);
+                break;
             case "dlg": {
+                boolean same = dialog != null && line != null && o.has("t") && s(o, "t").equals(line.text) && i(o, "actor") == line.actor;
                 dialog = o.has("t") ? o : null;
-                if (dialog != null && b(o, "talk")) {
+                if (dialog == null) hints = new JsonArray();
+                if (dialog == null && Audio.npc == line) Audio.npc = null;
+                if (dialog != null && !same) {
                     Audio.Speech q = new Audio.Speech();
                     q.who = s(o, "who");
                     q.text = s(o, "t");
                     q.actor = i(o, "actor");
+                    q.model = model(q.actor);
+                    line = q;
                     Audio.say(q);
                 }
                 break;
@@ -406,15 +463,20 @@ public class WodClient extends Wod.Proxy {
                 Audio.play("click", 0.6F, 0, 1);
                 break;
             case "chat": {
-                log(s(o, "who") + ": " + s(o, "t"), 0xFF90C8E8);
+                boolean npc = b(o, "npc");
+                if (!npc) log(s(o, "who") + ": " + s(o, "t"), 0xFF90C8E8);
                 Fx f = new Fx();
                 f.kind = "chat";
+                f.shape = !npc ? "" : b(o, "low") ? "low" : "talk";
+                f.tx = npc ? o.get("time")
+                    .getAsDouble() : 5;
                 f.start = now;
                 f.id = i(o, "actor");
                 f.n = i(o, "hero");
                 f.text = s(o, "t");
+                if (npc) FX.removeIf(q -> q.kind.equals("chat") && q.id == f.id);
                 FX.add(f);
-                Audio.play("click", 0.5F, 0, 1.4F);
+                if (!npc) Audio.play("click", 0.5F, 0, 1.4F);
                 break;
             }
             case "secret":
@@ -433,8 +495,62 @@ public class WodClient extends Wod.Proxy {
         }
     }
 
+    /** The line of the open dialogue: the answers wait for its last letter. */
+    static Audio.Speech line;
+
+    /** Who is being looked at closely, and since when. */
+    static JsonObject studied;
+    static float studiedAt;
+
+    private static String model(int actor) {
+        Puppet p = PUPPETS.get(actor);
+        return p == null ? "" : p.model;
+    }
+
+    /** Whose throat it is: m, f, b a beast, c something without one. */
+    private static String throat(Puppet p) {
+        if (p == null) return "m";
+        if (p.model.equals("quad") || p.model.equals("hitmark")) return "c";
+        if (p.beast() || java.util.Arrays.asList("fleshling", "firstborn", "lupine", "gargoyle", "ratghoul", "risen", "tar", "staker", "weaver", "midwife", "deer").contains(p.model)) return "b";
+        return Voices.woman(p.model) ? "f" : "m";
+    }
+
+    /** What he holds: the gun or the other thing. */
+    private static String held(Puppet p, boolean gun) {
+        if (p != null) for (String q : p.look.split(",")) {
+            String b = q.split("[.+]")[0];
+            if (java.util.Arrays.asList("pistol", "smg", "shotgun", "crossbow", "revolver", "sawn", "auto", "rifle", "dragon", "uzi", "tommy")
+                .contains(b)) {
+                if (gun) return b;
+            } else if (!gun && java.util.Arrays.asList("bat", "blade", "katana", "axe", "cane", "knuckles", "dagger", "hammer", "machete", "sledge", "sword", "fireaxe")
+                .contains(b)) return b;
+        }
+        return "";
+    }
+
+    private static float around() {
+        return 0.94F + Gfx.RND.nextFloat() * 0.12F;
+    }
+
     private static float pan(Puppet p) {
         return p == null ? 0 : Stage.pan(p.x, p.z);
+    }
+
+    /** What the last blow was struck with and when: every weapon lands with its own sound. */
+    private static String struck = "";
+    private static float struckAt = -9;
+
+    private static String landed(String w) {
+        if (now - struckAt > 1.2F) return w;
+        if (w.equals("blade")) return struck.equals("dagger") ? Gfx.RND.nextBoolean() ? "knife" : "slash" : "axe fireaxe".contains(struck) && !struck.isEmpty() ? "axe" : struck.equals("blade") ? "knife" : w;
+        return w.equals("fist") && struck.equals("knuckles") ? "knuckles" : w;
+    }
+
+    /** How well the thing that is told of now can be heard from here. */
+    private static float ear = 1;
+
+    private static void cry(String name, float vol, float pan, float rate) {
+        if (vol * ear > 0.02F) Audio.play(name, vol * ear, pan, rate);
     }
 
     private static void effect(JsonObject o) {
@@ -450,25 +566,55 @@ public class WodClient extends Wod.Proxy {
             f.z = p.tz;
         }
         float a = pan(p);
+        ear = p == null ? 1 : Math.max(p.id == i(me(), "actor") ? 0.35F : 0, Stage.ear(p.x, p.z, 24, 20));
         switch (k) {
             case "anim": {
                 String an = s(o, "a");
                 if (p != null) p.play(an, now);
-                if (an.equals("attack") || an.equals("slam") || an.equals("throw") || an.equals("leap")) Audio.play("whoosh", 0.7F, a, an.equals("slam") ? 0.7F : 1);
-                if (an.equals("claw")) Audio.play("claw", 0.8F, a, 1);
-                if (an.equals("shoot")) Audio.play("shoot", 1, a, 1);
-                if (an.equals("die")) Audio.play("die", 0.8F, a, 1);
+                if (an.equals("attack")) {
+                    String w = held(p, false);
+                    struck = w;
+                    struckAt = now;
+                    cry(w.isEmpty() || w.equals("knuckles") ? "swing_fist" : "bat axe sledge hammer cane fireaxe".contains(w) ? "swing_heavy" : "swing_blade", 0.7F, a, around() * (w.equals("sledge") ? 0.8F : 1));
+                } else if (an.equals("slam")) cry("slam", 0.8F, a, around());
+                else if (an.equals("throw")) cry("throw", 0.8F, a, around());
+                else if (an.equals("leap")) cry("leap", 0.7F, a, around());
+                else if (an.equals("claw")) cry("swing_claw", 0.8F, a, around());
+                else if (an.equals("feed")) {
+                    cry(s(o, "w").equals("bag") ? "bag" : "bite", 0.9F, a, around());
+                    if (s(o, "w").isEmpty()) cry("drink", 0.6F, a, around());
+                }
+                else if (an.equals("snap")) cry("m_bone", 0.9F, a, 1);
+                else if (an.equals("shoot")) {
+                    String w = held(p, true);
+                    cry(w.equals("auto") || w.equals("smg") || w.equals("uzi") || w.equals("tommy") || p != null && p.model.equals("quad") ? p != null && p.model.equals("quad") ? "drone" : w.equals("auto") ? "auto" : "smg" : w.equals("sawn") ? "shotgun" : w.isEmpty() ? "pistol" : w, 1, a, around() * (w.equals("tommy") ? 0.8F : w.equals("uzi") ? 1.15F : w.equals("sawn") ? 1.1F : 1));
+                } else if (an.equals("die")) {
+                    String t = throat(p);
+                    if (t.equals("c")) {
+                        cry("clang", 1, a, 0.7F);
+                        cry("servo", 0.9F, a, 0.8F);
+                    }
+                    else cry("die_" + t, 0.8F, a, around());
+                    cry("fall", 0.8F, a, around());
+                }
                 return;
             }
             case "hit":
                 if (p != null) p.play("hit", now);
-                Audio.play("hit", 1, a, 0.9F + Gfx.RND.nextFloat() * 0.25F);
+                String w = s(o, "w"), t = throat(p);
+                cry(w.equals("bite") ? "bite" : "hit_" + landed(w.isEmpty() ? "fist" : w), 1, a, around());
+                if (t.equals("c")) {
+                    cry("clang", 0.5F, a, around() * 1.2F);
+                    if (f.n > 3) cry("servo", 0.5F, a, around());
+                }
+                if (b(o, "last")) cry("gore", w.equals("fist") || w.equals("blunt") ? 0.6F : 0.9F, a, around());
+                else if (!t.equals("c") && (f.n > 3 || Gfx.RND.nextInt(2) == 0)) cry("hurt_" + t, 0.6F, a, around());
                 break;
             case "heal":
-                Audio.play("heal", 0.8F, a, 1);
+                cry("heal", 0.8F, a, 1);
                 break;
             case "miss":
-                Audio.play("miss", 0.5F, a, 1.3F);
+                cry("miss", 0.5F, a, 1.3F);
                 break;
             case "shot": {
                 Puppet q = PUPPETS.get(i(o, "to"));
@@ -477,18 +623,43 @@ public class WodClient extends Wod.Proxy {
                 f.tz = q.tz;
                 break;
             }
+            case "toss": // what flies, from where, where it falls and in how many ticks
+                f.x = o.get("x")
+                    .getAsDouble();
+                f.z = o.get("z")
+                    .getAsDouble();
+                f.tx = o.get("tx")
+                    .getAsDouble();
+                f.tz = o.get("tz")
+                    .getAsDouble();
+                f.n = i(o, "t");
+                f.text = (b(o, "p") ? "prop." : "") + s(o, "w");
+                f.shape = s(o, "s");
+                break;
+            case "burst":
+                f.x = o.get("x")
+                    .getAsDouble();
+                f.z = o.get("z")
+                    .getAsDouble();
+                f.shape = s(o, "s");
+                ear = Stage.ear(f.x, f.z, 34, 26);
+                a = Stage.pan(f.x, f.z);
+                cry(f.shape.equals("gas") ? "m_gas" : "bang", 1.2F, a, f.shape.equals("gas") ? 1 : 1.2F);
+                break;
             case "fire":
                 f.x = o.get("x")
                     .getAsDouble();
                 f.z = o.get("z")
                     .getAsDouble();
-                Audio.play("fire", 1.2F, 0, 0.7F);
-                Audio.play("bang", 0.6F, 0, 0.8F);
+                ear = Stage.ear(f.x, f.z, 30, 24);
+                a = Stage.pan(f.x, f.z);
+                cry("fire", 1.2F, a, 0.8F);
+                cry("bang", 0.6F, a, 0.8F);
                 break;
             case "disc": {
                 f.n = i(o, "clan");
                 f.color = new int[] { 0xff5030, 0xb060ff, 0xe0c030, 0x5080ff }[Math.max(0, f.n)];
-                Audio.play("disc", 1, a, 1);
+                cry("disc" + Math.max(0, Math.min(3, f.n)), 1, a, around());
                 Puppet q = PUPPETS.get(i(o, "to"));
                 f.tx = q == null ? f.x : q.tx;
                 f.tz = q == null ? f.z : q.tz;
@@ -501,9 +672,7 @@ public class WodClient extends Wod.Proxy {
                 f.n = o.has("big") ? 1 : 0;
                 f.tx = q == null ? f.x : q.tx;
                 f.tz = q == null ? f.z : q.tz;
-                boolean loud = f.shape.equals("quake") || f.shape.equals("flash");
-                Audio.play(f.shape.equals("quake") ? "thunder" : f.shape.equals("flash") ? "fire" : f.shape.equals("swarm") ? "claw" : f.shape.equals("drops") ? "heal" : "disc", 0.9F, a, f.shape.equals("drops") ? 0.6F : f.shape.equals("cloud") ? 0.6F : f.shape.equals("chains") ? 1.5F : loud ? 1.1F : 1.2F);
-                if (f.n > 0) Audio.play("beast", 0.35F, a, 0.7F);
+                cry(Sfx.magic(s(o, "m"), f.shape), 1, a, around() * (f.n > 0 ? 0.92F : 1.04F));
                 break;
             }
             case "frenzy":
@@ -514,18 +683,21 @@ public class WodClient extends Wod.Proxy {
                 f.n = 1;
                 f.tx = f.x;
                 f.tz = f.z;
-                Audio.play("beast", 1.4F, a, 0.62F);
-                Audio.play("thunder", 0.6F, a, 0.5F);
+                cry("beast", 1.3F, a, 0.8F);
+                cry("rift", 0.7F, a, 0.8F);
                 break;
             case "sober":
-                Audio.play("heal", 0.7F, a, 0.6F);
+                cry("calm", 0.8F, a, 1);
                 return;
             case "beast":
                 beastAt = now;
-                Audio.play("beast", 1.2F, a, 1);
+                cry("beast", 1.2F, a, 1);
                 return;
             case "alert":
-                Audio.play("bang", 0.4F, a, 2);
+                cry("alert", 0.7F, a, around());
+                if (!s(o, "s").isEmpty()) cry(Gfx.RND.nextInt(3) > 0 ? "scream" : "panic", 0.7F, a, throat(p).equals("m") ? 0.84F : 1.04F);
+                if (p != null && "hunter inquisition swat swat_fire trooper agent police guard".contains(p.model)) cry("radio", 0.45F, a, 1);
+                else if (p != null && (p.model.equals("quad") || p.model.equals("hitmark"))) cry("scan", 0.5F, a, 1);
                 break;
             case "turn":
                 turnAt = now;
@@ -540,14 +712,27 @@ public class WodClient extends Wod.Proxy {
                 Audio.play("turn", 1, 0, 0.5F);
                 return;
             case "turnof":
-                if (i(o, "id") == i(me(), "actor")) Audio.play("clue", 0.8F, 0, 0.7F);
+                if (i(o, "id") == i(me(), "actor")) Audio.play("mine", 0.8F, 0, 1);
                 return;
             case "pulse":
                 pulseAt = now;
-                Audio.play("thunder", 0.7F, 0, 0.6F);
+                Audio.play("bond", 0.8F, 0, 0.9F);
                 return;
             case "sound":
-                Audio.play(s(o, "s"), 0.9F, 0, 1);
+                if (o.has("x")) { // it has a place
+                    double x = o.get("x")
+                        .getAsDouble(), z = o.get("z")
+                            .getAsDouble();
+                    ear = Stage.ear(x, z, "door click coin trap".contains(s(o, "s")) ? 14 : 24, "door click coin".contains(s(o, "s")) ? 9 : 20);
+                    a = Stage.pan(x, z);
+                } else ear = 1;
+                if (s(o, "s").equals("level")) { // the whole town has turned its head
+                    cry("rift", 1, 0, 0.7F);
+                    cry("breach", 0.9F, 0, 0.62F);
+                    cry("m_rot", 0.7F, 0, 0.6F);
+                    break;
+                }
+                cry(s(o, "s").equals("disc") ? "m_word" : s(o, "s"), 0.9F, a, 1);
                 return;
             default:
                 return;

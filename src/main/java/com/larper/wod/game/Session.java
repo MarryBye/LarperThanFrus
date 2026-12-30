@@ -38,6 +38,7 @@ public final class Session {
     public int turn = 1, masq, ticks, over = -1;
     public Scene scene;
     public final List<Actor> actors = new ArrayList<>();
+    final Gossip gossip = new Gossip(this);
     public Fight fight;
     boolean dirty = true;
     /** The way through the Womb: contraction 1 or 2 (0 = not there), ticks left in it, turn on which the party fell in, cords cut. */
@@ -45,7 +46,7 @@ public final class Session {
     private int wombLeft, cuts;
     private boolean falling;
     private static final int WOMB = 20 * 400;
-    private final int seed;
+    final int seed;
     private String twist = "";
     private final java.util.Map<String, String> loot = new java.util.HashMap<>();
     private final Set<String> dealt = new HashSet<>();
@@ -53,7 +54,7 @@ public final class Session {
     public int kills, spared;
     private final List<String> deadNames = new ArrayList<>(), sparedNames = new ArrayList<>();
     /** The Masquerade falls at this mark. */
-    public static final int MASQ = 10, TURNS = 12, ROOF = 11, LEAKS = 2;
+    public static final int MASQ = 10, TURNS = 12, ROOF = 11;
     private static final List<String> OPEN = Arrays.asList("club", "metro", "forest");
     /** What was reached tonight, for the map of the progress; witnesses that got away from this place. */
     private final Set<String> marked = new HashSet<>();
@@ -76,20 +77,21 @@ public final class Session {
     private final Set<String> passed = new HashSet<>();
     /** The last hour: what was chosen on the roof, how it is to be done, those who stand in the way and the one who has to live. */
     private String wish = "";
-    private JsonObject mission;
+    JsonObject mission;
     private final List<Actor> bosses = new ArrayList<>();
     Actor ward;
     private int nextId = 1, phaseTicks, leaveAt = -1, sceneTicks;
-    private final Set<String> opened = new HashSet<>(), revealed = new HashSet<>();
+    final Set<String> opened = new HashSet<>(), revealed = new HashSet<>();
     final Set<String> used = new HashSet<>();
-    private final List<String> events = new ArrayList<>(), visited = new ArrayList<>();
+    private final List<String> events = new ArrayList<>();
+    final List<String> visited = new ArrayList<>();
     private String lastActors = "", secretKind;
 
     /** What the table is deciding: kind is loc, event, ready or plan. */
-    private String voteKind, voteTitle;
+    String voteKind, voteTitle;
     private JsonArray voteOptions;
     private int voteEnd;
-    private String eventId;
+    public String eventId = "";
 
     /** How things stood before a choice, to tell afterwards what it has brought. */
     private final class Before {
@@ -126,7 +128,7 @@ public final class Session {
         Runnable what;
     }
 
-    private final List<Later> later = new ArrayList<>();
+    final List<Later> later = new ArrayList<>();
     /** Codes that the terminal of the clinic knows about, and the one that opens it. */
     private final String[] codes = new String[3];
     private final int right;
@@ -138,6 +140,10 @@ public final class Session {
         for (int i = 0; i < 3; i++) codes[i] = String.valueOf(100 + 300 * i + rnd.nextInt(290));
         this.seed = rnd.nextInt();
         patron = PATRONS[rnd.nextInt(3)];
+        prey = Story.list("breakers")
+            .get(rnd.nextInt(Story.list("breakers")
+                .size()))
+            .getAsJsonObject();
         for (int i = 0; i < 3; i++) npcRoll[i] = 1 + rnd.nextInt(3);
         secretKind = new String[] { "evidence", "save", "steal" }[rnd.nextInt(3)];
         for (JsonElement e : Story.list("events")) events.add(Story.str(e.getAsJsonObject(), "id"));
@@ -159,8 +165,11 @@ public final class Session {
 
     /** The player is gone for good; the rest goes on without them. */
     public void leave(UUID id) {
-        Hero h = heroes.remove(id);
+        Hero h = heroes.get(id);
         if (h == null) return;
+        close(h);
+        release(h);
+        heroes.remove(id);
         if (h.actor != null) {
             if (fight != null) fight.remove(h.actor);
             // whatever the campaign cannot go on without stays with the party
@@ -209,12 +218,18 @@ public final class Session {
         all("log", o("t", s));
     }
 
-    void note(Hero h, String s) {
-        if (h != null) out.send(h.id, "note", o("t", s));
+    /** A word for the player alone; the others have nobody to read it. */
+    void note(Sheet h, String s) {
+        if (h instanceof Hero) out.send(((Hero) h).id, "note", o("t", s));
     }
 
     void fx(Object... kv) {
         all("fx", o(kv));
+    }
+
+    /** A sound with a place of its own: only those who are near can hear it. */
+    void noise(String name, double x, double z) {
+        fx("k", "sound", "s", name, "x", x, "z", z);
     }
 
     void anim(Actor a, String name) {
@@ -234,6 +249,9 @@ public final class Session {
             .replace("{party}", party)
             .replace("{spared}", sparedNames.isEmpty() ? "незнакомец" : sparedNames.get(0)
                 .split("\\|")[1]);
+        if (s.contains("{prey")) s = s.replace("{prey_crime}", Story.str(prey, "crime"))
+            .replace("{prey_name}", Story.str(prey, "name"))
+            .replace("{prey_place}", haunt().isEmpty() && preyAt.isEmpty() ? "" : Story.str(Story.obj("places", preyAt.isEmpty() ? haunt() : preyAt), "name"));
         for (int i = 0; i < 3; i++) s = s.replace("{code" + i + "}", codes[i]);
         s = s.replace("{code}", codes[right]);
         JsonObject p = Story.obj("patrons", patron);
@@ -244,11 +262,32 @@ public final class Session {
 
     /** The storyteller speaks: every client voices it and looks at him. */
     void gm(String text) {
+        if (text.isEmpty()) return;
         all("say", o("gm", true, "who", "Рассказчик", "t", fill(text, null)));
     }
 
+    /** A line may have other words for those who kill and those who let go, and several of them: one that has not been said yet. */
     void gmLine(String id) {
-        gm(Story.str(Story.ROOT.getAsJsonObject("gm"), id));
+        String t = words(id);
+        if (t.isEmpty()) return;
+        boolean weigh = !id.startsWith("after_") && !"intro empty cold to_clinic street_clear council".contains(id);
+        all("say", o("gm", true, "who", "Рассказчик", "weigh", weigh, "t", fill(t, null)));
+    }
+
+    private String words(String id) {
+        JsonObject g = Story.ROOT.getAsJsonObject("gm");
+        JsonElement e = g.has(id + "@" + path()) ? g.get(id + "@" + path()) : g.get(id);
+        if (e == null) return "";
+        if (!e.isJsonArray()) return e.getAsString();
+        List<Integer> l = new ArrayList<>();
+        for (int i = 0; i < e.getAsJsonArray()
+            .size(); i++) if (!used.contains("g:" + id + i)) l.add(i);
+        if (l.isEmpty()) return "";
+        int n = l.get(id.startsWith("path_") && !used.contains("g:" + id + 0) ? 0 : rnd.nextInt(l.size()));
+        used.add("g:" + id + n);
+        return e.getAsJsonArray()
+            .get(n)
+            .getAsString();
     }
 
     boolean is(String cond, Hero h) {
@@ -265,12 +304,6 @@ public final class Session {
                     break;
                 case "patron":
                     r = patron.equals(v);
-                    break;
-                case "arts":
-                    r = h != null && h.learns();
-                    break;
-                case "art":
-                    r = h != null && h.learns(v);
                     break;
                 case "item":
                     r = h != null && h.items.contains(v);
@@ -311,6 +344,9 @@ public final class Session {
                     break;
                 case "hungry":
                     r = h != null && h.hunger >= 3;
+                    break;
+                case "prey":
+                    r = v.equals("free") && preyAt.isEmpty() && turn < 8 && !mission() && !haunt().isEmpty();
                     break;
                 case "code":
                     r = v.equals("" + right);
@@ -353,6 +389,9 @@ public final class Session {
                         fx("k", "sound", "s", "clue");
                     }
                     break;
+                case "grow":
+                    gain(h, v);
+                    break;
                 case "item":
                     for (Hero q : h != null ? Collections.singletonList(h) : heroes.values()) {
                         give(q, v);
@@ -363,7 +402,7 @@ public final class Session {
                     if (h != null) h.items.remove(v);
                     break;
                 case "disc":
-                    if (h != null) pay(h, 0);
+                    if (h != null) pay(h, h.born(0));
                     break;
                 case "turn":
                     turn(Integer.parseInt(v));
@@ -376,7 +415,7 @@ public final class Session {
                     things();
                     break;
                 case "sate": // fed, or talked back into himself
-                    for (Actor a : actors) if (v.equals(a.key)) a.starve = 0;
+                    for (Actor a : actors) if (v.equals(a.key)) a.sheet.hunger = Math.min(2, a.sheet.hunger);
                     break;
                 case "beast": // hunger was stronger than words
                     later(6, () -> { for (Actor a : new ArrayList<>(actors)) if (v.equals(a.key)) unleash(a); });
@@ -396,8 +435,14 @@ public final class Session {
                         a.still = true;
                     }
                     break;
+                case "trade":
+                    if (h != null) trade.open(h, h.partner);
+                    break;
+                case "prey":
+                    prey(v, h);
+                    break;
                 case "womb":
-                    if (falling || wombTurn > 0 || mission != null) break;
+                    if (falling || doom || wombTurn > 0 || mission != null) break;
                     falling = true;
                     for (Hero q : heroes.values()) if (q != h) note(q, h == null ? "Дверь открывается внутрь." : "Пол под ногами становится мягким. " + h.name + " разбудил то, что под ним.");
                     later(70, this::enterWomb);
@@ -432,9 +477,6 @@ public final class Session {
                 case "raid":
                     raid(Integer.parseInt(v), "", "На шум уже идут.", 9);
                     break;
-                case "grow":
-                    grow(h, v);
-                    break;
                 case "leave":
                     if (h != null) {
                         h.leaving = true;
@@ -444,8 +486,10 @@ public final class Session {
                     break;
                 case "hush": // the witness believes it was nothing
                     if (h != null && h.partner != null) {
-                        h.partner.panic = false;
-                        h.partner.path.clear();
+                        for (Actor q : actors) if (q == h.partner || q.panic && !q.down && q.dist(h.partner) < 7) { // whoever stands near believes it as well
+                            q.panic = q.flee = false;
+                            q.path.clear();
+                        }
                         flags.add("hushed");
                         note(h, "Свидетель успокоился. Маскарад цел.");
                     }
@@ -463,6 +507,14 @@ public final class Session {
                         note(h, "Вас пропускают.");
                     }
                     break;
+                case "part": // they leave, and nobody has died
+                    if (h != null && h.partner != null) {
+                        String g = h.partner.group;
+                        watch.computeIfAbsent(g, q -> new int[2])[0] = 0;
+                        for (Actor q : new ArrayList<>(actors)) if (!q.down && q.hero == null && (q == h.partner || !g.isEmpty() && q.group.equals(g))) withdraw(q);
+                        log("Разошлись без крови.");
+                    }
+                    break;
                 case "backoff":
                     if (h != null && h.partner != null && watch.containsKey(h.partner.group)) watch.get(h.partner.group)[0] = ticks + 20 * 12;
                     break;
@@ -472,14 +524,16 @@ public final class Session {
                     break;
                 }
                 case "treason": {
-                    Actor to = keyed("prince");
-                    if (to == null || mission == null) break;
-                    wish = "monster";
-                    mission = o("place", "court", "to", "prince", "kill", 1, "goal", "Убейте Принца.");
+                    if (mission == null || !mission.has("last")) break;
+                    Actor to = keyed(Story.str(mission, "to"));
+                    if (to == null) break;
+                    boolean crown = "prince".equals(to.key);
+                    wish = crown ? "monster" : "baron";
+                    mission = o("place", scene.name, "to", to.key, "kill", 1, "goal", crown ? "Убейте Принца." : "Убейте Барона.");
                     bosses.clear();
                     bosses.add(to);
-                    to.kind = "prince";
-                    to.look = "sword";
+                    to.kind = crown ? "prince" : "anarch_boss";
+                    wield(to, crown ? "sword" : "sledge");
                     to.group = "boss";
                     for (Actor a : actors) if (a == to || a.group.equals("friends")) {
                         a.side = Actor.ENEMY;
@@ -488,6 +542,9 @@ public final class Session {
                     later(5, () -> { if (h != null && h.actor != null) startFight(h.actor, to, "boss"); });
                     break;
                 }
+                case "tape":
+                    tape(v.equals("off"));
+                    break;
                 case "secret":
                     if (h != null && h.secret.equals(v)) secret(h);
                     break;
@@ -508,12 +565,160 @@ public final class Session {
     }
 
     void masq(int n) {
-        masq = Math.max(0, masq + n);
+        if (doom) return;
+        int was = level();
+        masq = Math.max(0, Math.min(wombTurn > 0 || held != null ? MASQ - 1 : MASQ, masq + n)); // what happens there nobody in the city sees
+        int now = level();
+        if (now != was && now < 4 && ending.isEmpty()) {
+            if (now > was && used.add("masq" + now)) later(60, () -> gmLine("masq" + now));
+            if (was > 1 && now < 2) later(60, () -> gmLine("masq_calm"));
+            if (now > was && now > 1 && phase.equals(SCENE) && mission == null && wombTurn == 0 && held == null) later(20 * (20 + rnd.nextInt(20)), this::dispatch);
+        }
+        if (n > 0) noisy = true;
+        if (n > 0 && masq > 0) fx("k", "sound", "s", now > was ? "level" : "breach");
         if (n > 0) log("Маскарад под угрозой (" + masq + "/" + MASQ + ").");
         dirty = true;
     }
 
-    void hunger(Hero h, int n) {
+    /** One who has seen it and got away beyond the edge of the place costs one mark. */
+    void told(Actor a) {
+        actors.remove(a);
+        log("Свидетель ушёл: " + a.name + " всё расскажет.");
+        leaks++;
+        masq(1);
+    }
+
+    /** What is under the feet there. */
+    private String under(double x, double z) {
+        String t = "";
+        for (Scene.Floor f : scene.floors) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) t = f.tex;
+        return t;
+    }
+
+    private boolean indoors(double x, double z) {
+        return !" asphalt sidewalk dirt grass gravel roof helipad mire ".contains(" " + under(x, z) + " ");
+    }
+
+    /** A street, where whatever happens is known by the morning. Rooms are not one, nor the woods, nor a yard with walls on nearly all sides. */
+    boolean street(double x, double z) {
+        if (scene.name.equals("forest") || !" asphalt sidewalk gravel dirt ".contains(" " + under(x, z) + " ")) return false;
+        int shut = 0;
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4, tx = x + Math.sin(a) * 8, tz = z + Math.cos(a) * 8;
+            if (tx > 0 && tz > 0 && tx < scene.w && tz < scene.d && !scene.sees(x, z, tx, tz)) shut++;
+        }
+        return shut < 5;
+    }
+
+    /** The ends of the place: beyond them nobody of the party can follow. x z and which way out. Where walls stand all round it is the way by which the party has come. */
+    private List<double[]> rim;
+
+    private List<double[]> rim() {
+        if (rim != null) return rim;
+        rim = new ArrayList<>();
+        for (int side = 0; side < 4; side++) for (double k = 1; k < (side < 2 ? scene.w : scene.d) - 0.5; k += 1.5) for (double in = 0.4; in < 1.8; in += 0.45) {
+            double x = side < 2 ? k : side == 2 ? in : scene.w - in, z = side < 2 ? side == 0 ? in : scene.d - in : k;
+            if (!scene.walkable(x, z) || indoors(x, z)) continue;
+            rim.add(new double[] { x, z, side == 2 ? -1 : side == 3 ? 1 : 0, side == 0 ? -1 : side == 1 ? 1 : 0 });
+            break;
+        }
+        if (rim.isEmpty()) rim.add(new double[] { scene.spawnX, scene.spawnZ, 0, 0 });
+        return rim;
+    }
+
+    /** A witness runs for the nearest end of the place and opens the doors on his way. */
+    private void bolt(Actor a) {
+        a.flee = true;
+        Scene.Trail t = scene.trail(a.x, a.z, rim());
+        if (t == null) {
+            a.search = ticks + 20 * 5; // sits where he is
+            return;
+        }
+        Scene.Thing d = t.door == null ? null : scene.thing(t.door);
+        a.patrolX = a.patrolZ = -99;
+        if (d != null) {
+            if (a.dist(d.x, d.z) > 1.7) go(a, d.x, d.z);
+            if (a.path.isEmpty() || a.dist(d.x, d.z) < 2.2) open(t.door);
+            return;
+        }
+        double[] g = rim().get(t.goal);
+        go(a, g[0], g[1]);
+        a.patrolX = (float) (g[0] + g[2] * 3);
+        a.patrolZ = (float) (g[1] + g[3] * 3);
+        a.path.add(new float[] { (float) a.patrolX, (float) a.patrolZ });
+    }
+
+    // ---------------------------------------------------------------- eyes that do not sleep
+
+    /** The cameras of this place have the party on record; what became of the computer: 0 nobody has touched it, 1 it is wiped, 2 it is locked. What the record has cost and will still cost. */
+    boolean taped;
+    int pc, tapeCost, tapeOwed;
+    /** Whom somebody has drunk dry here. */
+    private final Set<Actor> bitten = new HashSet<>();
+
+    private boolean watched() {
+        return scene != null && !scene.cams.isEmpty() && mission == null && wombTurn == 0 && held == null && pc != 1;
+    }
+
+    void filmed(Actor by) {
+        if (taped || doom || !watched() || by.down) return;
+        boolean on = false;
+        for (Scene.Cam c : scene.cams) on |= scene.films(c, ticks, by.x, by.z);
+        if (!on) return;
+        taped = true;
+        flags.add("taped");
+        tapeCost = pc == 2 ? 2 : Math.max(0, Math.min(2, MASQ - 1 - masq)); // nothing is lost for good while it can still be wiped
+        tapeOwed = 2 - tapeCost;
+        fx("k", "sound", "s", "scan");
+        log("Камера сняла " + by.name + ".");
+        masq(tapeCost);
+        if (pc == 0) {
+            log("Запись ещё можно стереть. Ищите компьютер охраны, пока вы здесь.");
+            gmLine("taped");
+        }
+        cams();
+    }
+
+    void tape(boolean clean) {
+        pc = clean ? 1 : 2;
+        if (clean) {
+            log(taped ? "Записи стёрты. Камеры слепы." : "Камеры слепы.");
+            if (taped) masq(-tapeCost);
+        } else {
+            log(taped ? "Система заблокирована. Запись уже не стереть." : "Система заблокирована.");
+            if (taped) masq(tapeOwed);
+        }
+        tapeOwed = 0;
+        cams();
+    }
+
+    private void cams() {
+        if (scene != null) all("cams", o("on", watched(), "t", ticks, "red", taped));
+    }
+
+    /** What stays behind and is found in the morning. */
+    private void traces() {
+        if (taped && pc == 0) {
+            log("Запись осталась на сервере.");
+            masq(tapeOwed);
+        }
+        tapeOwed = 0;
+        taped = false;
+        if (!noisy && masq > 0 && !doom && wombTurn == 0 && !scene.name.equals("street")) {
+            log("Вы не оставили следов. В городе о вас говорят чуть тише.");
+            masq(-1);
+        }
+        boolean dry = false;
+        for (Actor a : bitten) dry |= a.down && actors.contains(a) && street(a.x, a.z);
+        bitten.clear();
+        if (dry) {
+            log("Утром найдут тело без крови и с двумя ранками на шее.");
+            masq(1);
+        }
+    }
+
+    void hunger(Sheet h, int n) {
+        if (!h.vitae()) return;
         h.hunger = Math.max(1, Math.min(5, h.hunger + n));
         dirty = true;
     }
@@ -526,10 +731,13 @@ public final class Session {
         damage(h.actor, n, null);
     }
 
+    /** What the blow that lands now is made of, for the ear: blade blunt fist gun fire claw bite magic. */
+    String blow = "";
+
     void damage(Actor a, int n, Actor by) {
         if (a.down) return;
         a.hp = Math.min(a.max, a.hp - n);
-        fx("k", n > 0 ? "hit" : "heal", "id", a.id, "n", Math.abs(n));
+        fx("k", n > 0 ? "hit" : "heal", "id", a.id, "n", Math.abs(n), "w", blow, "last", n > 0 && a.hp <= 0);
         if (a.hero != null) a.hero.hp = Math.max(0, a.hp);
         if (a.hp <= 0) {
             a.hp = 0;
@@ -544,7 +752,13 @@ public final class Session {
             } else {
                 log(a.name + (by == null ? " падает." : " повержен."));
                 flags.add("dead_" + a.key);
-                if (Story.obj("boss", a.kind) != null) flags.add("dead_" + a.kind);
+                if ("prey".equals(a.key)) prey("dead", null);
+                if (a.chief && !a.kind.isEmpty()) flags.add("dead_" + a.kind);
+                if (by != null && by.hero != null && !a.human && Story.obj("foes", a.kind) != null && Story.obj("foes", a.kind)
+                    .has("veil")) {
+                    fangs++;
+                    seen(a, "как тело рассыпается пеплом", 10);
+                }
                 if (by != null && by.hero != null && innocent(a)) {
                     kills += 2;
                     flags.add("innocent");
@@ -558,13 +772,22 @@ public final class Session {
                     kills += a.side == Actor.NEUTRAL ? 2 : 1;
                     deadNames.add(a.model + "|" + a.name);
                 }
-                if (a.human && a.side == Actor.NEUTRAL && !a.model.equals("deer")) masq(1);
+                if (by != null && by.hero != null && !a.model.equals("deer") && wombTurn == 0 && scene != null) {
+                    filmed(by);
+                    if (a.human && (a.folk || a.side == Actor.NEUTRAL || innocent(a))) {
+                        seen(by, "убийство", 12);
+                        if (mission == null && street(a.x, a.z)) {
+                            log("Убийство на открытой улице. К утру о нём будут знать.");
+                            masq(1);
+                        }
+                    }
+                }
                 if ("marcus".equals(a.key)) for (Hero h : heroes.values()) if (h.secret.equals("save")) note(h, "Маркус мёртв. Тайная цель провалена.");
             }
-        } else if (n > 0 && a.hero != null && !a.hero.bled && !a.beast && a.hp * 3 <= a.max && a.hero.hunger < 5) {
-            a.hero.bled = true;
-            hunger(a.hero, 1);
-            note(a.hero, "Кровь уходит вместе с ранами. Голод +1.");
+        } else if (n > 0 && a.sheet.vitae() && !a.sheet.bled && !a.beast && a.hp * 3 <= a.max && a.sheet.hunger < 5) {
+            a.sheet.bled = true;
+            hunger(a.sheet, 1);
+            note(a.sheet, "Кровь уходит вместе с ранами. Голод +1.");
         }
         dirty = true;
     }
@@ -572,19 +795,21 @@ public final class Session {
     // ---------------------------------------------------------------- the Beast
 
     /** With nothing left but Hunger the will has to hold, harder every time. True when it has given way. */
-    boolean craving(Hero h) {
-        if (h.hunger < 5) h.stood = 0;
-        if (h.hunger < 5 || h.has("quell") || h.has("weak") || h.actor == null || h.actor.beast) return false;
-        Roll r = roll(h, h.name, "Голод: Воля", Math.max(h.stat(2), h.stat(3)) + h.prof[4] + h.bonus("calm"), h.stood > 2 ? 3 : 2);
+    boolean craving(Sheet h) {
+        if (!h.vitae() || h.hunger < 5) h.stood = 0;
+        if (!h.vitae() || h.hunger < 5 || h.has("quell") || h.has("weak") || h.actor == null || h.actor.down || h.actor.beast) return false;
+        Roll r = roll(h, h.actor.name, "Голод: Воля", Math.max(h.stat(2), h.stat(3)) + h.dice(4) + h.bonus("calm"), h.stood > 2 ? 3 : 2);
         h.stood++;
         if (r.won) {
             note(h, "Зверь скребётся изнутри. Пока вы сильнее.");
             return false;
         }
-        if (h.items.remove("amulet")) {
-            note(h, "Амулет рассыпается в прах, удержав Зверя.");
-            return false;
-        }
+        return !amulet(h);
+    }
+
+    private boolean amulet(Sheet h) {
+        if (!(h instanceof Hero) || !((Hero) h).items.remove("amulet")) return false;
+        note(h, "Амулет рассыпается в прах, удержав Зверя.");
         return true;
     }
 
@@ -603,20 +828,21 @@ public final class Session {
             a.hero.leaving = false;
             close(a.hero);
             shut(a.hero);
-            sync(a.hero);
         } else if (a.side == Actor.NEUTRAL) {
             a.tame = true;
             a.side = Actor.ENEMY;
             if (a.group.isEmpty()) a.group = "beast_" + a.id;
             for (Hero h : heroes.values()) if (h.partner == a) close(h);
         }
+        a.sheet.stood = 0;
+        sync(a.sheet);
         damage(a, -Math.max(4, a.max / 4), null);
         log(a.name + ": Зверь вырвался наружу!");
         fx("k", "frenzy", "id", a.id);
         anim(a, "beast");
         for (Actor q : actors) if (q != a && !q.down && !q.beast && q.dist(a) < 14 && scene.sees(a.x, a.z, q.x, q.z)) {
             if (q.hero == null) q.scared = Math.max(q.scared, 1);
-            else if (!q.hero.has("quell")) q.hero.buff("fear", 2);
+            else if (!q.sheet.has("quell")) q.sheet.buff("fear", 2);
         }
         seen(a, "Зверя", 14);
         dirty = true;
@@ -634,19 +860,14 @@ public final class Session {
     void calm(Actor a) {
         if (!a.beast) return;
         a.beast = false;
-        a.fury = a.starve = 0;
+        a.fury = 0;
         fx("k", "sober", "id", a.id);
         dirty = true;
-        if (a.hero != null) {
-            a.hero.hunger = 4;
-            a.hero.stood = 0;
-            a.hero.buff("weak", 4);
-            sync(a.hero);
-            if (!a.down) log(a.name + " приходит в себя с чужой кровью на губах.");
-        } else {
-            a.weak = 3;
-            if (!a.down) log(a.name + ": в глазах снова кто-то есть.");
-        }
+        a.sheet.hunger = Math.min(4, a.sheet.hunger);
+        a.sheet.stood = 0;
+        a.sheet.buff("weak", 4);
+        sync(a.sheet);
+        if (!a.down) log(a.name + (a.hero != null ? " приходит в себя с чужой кровью на губах." : ": в глазах снова кто-то есть."));
         if (fight != null) fight.drop(a);
         if (a.tame && !a.down) {
             a.tame = false;
@@ -681,7 +902,7 @@ public final class Session {
     }
 
     /** The oldest use of vitae: wounds close at once, and the Hunger grows. */
-    void mend(Hero h) {
+    void mend(Sheet h) {
         hunger(h, 1);
         damage(h.actor, -Math.max(3, (h.actor.max * 3 + 9) / 10), null);
         anim(h.actor, "cast");
@@ -690,7 +911,7 @@ public final class Session {
     }
 
     /** Why the wounds cannot be closed now, or null. */
-    String noMend(Hero h) {
+    String noMend(Sheet h) {
         return h.hunger > 4 ? "Голод 5: Кровь не слушается. Сначала поешь." : h.actor.hp >= h.actor.max ? "Раны уже закрыты." : null;
     }
 
@@ -699,21 +920,21 @@ public final class Session {
     /** A wound as it lands: the skin, the fog and the foresight first, then half of it unless it burns. */
     void wound(Actor b, int n, boolean whole, Actor by) {
         if (b.down) return;
-        Hero h = b.hero;
-        if (h != null && n - b.guard > 0 && h.buffs.remove("omen") != null) {
+        Sheet h = b.sheet;
+        if (n - b.guard > 0 && h.buffs.remove("omen") != null) {
             log(b.name + " знает этот удар заранее. Мимо.");
             fx("k", "miss", "id", b.id);
             dirty = true;
             return;
         }
-        if (h != null && h.has("defy")) whole = false;
+        if (h.has("defy")) whole = false;
         n = Math.max(0, n - b.guard);
         damage(b, Math.max(1, whole ? n : (n + 1) / 2), by);
     }
 
     /** What is left of humans in it can give up; the brood of the Womb and shades cannot. */
     static boolean yields(Actor a) {
-        return a != null && !Arrays.asList("fleshling", "cultist", "midwife", "deer", "firstborn", "watcher", "lupine", "gargoyle", "risen")
+        return a != null && !Arrays.asList("tar", "staker", "weaver", "quad", "hitmark", "fleshling", "cultist", "midwife", "deer", "firstborn", "watcher", "lupine", "gargoyle", "risen")
             .contains(a.model) && !"shade".equals(a.key);
     }
 
@@ -733,6 +954,7 @@ public final class Session {
         a.gun = false;
         a.flee = true;
         a.rest = 0;
+        if ("prey".equals(a.key)) prey("taken", by);
         if ("marcus".equals(a.key)) { // he gives up what he holds
             a.flee = false;
             for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down) {
@@ -740,7 +962,12 @@ public final class Session {
                 break;
             }
         } else a.path.addAll(scene.path(a.x, a.z, scene.spawnX, scene.spawnZ));
-        if (!a.bag.isEmpty()) take(by, a.bag.remove(0)); // the weapon stays with the one who let him go
+        for (Gear g : new ArrayList<>(a.bag)) { // what is worth something stays with the one who let him go
+            if (g.junk) strip(by, g, null);
+            else take(by, g);
+            a.bag.remove(g);
+            if (!g.junk) break;
+        }
         for (String i : new String[] { "archive", "panpass" }) if (a.pocket.remove(i)) give(by, i);
         a.look = "";
         log(a.name + " бросает оружие и бежит. Вы даёте ему уйти.");
@@ -771,8 +998,11 @@ public final class Session {
         boolean beast, won, messy;
     }
 
+    /** Nobody ever throws more dice than this. */
+    static final int DICE = 8;
+
     /** d10 pool, 6 and more is a success; as many dice as the hunger are red, and a red 1 wakes the Beast. */
-    Roll roll(Hero h, String who, String label, int pool, int need) {
+    Roll roll(Sheet h, String who, String label, int pool, int need) {
         if (h != null) { // what works on him now
             if (h.buffs.remove("surge") != null) pool += 2;
             if (h.has("might") && label.contains("Сила")) pool += 2;
@@ -782,7 +1012,7 @@ public final class Session {
             if (h.has("awe") && label.contains("Харизма")) pool += 2;
             if (h.has("crack") && label.contains("Смекалка") || h.has("beastly") && label.contains("Харизма")) pool--;
         }
-        pool = Math.max(1, Math.min(14, pool));
+        pool = Math.max(1, Math.min(DICE, pool));
         int red = h == null || label.startsWith("Голод:") ? 0 : Math.min(pool, h.hunger);
         Roll r = new Roll();
         JsonArray d = new JsonArray();
@@ -795,7 +1025,7 @@ public final class Session {
                 v[i] = 1 + rnd.nextInt(10);
                 n++;
             }
-            log(h.name + " собирает волю в кулак: переброшено кубиков " + n + ".");
+            log(who + " собирает волю в кулак: переброшено кубиков " + n + ".");
         }
         int tens = 0;
         boolean one = false, blood = false;
@@ -812,14 +1042,11 @@ public final class Session {
             r.beast = false;
             note(h, "Вещь на вас холодеет и удерживает Зверя.");
         }
-        if (r.beast && h.items.contains("amulet") && h.items.remove("amulet")) {
-            r.beast = false;
-            note(h, "Амулет рассыпается в прах, удержав Зверя.");
-        }
+        if (r.beast && amulet(h)) r.beast = false;
         if (r.beast && h.has("quell")) r.beast = false;
         r.need = need;
         r.won = r.ok >= need;
-        all("dice", o("who", who, "l", label, "d", d, "red", red, "ok", r.ok, "need", need, "beast", r.beast, "messy", r.messy, "crit", tens > 1));
+        if (h instanceof Hero || !label.startsWith("Устоять") && !label.startsWith("Голод:")) all("dice", o("who", who, "l", label, "d", d, "red", red, "ok", r.ok, "need", need, "beast", r.beast, "messy", r.messy, "crit", tens > 1));
         return r;
     }
 
@@ -834,15 +1061,15 @@ public final class Session {
     }
 
     /** Scripted loss of control. Returns true when the turn is lost. */
-    boolean beast(Hero h) {
+    boolean beast(Sheet h) {
         Actor a = h.actor;
         fx("k", "beast", "id", a == null ? -1 : a.id);
         int kind = rnd.nextInt(3);
-        if (h.clan == 0 && rnd.nextInt(2) == 0) kind = 0; // banes of the clans: the Brujah rage, the Malkavians crack, the Gangrel turn into beasts
-        if (h.clan == 1) h.buff("crack", 3);
-        if (h.clan == 2) h.buff("beastly", 3);
+        String bane = h.bane(), name = a == null ? ((Hero) h).name : a.name; // banes of the clans
+        if (bane.equals("rage") && rnd.nextInt(2) == 0) kind = 0;
+        if (bane.equals("crack") || bane.equals("beastly")) h.buff(bane, 3);
         if (a == null) {
-            log("Зверь " + h.name + " рвётся наружу прямо за столом.");
+            log("Зверь " + name + " рвётся наружу прямо за столом.");
             hunger(h, 1);
             return false;
         }
@@ -850,11 +1077,12 @@ public final class Session {
             Actor near = null;
             for (Actor q : actors) if (q != a && !q.down && q.dist(a) < 5 && scene.sees(a.x, a.z, q.x, q.z) && !"marcus".equals(q.key) && (near == null || q.dist(a) < near.dist(a))) near = q;
             if (near != null) {
-                log("Зверь берёт верх: " + h.name + " бросается на " + near.name + "!");
+                log("Зверь берёт верх: " + name + " бросается на " + near.name + "!");
                 a.face(near.x, near.z);
                 anim(a, "claw");
                 damage(near, 2, a);
                 hunger(h, -1);
+                if (a.hero == null) return true;
                 if (near.side != Actor.HERO && !near.down) hostile(near);
                 if (fight == null && near.side != Actor.HERO && !near.down) startFight(a, near, near.group);
                 return true;
@@ -862,18 +1090,16 @@ public final class Session {
             kind = 1;
         }
         if (kind == 1) {
-            log(h.name + " замирает, вцепившись в себя: Зверь почти вырвался.");
+            log(name + " замирает, вцепившись в себя: Зверь почти вырвался.");
             anim(a, "beast");
             if (h.hunger < 4) hunger(h, 1);
             return true;
         }
-        log(h.name + " издаёт нечеловеческий вопль. Его слышали все вокруг.");
+        log(name + " издаёт нечеловеческий вопль. Его слышали все вокруг.");
         anim(a, "beast");
-        seen(a, "Зверя", 14);
-        if (fight == null) for (Actor q : actors) if (q.side == Actor.ENEMY && !q.down && q.dist(a) < 18) {
-            Actor e = q;
-            later(10, () -> startFight(e, a, e.group));
-            break;
+        if (a.hero != null) {
+            seen(a, "Зверя", 14);
+            noise(a, 18, "вопль");
         }
         return false;
     }
@@ -900,12 +1126,13 @@ public final class Session {
         for (Hero h : heroes.values()) if (h.clan >= 0) taken.add(h.clan);
         for (Hero h : heroes.values()) {
             if (h.clan < 0) {
-                while (taken.contains(free) && taken.size() < 4) free = (free + 1) % 4;
+                while (taken.contains(free) && taken.size() < Sheet.PLAY) free = (free + 1) % Sheet.PLAY;
                 h.clan = free;
                 taken.add(free);
-                free = (free + 1) % 4;
+                free = (free + 1) % Sheet.PLAY;
             }
             h.ready = true;
+            h.cash = Gear.num(Story.ROOT.getAsJsonObject("money"), "start", 0);
             for (JsonElement e : Story.ROOT.getAsJsonObject("survey")
                 .getAsJsonArray(Hero.CLANS[h.clan])) {
                 int n = Story.ROOT.getAsJsonObject("survey")
@@ -922,19 +1149,13 @@ public final class Session {
                     .getAsJsonObject();
                 h.prof[PROF.indexOf(Story.str(pick, "p"))]++;
                 if (!Story.str(pick, "g")
-                    .isEmpty()) take(h, Gear.roll(rnd, Story.str(pick, "g"), 1));
+                    .isEmpty()) take(h, Gear.roll(rnd, Story.str(pick, "g"), 1, 1));
             }
             if (heroes.size() == 1) { // the one who goes alone is an older vampire
                 h.vigor = 8;
                 h.items.add("vitae");
             }
-            int way = 0;
-            for (int i = 1; i < 5; i++) if (h.prof[i] > h.prof[way]) way = i;
-            h.arts.add(Story.list("first")
-                .get(h.clan)
-                .getAsJsonArray()
-                .get(way)
-                .getAsString());
+            h.first();
             h.hp = h.max();
         }
         phase = TABLE;
@@ -953,7 +1174,7 @@ public final class Session {
 
     private void locationVote(String title, String... ids) {
         JsonArray a = new JsonArray();
-        for (String s : ids) a.add(o("id", s, "t", Story.str(Story.obj("places", s), "name"), "d", Story.str(Story.obj("places", s), "text")));
+        for (String s : ids) a.add(o("id", s, "t", Story.str(Story.obj("places", s), "name"), "d", Story.str(Story.obj("places", s), "text") + (s.equals(preyAt) && hunted() ? " Здесь охотится " + Story.str(prey, "name") + "." : "")));
         vote("loc", title, a, 150);
     }
 
@@ -978,18 +1199,19 @@ public final class Session {
         List<String> mine = new ArrayList<>();
         for (JsonElement e : Story.list("events")) if (e.getAsJsonObject()
             .has("if") && events.contains(Story.str(e.getAsJsonObject(), "id"))) {
-                if (is(Story.str(e.getAsJsonObject(), "if"), null)) mine.add(Story.str(e.getAsJsonObject(), "id"));
+                if (comes(e.getAsJsonObject())) mine.add(Story.str(e.getAsJsonObject(), "id"));
             }
         eventId = "";
-        if (!mine.isEmpty() && !events.get(0)
-            .equals("door") && rnd.nextInt(3) > 0) eventId = mine.get(rnd.nextInt(mine.size()));
+        if (mine.contains("breaker") && rnd.nextInt(3) == 0) eventId = "breaker"; // there is always somebody louder than the party
+        else if (!mine.isEmpty() && rnd.nextInt(3) > 0) eventId = mine.get(rnd.nextInt(mine.size()));
         if (eventId.isEmpty()) for (String q : events) {
             JsonObject v = card(q);
-            if (is(Story.str(v, "if"), null)) {
+            if (comes(v)) {
                 eventId = q;
                 break;
             }
         }
+        if (eventId.isEmpty()) eventId = "mist";
         events.remove(eventId);
         for (JsonElement e : Story.list("events")) {
             JsonObject v = e.getAsJsonObject();
@@ -997,7 +1219,8 @@ public final class Session {
                 .equals(eventId)) continue;
             track("e:" + eventId);
             fx("k", "card", "t", Story.str(v, "title"), "event", eventId);
-            gm(Story.str(v, "t"));
+            gm(v.has("by") && v.getAsJsonObject("by")
+                .has(path()) ? Story.str(v.getAsJsonObject("by"), path()) : Story.str(v, "t"));
             JsonArray a = new JsonArray();
             int i = 0;
             for (JsonElement q : v.getAsJsonArray("o")) {
@@ -1008,6 +1231,15 @@ public final class Session {
             }
             vote("event", Story.str(v, "title"), a, 90);
         }
+    }
+
+    /** Whether the night has a reason to bring this: "if" is one condition or a list of them, any of which is enough. */
+    boolean comes(JsonObject event) {
+        if (!event.has("if")) return true;
+        if (!event.get("if")
+            .isJsonArray()) return is(Story.str(event, "if"), null);
+        for (JsonElement e : event.getAsJsonArray("if")) if (is(e.getAsString(), null)) return true;
+        return false;
     }
 
     static final List<String> STAT_IDS = Arrays.asList("str", "dex", "cha", "wit");
@@ -1024,7 +1256,7 @@ public final class Session {
         voteKind = null;
         dirty = true;
         if (kind.equals("loc")) {
-            travel(id);
+            if (!waylaid(id)) travel(id);
         } else if (kind.equals("event")) {
             for (JsonElement e : Story.list("events")) {
                 JsonObject v = e.getAsJsonObject();
@@ -1051,6 +1283,9 @@ public final class Session {
                 result(Story.str(w, "t"), proof, was);
             }
             if (!falling) advance();
+        } else if (kind.equals("prey")) {
+            paid(id);
+            advance();
         } else if (kind.equals("plan")) {
             flags.add("plan_" + id);
             track("l:" + id);
@@ -1076,6 +1311,8 @@ public final class Session {
         else if (t < 8 || t == 8 && visited.contains("clinic")) manoeuvre();
         else if (t == 8) {
             List<String> l = leads(true);
+            lair(l);
+            l.remove("clinic");
             if (l.isEmpty()) {
                 gmLine("to_clinic");
                 readyVote("clinic", "Следы ведут в доки");
@@ -1113,8 +1350,9 @@ public final class Session {
         if (flags.size() > known) gmLine("lead");
         l.removeAll(visited);
         // the city offers the violent and the merciful a place of their own
-        String own = path().equals("blood") ? "morgue" : path().equals("mercy") ? "refuge" : "";
-        if (!own.isEmpty() && !visited.contains(own)) l.add(own);
+        String own = path().equals("blood") ? "morgue" : path().equals("mercy") ? "refuge" : path().equals("grey") ? "opera" : "";
+        if (!own.isEmpty() && !visited.contains(own) && !l.contains(own)) l.add(own);
+        lair(l);
         locationVote(turn < 8 ? "Куда ведёт след?" : "Последняя поездка перед советом", l.toArray(new String[0]));
     }
 
@@ -1126,7 +1364,104 @@ public final class Session {
 
     private void plans() {
         later(60, () -> gmLine("council"));
+        if (flags.contains("prey_bribe") || flags.contains("prey_job") && hunted()) { // he was somebody's business
+            masq(1);
+            later(400, () -> gmLine(flags.contains("prey_bribe") ? "prey_bribe" : "prey_failed"));
+        }
         vote("plan", "План штурма «Олимпа»", Story.list("plans"), 150);
+    }
+
+    // ---------------------------------------------------------------- one more who breaks the Masquerade
+
+    /** The culprit of this campaign, and the place where he can be found; "" while nobody has told the party of him. */
+    private final JsonObject prey;
+    private String preyAt = "";
+
+    private boolean mission() {
+        return mission != null || doom;
+    }
+
+    /** Known, and still at large. */
+    private boolean hunted() {
+        return !preyAt.isEmpty() && !flags.contains("prey_dead") && !flags.contains("prey_taken") && !flags.contains("prey_bribe");
+    }
+
+    /** One of his places where the party has not been, or "". */
+    private String haunt() {
+        List<String> l = new ArrayList<>();
+        for (JsonElement e : prey.getAsJsonArray("places")) l.add(e.getAsString());
+        for (String p : l) if (!visited.contains(p) && !p.equals(scene == null ? "" : scene.name) && OPEN.contains(p)) return p;
+        for (String p : l) if (!visited.contains(p) && !p.equals(scene == null ? "" : scene.name)) return p;
+        return "";
+    }
+
+    /** His address opens like any other. */
+    private void lair(List<String> l) {
+        if (hunted() && !visited.contains(preyAt) && !l.contains(preyAt)) l.add(preyAt);
+    }
+
+    /** What has become of him: known and job from the talks and the cards, dead, taken or bribe from the meeting. */
+    private void prey(String what, Hero h) {
+        if (what.equals("known") || what.equals("job")) {
+            if (preyAt.isEmpty()) preyAt = haunt();
+            flags.add("prey_known");
+            flags.add("prey_" + what);
+            log("Нарушитель Маскарада: " + Story.str(prey, "name") + ". Где искать: " + Story.str(Story.obj("places", preyAt), "name") + ".");
+            return;
+        }
+        if (!hunted()) return;
+        flags.add("prey_" + what);
+        Actor a = keyed("prey");
+        if (what.equals("bribe") && h != null) {
+            h.items.add("vitae");
+            take(h, Gear.find(rnd, 5, true));
+        }
+        if (!what.equals("dead") && a != null) {
+            if (a.side == Actor.NEUTRAL && fight == null) withdraw(a);
+            log(what.equals("taken") ? a.name + " сдаётся. За ним уже едет чёрная машина." : a.name + " исчезает раньше, чем вы успеваете обернуться.");
+        }
+    }
+
+    /** He stands deep in the place, where he has always hunted. */
+    private void lurk() {
+        float[] best = null;
+        Actor door = new Actor();
+        door.x = scene.spawnX;
+        door.z = scene.spawnZ;
+        for (int k = 0; k < 400; k++) {
+            float x = 2 + rnd.nextFloat() * (scene.w - 4), z = 2 + rnd.nextFloat() * (scene.d - 4);
+            if (!scene.walkable(x, z) || gates(x, z)) continue;
+            double way = way(door, x, z);
+            boolean ok = true;
+            for (Actor a : actors) ok &= a.dist(x, z) > (a.side == Actor.ENEMY ? 8 : 2);
+            if (ok && way > 12 && way < 60 && stands(door, x, z)) {
+                best = new float[] { x, z };
+                break;
+            }
+        }
+        if (best == null) best = free(scene.spawnX, scene.spawnZ, null);
+        Actor a = spawn("prey", Story.str(prey, "model"), Story.str(prey, "name"), best[0], best[1], rnd.nextInt(360));
+        embody(a, prey, false);
+        arm(a, prey);
+        a.still = true;
+    }
+
+    /** The employer keeps his word: the table chooses what to take. True when there is something to choose. */
+    private boolean reward() {
+        if (!flags.contains("prey_dead") && !flags.contains("prey_taken") || !flags.add("prey_paid")) return false;
+        gmLine("prey_done");
+        vote("prey", "Благодарность Двора", Story.list("prey"), 90);
+        return true;
+    }
+
+    private void paid(String what) {
+        Before was = new Before();
+        int n = flags.contains("prey_more") ? 2 : 1; // the price that was agreed on
+        if (what.equals("word")) masq(-1 - n);
+        else for (Hero h : heroes.values()) for (int i = 0; i < n; i++) if (what.equals("blood")) h.items.add("vitae");
+        else take(h, Gear.find(rnd, 4, i == 0));
+        for (Hero h : heroes.values()) h.xp += flags.contains("prey_taken") ? 6 : 4; // one brought alive can be asked
+        result("Благодарность Двора", "", was);
     }
 
     // ---------------------------------------------------------------- the Womb
@@ -1214,32 +1549,51 @@ public final class Session {
 
     /** Somebody who was not here a minute ago comes for the heroes. */
     private void raid(int n, String type, String line, double far) {
-        if (scene == null || !phase.equals(SCENE) || !ending.isEmpty()) return;
+        if (type.isEmpty() && scene != null) type = Story.str(Story.obj("places", scene.name), "raid");
+        float[] at = behind(far);
+        if (at == null) return;
+        if (!line.isEmpty()) log(line);
+        fx("k", "sound", "s", "bang");
+        String g = "raid" + nextId;
+        for (int i = 0; i < n; i++) {
+            float[] f = free(at[0], at[1], null);
+            Actor a = foe(type, g, f[0], f[1], 0);
+            a.hunts = true;
+            a.patrolX = at[2];
+            a.patrolZ = at[3];
+            go(a, at[2], at[3]);
+        }
+        dirty = true;
+    }
+
+    /** They wait until a fight or a talk is over, and then they still come. */
+    private void comes(int n, String type, String line, double far) {
+        if (scene == null || !ending.isEmpty()) return;
+        int was = actors.size();
+        if (fight == null) raid(n, type, line, far);
+        if (scene != null && actors.size() == was) later(60, () -> comes(n, type, line, Math.max(6, far - 1)));
+    }
+
+    /** Where somebody can come from who was not here a minute ago, and whom he goes to; null when there is no such place now. */
+    private float[] behind(double far) {
+        if (scene == null || !phase.equals(SCENE) || !ending.isEmpty()) return null;
         List<Actor> up = new ArrayList<>();
         for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down) up.add(h.actor);
-        if (up.isEmpty()) return;
-        if (type.isEmpty()) type = Story.str(Story.obj("places", scene.name), "raid");
-        for (int k = 0; k < 80; k++) {
+        if (up.isEmpty()) return null;
+        for (int k = 0; k < 140; k++) {
             double x = rnd.nextFloat() * scene.w, z = rnd.nextFloat() * scene.d;
             if (!scene.walkable(x, z)) continue;
             Actor to = up.get(0);
             for (Actor q : up) if (q.dist(x, z) < to.dist(x, z)) to = q;
             if (to.dist(x, z) < far || to.dist(x, z) > far + 14) continue;
+            boolean open = false; // nobody steps out of thin air before their eyes
+            for (Actor q : up) open |= k < 60 && far > 7 && scene.sees(x, z, q.x, q.z);
+            if (open) continue;
             List<float[]> p = scene.path(x, z, to.x, to.z);
             if (p.isEmpty() || to.dist(p.get(p.size() - 1)[0], p.get(p.size() - 1)[1]) > 1.5) continue;
-            if (!line.isEmpty()) log(line);
-            fx("k", "sound", "s", "bang");
-            String g = "raid" + nextId;
-            for (int i = 0; i < n; i++) {
-                float[] f = free(x, z, null);
-                Actor a = foe(type, g, f[0], f[1], 0);
-                a.patrolX = to.x;
-                a.patrolZ = to.z;
-                go(a, to.x, to.z);
-            }
-            dirty = true;
-            return;
+            return new float[] { (float) x, (float) z, (float) to.x, (float) to.z };
         }
+        return null;
     }
 
     /** What is different here tonight. */
@@ -1250,10 +1604,10 @@ public final class Session {
         hunt();
         switch (cold ? 1 : rnd.nextInt(place.equals("roof") ? 3 : 5)) {
             case 1:
-                later(30, () -> raid(n, "", "Патруль, о котором никто не предупреждал.", 13));
+                stir(20 * (40 + rnd.nextInt(50)), () -> comes(n, "", "Патруль, о котором никто не предупреждал.", 16));
                 break;
             case 2:
-                later(20 * (35 + rnd.nextInt(80)), () -> { if (fight == null) raid(n, "", "За вами шли от самого Элизиума.", 10); });
+                stir(20 * (60 + rnd.nextInt(80)), () -> comes(n, "", "За вами шли от самого Элизиума.", 14));
                 break;
             case 3:
                 twist = "back"; // they wait until the party has found what it came for
@@ -1269,30 +1623,479 @@ public final class Session {
         }
     }
 
-    /** Those who keep the secret, or burn it, come for a careless party: the Inquisition, then the Archon, then the Technocracy. */
-    private void hunt() {
-        JsonObject who = null;
-        for (JsonElement e : Story.list("hunt")) if (masq >= e.getAsJsonObject()
-            .get("at")
-            .getAsInt() && (who == null || !flags.contains("hunt_" + Story.str(e.getAsJsonObject(), "id")))) who = e.getAsJsonObject();
-        if (who == null || flags.contains("aurora_off") && Story.str(who, "id")
-            .equals("inq") || rnd.nextInt(10) >= 3 + masq) return;
-        JsonObject w = who;
-        later(20 * (25 + rnd.nextInt(50)), () -> {
-            if (fight != null || scene == null) return;
-            int was = actors.size();
-            raid(1, Story.str(w, "lead"), Story.str(w, "t"), 11);
-            if (actors.size() == was) return;
-            flags.add("hunt_" + Story.str(w, "id"));
-            Actor lead = actors.get(actors.size() - 1);
-            for (int i = many(0); i > 0; i--) {
-                float[] f = free(lead.x, lead.z, null);
-                Actor a = foe(Story.str(w, "men"), lead.group, f[0], f[1], 0);
-                a.patrolX = lead.patrolX;
-                a.patrolZ = lead.patrolZ;
-                a.path.addAll(scene.path(a.x, a.z, a.patrolX, a.patrolZ));
+    /** 0 nobody asks; 1 mortals with somebody to avenge, 2 the Archon and the blood hunt, 3 the assault group of the Inquisition, 4 the Technocracy and no way back. */
+    private int level() {
+        return doom || masq >= MASQ ? 4 : masq >= 8 ? 3 : masq >= 5 ? 2 : masq >= 1 ? 1 : 0;
+    }
+
+    /** Ten marks: nothing can be taken back, and there are only two ends left. */
+    private boolean doom;
+    private String posse = "";
+    /** Whom their leader talks to; how many quiet places there have been since the last time. */
+    private Hero asked;
+    private int quiet;
+
+    private Actor near(Actor a) {
+        Actor to = null;
+        for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && (to == null || h.actor.dist(a) < to.dist(a))) to = h.actor;
+        return to;
+    }
+
+    private void doom() {
+        doom = true;
+        masq = MASQ;
+        log("Маскарад пал. Теперь о вас знают все.");
+        gmLine("masq4");
+        dirty = true;
+        for (Hero h : heroes.values()) {
+            close(h);
+            h.leaving = false;
+        }
+        asked = null;
+        if (phase.equals(SCENE)) {
+            if (leaveAt != Integer.MAX_VALUE) leaveAt = -1;
+            later(20 * 10, this::dispatch);
+            return;
+        }
+        later.clear();
+        voteKind = null;
+        mission = null;
+        wish = "";
+        String[] l = { "forest", "station", "metro", "clinic" };
+        String to = l[rnd.nextInt(l.length)];
+        later(20 * 9, () -> readyVote(to, "Бежать"));
+    }
+
+    /** They set out now, or as soon as there is quiet; whoever is on the way already is not sent twice. */
+    private void dispatch() {
+        if (scene == null || !ending.isEmpty() || wombTurn > 0 || held != null || level() == 0 || !doom && (mission != null || scene.name.equals("roof"))) return;
+        boolean here = false;
+        for (Actor a : actors) here |= !a.down && !posse.isEmpty() && a.group.equals(posse);
+        if (here && !(doom && !posse.startsWith("tech"))) return;
+        float[] at = fight != null || staged || falling ? null : behind(13);
+        if (at == null && fight == null && !staged && !falling && doom) at = new float[] { (float) scene.spawnX, (float) scene.spawnZ, 0, 0 };
+        if (at == null) {
+            later(50, this::dispatch);
+            return;
+        }
+        for (Actor a : actors) if (!posse.isEmpty() && a.group.equals(posse)) a.flee = true; // they make way for those
+        JsonObject w = Story.list("hunt")
+            .get(level() == 3 && flags.contains("aurora_off") ? 1 : level() - 1)
+            .getAsJsonObject();
+        String id = Story.str(w, "id");
+        posse = id + nextId;
+        flags.add("hunt_" + id);
+        quiet = 0;
+        found = true;
+        asked = null;
+        log(any(w, "t"));
+        fx("k", "sound", "s", "alert");
+        if (doom) for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down) { // there is nothing left to save it for
+            h.actor.hp = h.hp = h.actor.max;
+            hunger(h, -2);
+        }
+        String[] men = any(w, "squads").split(" ");
+        int n = Math.max(2, many(level() == 3 ? 2 : 1));
+        for (int i = 0; i < n; i++) {
+            float[] f = free(at[0], at[1], null);
+            Actor a = foe(men[i < men.length ? i : 1 + (i - 1) % (men.length - 1)], posse, f[0], f[1], 0);
+            a.key = "posse";
+            a.side = Actor.NEUTRAL;
+            a.hunts = true;
+        }
+        dirty = true;
+    }
+
+    private String any(JsonObject w, String k) {
+        JsonArray l = w.getAsJsonArray(k);
+        return l.get(rnd.nextInt(l.size()))
+            .getAsString();
+    }
+
+    private JsonObject hunters() {
+        for (JsonElement e : Story.list("hunt")) if (posse.startsWith(Story.str(e.getAsJsonObject(), "id"))) return e.getAsJsonObject();
+        return null;
+    }
+
+    /** They walk after the party wherever it goes, say what they have come to say, and then there is a fight, whatever the answer was. */
+    private void pursue() {
+        if (posse.isEmpty()) return;
+        List<Actor> up = new ArrayList<>();
+        for (Actor a : actors) if (a.group.equals(posse) && !a.down && !a.flee) up.add(a);
+        if (up.isEmpty()) {
+            boolean last = doom && posse.startsWith("tech");
+            posse = "";
+            asked = null;
+            if (last) conclude("hunted");
+            else if (scene.name.equals("street")) {
+                flags.add("road_clear");
+                flags.add("key_street");
+                gmLine("street_clear");
+                log("Дорога свободна.");
+                later(20 * 45, this::onward);
             }
-        });
+            return;
+        }
+        if (asked != null) {
+            Hero h = asked;
+            close(h);
+            assail(up, h.actor == null || h.actor.down ? near(up.get(0)) : h.actor);
+            return;
+        }
+        Actor lead = up.get(0), to = near(lead);
+        if (to == null) return;
+        boolean face = lead.dist(to) < 4.6 && scene.sees(lead.x, lead.z, to.x, to.z);
+        if (!face) {
+            if (ticks % 20 == 0) for (Actor a : up) {
+                a.rest = 0;
+                if (a == lead || a.dist(lead) > 2.5 || a.dist(to) > 5) go(a, to.x, to.z);
+            }
+            return;
+        }
+        for (Actor a : up) {
+            a.path.clear();
+            a.face(to.x, to.z);
+        }
+        if (lead.side == Actor.ENEMY || to.beast) {
+            assail(up, to);
+            return;
+        }
+        Hero h = to.hero;
+        for (Hero q : heroes.values()) if (h.auto && !q.auto && q.actor != null && !q.actor.down && q.actor.dist(lead) < 12) h = q;
+        if (h.auto) {
+            assail(up, to);
+            return;
+        }
+        List<String> l = new ArrayList<>();
+        for (JsonElement e : hunters().getAsJsonArray("talk")) if (!used.contains("n:" + e.getAsString())) l.add(e.getAsString());
+        if (l.isEmpty()) for (JsonElement e : hunters().getAsJsonArray("talk")) l.add(e.getAsString());
+        for (Hero q : heroes.values()) {
+            q.pendingId = null;
+            q.loot = null;
+            if (q.actor != null) q.actor.path.clear();
+        }
+        close(h);
+        asked = h;
+        talk(h, lead, l.get(rnd.nextInt(l.size())));
+    }
+
+    private void assail(List<Actor> up, Actor to) {
+        asked = null;
+        if (to == null) return;
+        for (Actor a : up) a.side = Actor.ENEMY;
+        speak(up.get(0), any(hunters(), "cry"));
+        startFight(up.get(0), to, posse);
+    }
+
+    /** The blood hunt is called: every dead of the city may drink the party, and most of them would like to. Those it has made its friends do not. */
+    private boolean shuns(Actor a) {
+        if (level() < 2 || a.human || a.down || a.side != Actor.NEUTRAL || a.hero != null || a.key == null || mission != null || wombTurn > 0 || held != null || a == ward || a.group.startsWith("raid") || a.key.equals("posse")) return false;
+        if (Arrays.asList("prey", "captive", "rnd1_child", "firstborn", "barrelman", "prince", "baron", "marcus", "friend", "shade").contains(a.key) || a.kind.isEmpty() && cast(a) == null) return false;
+        return !flags.contains(a.key + "_friend") && !flags.contains(a.key + "_ok") && !flags.contains(a.key + "_spare") && !(a.key.equals("rnd1_hermit") && flags.contains("hermit_friend")) && !(a.key.startsWith("rnd2_") && flags.contains("scout_friend")) && !(a.key.equals("kira") && flags.contains("bara_gift"));
+    }
+
+    private boolean shun(Actor a, Actor to) {
+        if (!shuns(a)) return false;
+        if (veiled(a, to)) {
+            if (used.add("veil:" + a.key + turn)) speak(a, Story.list("veil")
+                .get(rnd.nextInt(Story.list("veil")
+                    .size()))
+                .getAsString());
+            return false;
+        }
+        speak(a, Story.list("shun")
+            .get(rnd.nextInt(Story.list("shun")
+                .size()))
+            .getAsString());
+        hostile(a);
+        startFight(a, to, a.group);
+        return true;
+    }
+
+    /** Where the party was going when it was stopped; whether the hunters have found it in the last place; whether they have just been beaten. */
+    private String bound = "";
+    private boolean found, rested;
+    /** Whether anything has been given away in this place. */
+    private boolean noisy;
+
+    /** Those who have missed the party in one place wait for it on the way to the next. */
+    private boolean waylaid(String place) {
+        int l = level();
+        if (l == 0 || doom || found || mission != null || visited.isEmpty() || rnd.nextInt(100) >= 15 + 15 * l + 20 * quiet) return false;
+        waylay(place);
+        return true;
+    }
+
+    private void waylay(String place) {
+        bound = place;
+        flags.add("waylaid");
+        flags.remove("road_clear");
+        flags.remove("key_street");
+        travel("street");
+    }
+
+    private void onward() {
+        if (scene == null || !scene.name.equals("street") || !ending.isEmpty() || leaveAt == Integer.MAX_VALUE) return;
+        boolean busy = fight != null;
+        for (Hero h : heroes.values()) busy |= h.node != null || h.loot != null;
+        if (busy) later(40, this::onward);
+        else backToTable();
+    }
+
+    /** Whether anybody is sent to this place; the longer it has been quiet, the likelier. */
+    private void hunt() {
+        int l = level();
+        if (l == 0 || doom) return;
+        if (rested) {
+            rested = false;
+            return;
+        }
+        if (rnd.nextInt(100) >= (l == 1 ? 35 : l == 2 ? 55 : 75) + 25 * quiet) {
+            quiet++;
+            return;
+        }
+        stir(20 * (25 + rnd.nextInt(50)), this::dispatch);
+    }
+
+    // ---------------------------------------------------------------- eyes and ears
+
+    /** Whether the party has done anything here yet; until then the place does not know of it. What waits for that moment. */
+    boolean stirred;
+    private final List<Later> waiting = new ArrayList<>();
+
+    /** So many ticks after the party has begun to move. */
+    private void stir(int t, Runnable r) {
+        if (stirred) {
+            later(t, r);
+            return;
+        }
+        Later l = new Later();
+        l.at = t;
+        l.what = r;
+        waiting.add(l);
+    }
+
+    private void stirred() {
+        if (stirred) return;
+        boolean on = fight != null || !opened.isEmpty();
+        for (Hero h : heroes.values()) on |= h.actor != null && h.actor.dist(h.actor.homeX, h.actor.homeZ) > 7;
+        if (!on) return;
+        stirred = true;
+        for (Later l : waiting) later(l.at, l.what);
+        waiting.clear();
+    }
+
+    /** Too near to where the party comes in. */
+    boolean gates(double x, double z) {
+        double d = Math.hypot(x - scene.spawnX, z - scene.spawnZ);
+        return d < 11 || d < 18 && scene.sees(x, z, scene.spawnX, scene.spawnZ);
+    }
+
+    /** Nobody stands or walks where the party comes in: he keeps to the other end of his round, or to the nearest place farther off. */
+    private void clearWay() {
+        for (Actor a : actors) {
+            if (a.side != Actor.ENEMY || bosses.contains(a)) continue;
+            boolean here = gates(a.homeX, a.homeZ), there = gates(a.patrolX, a.patrolZ);
+            if (here && !there) {
+                a.homeX = a.patrolX;
+                a.homeZ = a.patrolZ;
+            } else if (here) {
+                float[] best = null;
+                double far = 1e9;
+                for (int i = 0; i < 400; i++) {
+                    double x = rnd.nextFloat() * scene.w, z = rnd.nextFloat() * scene.d, d = a.dist(x, z);
+                    if (d >= far || !scene.walkable(x, z) || gates(x, z)) continue;
+                    List<float[]> p = scene.path(a.x, a.z, x, z);
+                    if (p.isEmpty() || Math.hypot(p.get(p.size() - 1)[0] - x, p.get(p.size() - 1)[1] - z) > 1) continue;
+                    far = d;
+                    best = new float[] { (float) x, (float) z };
+                }
+                if (best != null) {
+                    a.homeX = a.patrolX = best[0];
+                    a.homeZ = a.patrolZ = best[1];
+                }
+            } else {
+                boolean by = there;
+                double px = a.homeX, pz = a.homeZ;
+                for (float[] q : scene.path(a.homeX, a.homeZ, a.patrolX, a.patrolZ)) for (double t = Math.hypot(q[0] - px, q[1] - pz), k = 0; ; k += 1.5) {
+                    double m = t < 1e-6 ? 1 : Math.min(1, k / t);
+                    by |= gates(px + (q[0] - px) * m, pz + (q[1] - pz) * m);
+                    if (m < 1) continue;
+                    px = q[0];
+                    pz = q[1];
+                    break;
+                }
+                if (by) {
+                    a.patrolX = a.homeX;
+                    a.patrolZ = a.homeZ;
+                }
+            }
+            if (a.dist(a.homeX, a.homeZ) > 0.1) {
+                float[] f = free(a.homeX, a.homeZ, a);
+                a.x = f[0];
+                a.z = f[1];
+            }
+        }
+    }
+
+    /** How far it is on foot; a shut door counts for four steps more. */
+    /** Whether one can walk right up to this place, not only near it. */
+    boolean stands(Actor from, double x, double z) {
+        List<float[]> p = scene.path(from.x, from.z, x, z);
+        return !p.isEmpty() && Math.hypot(p.get(p.size() - 1)[0] - x, p.get(p.size() - 1)[1] - z) < 0.8;
+    }
+
+    double way(Actor a, double x, double z) {
+        Scene.Trail t = scene.trail(a.x, a.z, Collections.singletonList(new double[] { x, z }));
+        return t == null ? 99 : t.length + (t.door == null ? 0 : 4);
+    }
+
+    /** Whoever hears it goes to look. Walls and shut doors muffle. */
+    private void noise(Actor by, double far, String what) {
+        if (fight != null || scene == null) return;
+        boolean told = false;
+        for (Actor e : actors) {
+            if (e.side != Actor.ENEMY || e.down || e.rest > 200 || e.dist(by) > far || way(e, by.x, by.z) > far) continue;
+            e.rest = 0;
+            e.notice = Math.max(e.notice, 0.2F);
+            go(e, by.x, by.z);
+            fx("k", "alert", "id", e.id);
+            if (!told) log(e.name + " слышит " + what + " и идёт проверить.");
+            told = true;
+        }
+    }
+
+    /** The first Tradition: those who keep it begin nothing where mortals would see it. The anarchs forget it when they have dead of their own. */
+    boolean veiled(Actor e, Actor to) {
+        JsonObject c = Story.obj("foes", e.kind);
+        int n = c == null ? cast(e) != null && !e.human ? 2 : 0 : Gear.num(c, "veil", 0);
+        if (level() > 1 && n > 0 && lured.computeIfAbsent(e.group.isEmpty() ? e.key : e.group, k -> ticks + 20 * 25) < ticks) return false; // the blood hunt does not wait for ever
+        if (n == 0 || mission != null || wombTurn > 0 || scene.name.equals("roof") || to.beast || n == 1 && path().equals("blood")) return false;
+        for (Actor a : actors) if (a.hero == null && !a.down && (innocent(a) || "watch".equals(a.key) || a.kind.equals("police") || a.kind.equals("guard")) && a.human && !a.group.equals(e.group.isEmpty() ? "-" : e.group)) for (Actor q : new Actor[] { e, to }) if (a.dist(q) < 10 && scene.sees(a.x, a.z, q.x, q.z)) return true;
+        return false;
+    }
+
+    private final Map<String, Integer> lured = new java.util.HashMap<>();
+    /** How many of the dead the party has put to ash, how often it has struck those who did nothing. */
+    private int fangs, provoked;
+
+    /** While no blood hunt is called, one of the dead has no duty to touch the party: it depends on what he has heard of it whether he strikes, warns, talks or looks away. */
+    private boolean wary(Actor e, Actor who) {
+        if (e.human || level() > 1 || mission != null || wombTurn > 0 || e.hunts || who.beast || e.search > ticks || e.group.isEmpty() || e.group.startsWith("raid") || "roof court pier hearth womb street".contains(scene.name) || watch.containsKey(e.group)) return false;
+        for (Actor a : actors) if (a.group.equals(e.group) && !a.down && a.hero == null) {
+            if (a == e && (Story.obj("foes", a.kind) == null || !Story.obj("foes", a.kind)
+                .has("veil")) || a.chief || a.beast || a.starved()) return false; // his servants do as he does
+        }
+        if (!used.add("mood:" + e.group + turn)) return false;
+        String p = path();
+        int anger = 20 + masq * 4 + 12 * Math.min(3, fangs) + 8 * Math.min(3, provoked) + (flags.contains("innocent") ? 15 : 0) + (p.equals("blood") ? 40 : p.equals("grey") ? 10 : p.equals("mercy") ? -15 : 0), r = rnd.nextInt(100);
+        if (r < anger) return false;
+        r = (r - anger) * 100 / Math.max(1, 100 - anger);
+        e.notice = 0;
+        if (r < 35) {
+            talks.add(e.group);
+            warn(e, who);
+        } else {
+            warn(e, who);
+            if (r >= 65) {
+                passed.add(e.group);
+                watch.get(e.group)[0] = 0;
+                for (Actor a : actors) if (a.group.equals(e.group)) {
+                    a.path.clear();
+                    a.rest = 40;
+                }
+                log(e.name + " отводит глаза.");
+            }
+        }
+        return true;
+    }
+
+    /** Looks around: whom he sees he notices not at once, the farther the slower. True when he is sure. */
+    private boolean notices(Actor e) {
+        Actor seen = null;
+        for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && (seen == null || h.actor.dist(e) < seen.dist(e)) && spots(e, h.actor)) seen = h.actor;
+        if (seen == null) {
+            e.notice = Math.max(0, e.notice - 0.012F);
+            return false;
+        }
+        double d = seen.dist(e);
+        boolean first = e.notice < 0.3F;
+        e.notice += (float) ((d < 2.5 ? 0.12 : 0.055 - 0.0035 * d) * (seen.sneak ? 0.55 : 1) * (e.search > ticks ? 1.6 : 1));
+        if (first && e.notice >= 0.3F) { // he stops and looks closer
+            e.path.clear();
+            e.rest = Math.max(e.rest, 30);
+            e.face(seen.x, seen.z);
+        }
+        if (e.notice < 1) return false;
+        if (wary(e, seen)) return true;
+        if (veiled(e, seen)) {
+            e.notice = 0.9F;
+            e.face(seen.x, seen.z);
+            if (d > 7) {
+                e.rest = 0;
+                if (e.path.isEmpty()) go(e, seen.x, seen.z);
+            } else {
+                e.path.clear();
+                e.rest = 20;
+            }
+            if (used.add("veil:" + e.group + turn)) {
+                fx("k", "alert", "id", e.id);
+                log(e.name + " узнаёт вас, но рядом смертные.");
+                speak(e, Story.list("veil")
+                    .get(rnd.nextInt(Story.list("veil")
+                        .size()))
+                    .getAsString());
+            }
+            return false;
+        }
+        e.notice = 0;
+        int n = Math.max(1, (int) Math.round(d));
+        String who = seen.name, why = seen.beast ? "Зверя не скрыть" : e.search > ticks ? "вас искали" : seen.sneak ? "вы крались у него на виду" : seen.moving() ? "вы шли в открытую" : "вы стояли на виду";
+        log(e.name + " замечает: " + who + ", шагов " + n + ", " + why + ".");
+        if (warns(e) || parley(e)) warn(e, seen);
+        else {
+            fx("k", "alert", "id", e.id);
+            JsonObject c = Story.obj("foes", e.kind);
+            if (path().equals("blood") && c != null && c.has("talks")) speak(e, Story.list("known")
+                .get(rnd.nextInt(Story.list("known")
+                    .size()))
+                .getAsString());
+            startFight(e, seen, e.group);
+        }
+        return true;
+    }
+
+    boolean held() {
+        return held != null;
+    }
+
+    /** Out of the fight: for a while nobody knows where he is. */
+    void slip(Hero h) {
+        h.slip = ticks + 20 * 10;
+        h.actor.sneak = true;
+        h.actor.path.clear();
+        noise("whoosh", h.actor.x, h.actor.z);
+        log(h.name + " выходит из боя.");
+    }
+
+    /** The others are left without a foe: they catch their breath and look for those who ran. */
+    private void search(Fight f) {
+        Hero to = null;
+        for (Hero h : f.fled) if (h.actor != null && !h.actor.down) to = h;
+        List<Actor> l = f.foes();
+        if (to == null || l.isEmpty()) return;
+        for (Actor a : l) {
+            a.hp += (a.max - a.hp) / 2;
+            a.notice = 0;
+            a.search = ticks + 20 * 45;
+            a.mad = a.charm = false;
+            a.sheet.buffs.clear();
+            sync(a.sheet);
+            watch.computeIfAbsent(a.group, k -> new int[2])[1] = 9;
+            a.rest = 20 * 3;
+            if (!a.still) go(a, to.actor.x, to.actor.z);
+        }
+        log("Место поднято по тревоге: вас ищут.");
     }
 
     // ---------------------------------------------------------------- people in the street
@@ -1303,13 +2106,12 @@ public final class Session {
 
     /** How much of a wound of this kind gets through the skin of this one: 1 is as usual. */
     static float through(Actor a, String how) {
-        if (a.hero != null) return 1;
-        JsonObject c = Story.obj("foes", a.kind.isEmpty() ? a.model : a.kind);
-        if (c == null || !c.has("res") || !c.getAsJsonObject("res")
-            .has(how)) return 1;
-        return c.getAsJsonObject("res")
-            .get(how)
-            .getAsFloat();
+        JsonObject c = a.hero != null ? null : Story.obj("foes", a.kind.isEmpty() ? a.model : a.kind);
+        for (JsonObject q : new JsonObject[] { c, a.sheet.faction() }) if (q != null && q.has("res") && q.getAsJsonObject("res")
+            .has(how)) return q.getAsJsonObject("res")
+                .get(how)
+                .getAsFloat();
+        return 1;
     }
 
     /** What the hand feels when it strikes stone, or paper. Told once for every kind. */
@@ -1343,12 +2145,12 @@ public final class Session {
     private void order(Hero h, Actor a) {
         if (a.down || a.side != Actor.NEUTRAL || !a.human || !innocent(a)) return;
         if (h.disc()) {
-            pay(h, 0);
+            pay(h, h.born(0));
             glow(h, a);
             for (Actor q : new ArrayList<>(actors)) if (!q.down && innocent(q) && q.side == Actor.NEUTRAL && q.dist(a) < 4 && scene.sees(a.x, a.z, q.x, q.z)) away(h, q);
             return;
         }
-        Roll r = roll(h, h.name, "Прогнать: Харизма", h.stat(2) + h.prof[4] - Math.min(3, h.stain), 2);
+        Roll r = roll(h, h.name, "Прогнать: Харизма", h.stat(2) + h.dice(4) - Math.min(3, h.stain), 2);
         if (r.beast && beast(h)) return;
         if (r.won) away(h, a);
         else {
@@ -1359,7 +2161,7 @@ public final class Session {
 
     /** The dead are seen too. */
     private void bodies() {
-        for (Actor b : new ArrayList<>(actors)) if (b.down && b.human && b.hero == null && !b.model.equals("deer")) for (Actor a : actors) {
+        for (Actor b : new ArrayList<>(actors)) if (b.down && b.hero == null && !b.model.equals("deer")) for (Actor a : actors) {
             if (a.down || a.side != Actor.NEUTRAL || a.panic || a.flee || !innocent(a) || a.dist(b) > 7 || !scene.sees(a.x, a.z, b.x, b.z) || !used.add("saw:" + a.key + ":" + b.id)) continue;
             alarm(a);
             log(a.name + " находит тело и бежит!");
@@ -1372,20 +2174,41 @@ public final class Session {
         a.rest = 0;
         a.still = a.sitting = false;
         a.path.clear();
-        fx("k", "alert", "id", a.id);
+        fx("k", "alert", "id", a.id, "s", "scream");
     }
 
     // ---------------------------------------------------------------- guards who talk first
 
     /** Mortals on their shift do not shoot at strangers at once, where nobody has told them of vampires. */
     private boolean warns(Actor e) {
-        if (mission != null || wombTurn > 0 || e.group.startsWith("raid") || e.group.isEmpty() || "roof court pier".contains(scene.name)) return false;
+        if (level() > 1 && !e.human) return false; // the blood hunt
+        if (path().equals("blood")) return false; // those who are known to kill are not asked for their papers
+        if (mission != null || wombTurn > 0 || e.group.startsWith("raid") || e.group.isEmpty() || "roof court pier den bridge hearth".contains(scene.name)) return false;
         for (Actor a : actors) if (a.group.equals(e.group) && !a.down && a.hero == null) {
             JsonObject c = Story.obj("foes", a.kind);
             if (c == null || !c.has("warn")) return false;
         }
         return !watch.containsKey(e.group) || watch.get(e.group)[1] < 2;
     }
+
+    /** Armed people who have come to kill may still listen, once, unless the party is known for its dead. */
+    private boolean parley(Actor e) {
+        String p = path();
+        if (level() > 1 && !e.human || e.hunts || p.equals("blood") || mission != null || wombTurn > 0 || e.group.isEmpty() || "roof court pier hearth womb".contains(scene.name) || watch.containsKey(e.group)) return false;
+        for (Actor a : actors) if (a.group.equals(e.group) && !a.down && a.hero == null) {
+            JsonObject c = Story.obj("foes", a.kind);
+            if (c == null || !c.has("talks") || a.chief || a.beast || a.starved()) return false;
+        }
+        return used.add("parley:" + e.group + turn) && rnd.nextInt(100) < (p.equals("mercy") ? 55 : 30) && talks.add(e.group);
+    }
+
+    /** For the tests: what this group has chosen to do instead of a fight. */
+    String calls(Actor a) {
+        return passed.contains(a.group) ? "pass" : talks.contains(a.group) ? "talk" : "warn";
+    }
+
+    /** Groups that listen, whose talk is not about papers. */
+    private final Set<String> talks = new HashSet<>();
 
     private void warn(Actor e, Actor who) {
         int[] w = watch.computeIfAbsent(e.group, k -> new int[2]);
@@ -1403,10 +2226,12 @@ public final class Session {
             e.rest = 0;
         }
         fx("k", "alert", "id", e.id);
-        JsonArray l = Story.list("warns");
+        String mood = talks.contains(e.group) ? "talk" : w[1] == 1 && used.contains("mood:" + e.group + turn) ? "warn" : "";
+        JsonArray l = e.human || mood.isEmpty() ? Story.list(talks.contains(e.group) ? "parley" : "warns") : Story.ROOT.getAsJsonObject("mood")
+            .getAsJsonArray(mood);
         speak(e, l.get(rnd.nextInt(l.size()))
             .getAsString());
-        log(e.name + " требует уйти.");
+        log(talks.contains(e.group) ? e.name + (e.human ? " держит вас на прицеле, но не стреляет." : " хочет поговорить.") : e.name + " требует уйти.");
         dirty = true;
     }
 
@@ -1445,12 +2270,162 @@ public final class Session {
 
     /** A hand on somebody else's lock, in front of the one who guards it. */
     private boolean caught(Hero h) {
-        if (fight == null) for (Actor a : actors) if ("watch".equals(a.key) && !a.group.isEmpty() && !a.down && a.side == Actor.NEUTRAL && a.dist(h.actor) < 8 && scene.sees(a.x, a.z, h.actor.x, h.actor.z)) {
+        if (fight == null && !paused()) for (Actor a : actors) if ("watch".equals(a.key) && !a.group.isEmpty() && !a.down && a.side == Actor.NEUTRAL && a.dist(h.actor) < 8 && spots(a, h.actor)) {
+            log(a.name + " видит вашу руку на чужом замке.");
             speak(a, "Руки! Руки, чтобы я видел!");
             angry(a, h.actor);
             return true;
         }
         return false;
+    }
+
+    // ---------------------------------------------------------------- doorkeepers, and those who see a hand on what is not its own
+
+    /** What a doorkeeper has against the party in this place: 0 how often they were inside uninvited, 1 when he may speak again, 2 when they have to be out, 3 hands on the lock, 4 words at the door, 5 till when he remembers whom he has seen at the open door. */
+    private final Map<String, int[]> posts = new java.util.HashMap<>();
+    /** How much the people here have already seen the party do: a lock counts for two, a box for one. */
+    int wrongs;
+
+    private boolean keeps(Actor a) {
+        JsonObject c = a.hero != null || a.down || a.panic || a.flee || a.side != Actor.NEUTRAL ? null : cast(a);
+        return c != null && c.has("post") && !flags.contains(Story.str(c, "pass"));
+    }
+
+    private static String any(JsonObject c, String k, int n) {
+        JsonArray l = c.getAsJsonArray(k);
+        return l.get(Math.min(n, l.size() - 1))
+            .getAsString();
+    }
+
+    private void posts() {
+        for (Actor a : actors) if (keeps(a)) {
+            JsonObject c = cast(a);
+            int[] p = posts.computeIfAbsent(a.key, k -> new int[6]);
+            boolean busy = false;
+            Hero in = null, at = null;
+            for (Hero h : heroes.values()) {
+                busy |= h.partner == a;
+                if (!free(h) || h.actor.hidden) continue;
+                boolean sees = spots(a, h.actor);
+                if (indoors(h.actor.x, h.actor.z)) {
+                    if ((sees || Math.max(p[2], p[5]) > ticks && a.dist(h.actor) < 14) && (in == null || a.dist(h.actor) < a.dist(in.actor))) in = h;
+                } else if (sees) for (String d : Story.str(c, "post")
+                    .split(" ")) {
+                    Scene.Thing t = scene.thing(d);
+                    if (t == null || h.actor.dist(t.x, t.z) > 2.6) continue;
+                    if (opened.contains(d)) p[5] = ticks + 20 * 15;
+                    else at = h;
+                }
+            }
+            if (busy) continue;
+            a.rest = Math.min(a.rest, 10);
+            if (in != null) {
+                Actor who = in.actor;
+                if (p[0] > 1 || p[0] == 1 && p[2] > 0 && p[2] < ticks) {
+                    enough(a, who, c);
+                    return;
+                }
+                if (a.dist(who) > 2.4) go(a, who.x + (a.x - who.x) / a.dist(who) * 1.6, who.z + (a.z - who.z) / a.dist(who) * 1.6);
+                else {
+                    a.path.clear();
+                    a.face(who.x, who.z);
+                    if (p[0] == 0) {
+                        p[0] = 1;
+                        p[2] = ticks + 20 * 25;
+                        who.path.clear();
+                        in.pendingId = null;
+                        used.add("hail:" + a.key);
+                        talk(in, a, Story.str(c, "inside"));
+                    }
+                }
+                return;
+            }
+            if (p[0] == 1 && p[2] > 0) { // out again; the next time he does not ask
+                boolean left = true;
+                for (Hero h : heroes.values()) left &= h.actor == null || h.actor.down || !indoors(h.actor.x, h.actor.z);
+                if (left) {
+                    p[0] = 2;
+                    p[2] = 0;
+                }
+            }
+            if (at != null) {
+                a.face(at.actor.x, at.actor.z);
+                if (!used.contains("hail:" + a.key) || p[1] > ticks) continue; // the first talk comes by itself
+                p[1] = ticks + 20 * 11;
+                if (p[4] >= c.getAsJsonArray("barks")
+                    .size()) {
+                    enough(a, at.actor, c);
+                    return;
+                }
+                speak(a, any(c, "barks", p[4]++));
+                Scene.Thing t = scene.thing(Story.str(c, "post")
+                    .split(" ")[0]);
+                if (a.dist(at.actor) < 8 && t != null && a.dist(t.x, t.z) < 6) go(a, (t.x + at.actor.x) / 2, (t.z + at.actor.z) / 2);
+            } else if (a.path.isEmpty() && a.dist(a.homeX, a.homeZ) > 1.2) go(a, a.homeX, a.homeZ);
+        }
+    }
+
+    /** He has nothing against a fight, and those behind the door hear him. */
+    private void enough(Actor a, Actor who, JsonObject c) {
+        a.path.clear();
+        speak(a, any(c, "enough", rnd.nextInt(3)));
+        log(a.name + " больше не разговаривает.");
+        noise(a, 16, "крик у двери");
+        hostile(a);
+        startFight(a, who, a.group);
+    }
+
+    /** A hand on the door in front of him who stands there; true when he has stopped it. */
+    private boolean barred(Hero h, Scene.Thing t) {
+        if (fight != null || mission != null) return false;
+        for (Actor a : actors) if (keeps(a) && (" " + Story.str(cast(a), "post") + " ").contains(" " + t.id + " ") && spots(a, h.actor)) {
+            int[] p = posts.computeIfAbsent(a.key, k -> new int[6]);
+            used.add("hail:" + a.key);
+            if (p[3]++ == 0) talk(h, a, Story.str(cast(a), "stop"));
+            else enough(a, h.actor, cast(a));
+            return true;
+        }
+        return false;
+    }
+
+    /** People who live here do not look on in silence: a question, a warning, and then somebody calls. Again and again, not only the first time. */
+    void wrong(Hero h, String what) {
+        if (fight != null || mission != null || wombTurn > 0 || held != null || scene == null || h.actor == null) return;
+        Actor by = null;
+        for (Actor a : actors) {
+            if (a.hero != null || a.down || a.panic || a.flee || !a.human || a.side != Actor.NEUTRAL || a == ward || "watch posse friend".contains(a.key == null ? "-" : a.key) || a.model.equals("deer") || !innocent(a) && cast(a) == null) continue;
+            boolean busy = false;
+            for (Hero q : heroes.values()) busy |= q.partner == a;
+            if (!busy && spots(a, h.actor) && (by == null || a.dist(h.actor) < by.dist(h.actor))) by = a;
+        }
+        if (by == null) return;
+        int was = wrongs;
+        wrongs += what.equals("lock") ? 2 : 1;
+        int step = wrongs < 3 ? 0 : wrongs < 6 ? 1 : 2;
+        by.face(h.actor.x, h.actor.z);
+        by.rest = Math.max(by.rest, 40);
+        by.path.clear();
+        JsonArray l = Story.ROOT.getAsJsonObject("wrong")
+            .getAsJsonArray(what)
+            .get(step)
+            .getAsJsonArray();
+        speak(by, l.get(rnd.nextInt(l.size()))
+            .getAsString());
+        if (step < 2) return;
+        JsonObject c = cast(by);
+        if (c != null && c.has("post")) {
+            enough(by, h.actor, c);
+            return;
+        }
+        if (was < 6 || rnd.nextInt(3) == 0) {
+            log(by.name + " зовёт на помощь.");
+            if (Story.ROOT.getAsJsonObject("crowd")
+                .has(scene.name) && !scene.name.equals("forest") && used.add("called:" + scene.name + turn)) later(20 * (10 + rnd.nextInt(10)), () -> comes(many(0), "police", "Сирена. Кто-то всё-таки позвонил.", 12));
+            else for (Actor e : actors) if (e.side == Actor.ENEMY && !e.down && e.rest < 200 && e.dist(h.actor) < 24) {
+                e.rest = 0;
+                go(e, h.actor.x, h.actor.z);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- the last hour
@@ -1466,12 +2441,29 @@ public final class Session {
         later(50, () -> {
             if (!ending.isEmpty()) return; // the secret fell first
             clearScene();
-            mission = m;
+            mission = turned(m);
             turn(TURNS);
-            gm(Story.str(m, "table"));
+            gm(Story.str(mission, "table"));
             later(120, () -> readyVote(Story.str(m, "place"), "Последний час"));
         });
         dirty = true;
+    }
+
+    /** The same errand told otherwise when somebody has not lived to see it. */
+    private JsonObject turned(JsonObject m) {
+        if (level() > 1 && m.has("seen")) {
+            JsonObject q = new JsonObject();
+            for (Map.Entry<String, JsonElement> e : m.entrySet()) if (!e.getKey()
+                .equals("seen")) q.add(e.getKey(), e.getValue());
+            q.add("table", m.get("seen"));
+            m = q;
+        }
+        if (!m.has("alt") || !is(Story.str(m.getAsJsonObject("alt"), "if"), null)) return m;
+        JsonObject n = new JsonObject();
+        for (Map.Entry<String, JsonElement> e : m.entrySet()) n.add(e.getKey(), e.getValue());
+        for (Map.Entry<String, JsonElement> e : m.getAsJsonObject("alt")
+            .entrySet()) n.add(e.getKey(), e.getValue());
+        return n;
     }
 
     /** Who waits there, instead of those who are there on other nights. */
@@ -1489,7 +2481,7 @@ public final class Session {
             z = f.z;
         }
         boolean kill = mission.has("kill");
-        if (kill) actors.removeIf(a -> "prince".equals(a.key));
+        if (kill) actors.removeIf(a -> "prince baron".contains(String.valueOf(a.key)) && a.key.equals(Story.str(mission, "to")));
         int i = 0;
         for (String b : Story.str(mission, "boss")
             .split(" ")) {
@@ -1499,7 +2491,7 @@ public final class Session {
             bosses.add(a);
             i++;
         }
-        for (int n = many(0); n > 0; n--) {
+        for (int n = many(0) + (level() > 2 ? 1 : 0); n > 0; n--) { // the whole city knows where to look
             float[] p = free(bosses.get(0).x + rnd.nextInt(7) - 3, bosses.get(0).z + 2, null);
             foe(Story.str(mission, "men"), "boss", p[0], p[1], 0).still = true;
         }
@@ -1514,7 +2506,7 @@ public final class Session {
             actors.removeIf(a -> "marcus".equals(a.key));
             float[] p = free(scene.spawnX + 1, scene.spawnZ + 1, null);
             ward = spawn("marcus", "marcus", "Маркус", p[0], p[1], 0);
-            stats(ward, Story.str(Story.obj("cast", "marcus"), "s"));
+            embody(ward, Story.obj("cast", "marcus"), false);
             ward.max = ward.hp = 26 + 6 * heroes.size();
         }
     }
@@ -1535,8 +2527,8 @@ public final class Session {
             return;
         }
         String to = Story.str(mission, "to");
-        if (to.equals("prince")) {
-            if (keyed("prince") == null || keyed("prince").down) conclude("monster");
+        if (mission.has("last")) { // he takes it himself
+            if (keyed(to) == null || keyed(to).down) conclude(to.equals("prince") ? "monster" : "baron");
             return;
         }
         Scene.Thing t = scene.thing(to);
@@ -1555,6 +2547,17 @@ public final class Session {
         return new double[] { t.x, t.z, 1 };
     }
 
+    /** The player is away: the hero walks after the nearest of those who are not. */
+    private void tag(Hero h) {
+        Actor a = h.actor, to = null;
+        for (Hero q : heroes.values()) if (q != h && !q.auto && q.actor != null && !q.actor.down && !q.actor.beast && (to == null || q.actor.dist(a) < to.dist(a))) to = q.actor;
+        h.pendingId = null;
+        if (to == null) return;
+        a.sneak = to.sneak;
+        if (a.dist(to) < 3) a.path.clear();
+        else if (a.dist(to) > 4.5) go(a, to.x, to.z);
+    }
+
     /** He keeps close to whoever still stands. */
     private void follow(Actor a) {
         Actor to = null;
@@ -1566,8 +2569,9 @@ public final class Session {
         a.walk((to.dist(a) > 6 ? 4.2 : 3.2) / 20);
     }
 
-    private static JsonObject cast(Actor a) {
+    private JsonObject cast(Actor a) {
         String k = a.key == null ? "" : a.key;
+        if (k.equals("prey")) return prey;
         return Story.obj("cast", k.startsWith("civ") ? "civ" : k);
     }
 
@@ -1579,11 +2583,12 @@ public final class Session {
                 a[k] = q[1] + rnd.nextFloat() * (q[3] - q[1]);
                 a[k + 1] = q[2] + rnd.nextFloat() * (q[4] - q[2]);
             }
-            boolean ok = scene.walkable(a[0], a[1]) && scene.walkable(a[2], a[3]) && Math.hypot(a[0] - scene.spawnX, a[1] - scene.spawnZ) > 4;
+            boolean ok = scene.walkable(a[0], a[1]) && scene.walkable(a[2], a[3]) && Math.hypot(a[0] - scene.spawnX, a[1] - scene.spawnZ) > 7;
             for (Actor b : actors) ok &= b.dist(a[0], a[1]) > 1.2;
             if (!ok) continue;
-            civ(a[0], a[1], a[2], a[3]);
+            Actor one = civ(a[0], a[1], a[2], a[3]);
             n++;
+            if (n < q[0] && rnd.nextInt(5) < 2) n += pair(one);
         }
         String w = Story.str(Story.ROOT.getAsJsonObject("crowd"), place);
         if (w.isEmpty()) return;
@@ -1592,28 +2597,52 @@ public final class Session {
         for (int i = 0; i < 400 && n > 0; i++) {
             float[] p = street(on), q = street(on);
             if (p == null || q == null) continue;
-            boolean ok = Math.hypot(p[0] - scene.spawnX, p[1] - scene.spawnZ) > 5 && Math.hypot(p[0] - q[0], p[1] - q[1]) > 4;
+            boolean ok = Math.hypot(p[0] - scene.spawnX, p[1] - scene.spawnZ) > 8 && Math.hypot(p[0] - q[0], p[1] - q[1]) > 4;
             for (Actor a : actors) ok &= a.dist(p[0], p[1]) > (a.side == Actor.ENEMY ? 7 : 1.5);
             if (!ok) continue;
             List<float[]> l = scene.path(scene.spawnX, scene.spawnZ, p[0], p[1]);
             if (l.isEmpty() || Math.hypot(l.get(l.size() - 1)[0] - p[0], l.get(l.size() - 1)[1] - p[1]) > 1) continue;
-            civ(p[0], p[1], q[0], q[1]);
+            Actor one = civ(p[0], p[1], q[0], q[1]);
             n--;
+            if (n > 0 && rnd.nextInt(5) < 2) n -= pair(one);
         }
     }
 
-    private void civ(float x, float z, float px, float pz) {
+    /** Not everybody walks alone at night. */
+    private int pair(Actor a) {
+        float[] p = free(a.x + 0.8, a.z, a);
+        if (a.dist(p[0], p[1]) > 2.5) return 0;
+        civ(p[0], p[1], (float) a.patrolX, (float) a.patrolZ).mate = a;
+        return 1;
+    }
+
+    /** Hair, skin and clothes of this one: the same for all who look at him. */
+    private static final String[] MALE = { "5678", "1234" }, FEMALE = { "3455", "234567" };
+
+    private static String guise(int id, String model) {
+        java.util.Random r = new java.util.Random(id * 7919L);
+        boolean w = " civ2 civ6 civ9 civ10 civ12 civ14 ".contains(" " + model + " "), hat = " civ3 civ7 civ8 civ10 civ15 civ16 ".contains(" " + model + " ");
+        String[] l = w ? FEMALE : MALE;
+        return "@00" + (hat ? '0' : l[0].charAt(r.nextInt(l[0].length()))) + (model.equals("civ10") ? '0' : l[1].charAt(r.nextInt(l[1].length()))) + (r.nextInt(3) == 0 ? 0 : 2 + r.nextInt(4)) + (w ? 0 : new int[] { 0, 0, 1, 3 }[r.nextInt(4)]) + "~" + r.nextInt(10);
+    }
+
+    private Actor civ(float x, float z, float px, float pz) {
         JsonArray who = Story.list("civs"), c = who.get(rnd.nextInt(who.size()))
             .getAsJsonArray();
         Actor a = spawn("civ" + nextId, c.get(0)
             .getAsString(), c.get(1)
                 .getAsString(), x, z, rnd.nextInt(360));
-        stats(a, Story.str(cast(a), "s"));
+        embody(a, cast(a), false);
         a.patrolX = px;
         a.patrolZ = pz;
         a.rest = rnd.nextInt(160);
         if (rnd.nextInt(4) == 0) a.pocket.add("blood");
-        if (rnd.nextInt(6) == 0) a.bag.add(Gear.roll(rnd, new String[] { "watch", "ring", "rosary", "hat", "jacket" }[rnd.nextInt(5)], 0));
+        if (rnd.nextInt(4) == 0) a.bag.add(Gear.roll(rnd, Story.list("dress")
+            .get(rnd.nextInt(Story.list("dress")
+                .size()))
+            .getAsString(), 0));
+        a.look = guise(a.id, a.model);
+        return a;
     }
 
     private float[] street(List<String> on) {
@@ -1624,13 +2653,14 @@ public final class Session {
     }
 
     /** Something no mortal should see. Whoever has seen it runs to tell the others; the party may still catch and calm him. */
-    void seen(Actor by, String what, double far) {
-        if (scene == null || wombTurn > 0 || !phase.equals(SCENE)) return;
+    int seen(Actor by, String what, double far) {
+        if (scene == null || wombTurn > 0 || !phase.equals(SCENE)) return 0;
+        if (by.hero != null && !what.equals("драку") && !what.equals("стрельбу")) filmed(by); // a brawl is nothing for the city, blood and the powers are
         double r = far * (by.hero == null ? 1 : Math.max(0.4, 1 - 0.2 * by.hero.bonus("quiet")));
         int ran = 0;
         Actor shift = null;
         for (Actor a : actors) {
-            if ("watch".equals(a.key) && !a.group.isEmpty() && a.side == Actor.NEUTRAL && !a.down && a.dist(by) <= r && scene.sees(a.x, a.z, by.x, by.z)) shift = a;
+            if ("watch".equals(a.key) && !a.group.isEmpty() && a.side == Actor.NEUTRAL && !a.down && (a.human || what.equals("расправу")) && a.dist(by) <= r && scene.sees(a.x, a.z, by.x, by.z)) shift = a;
             if (a.side != Actor.NEUTRAL || a.down || a.flee || a.panic || !a.human || !innocent(a)) continue;
             if (a.dist(by) > r || !scene.sees(a.x, a.z, by.x, by.z)) continue;
             boolean busy = false;
@@ -1644,34 +2674,46 @@ public final class Session {
             Actor g = shift;
             later(1, () -> { if (scene != null && !g.down && g.side == Actor.NEUTRAL && !by.down) angry(g, by); });
         }
+        return ran;
     }
 
     // ---------------------------------------------------------------- things
 
     static final List<String> PROF = Arrays.asList("guns", "melee", "brawl", "stealth", "will");
 
+    int beat() {
+        return (int) beat;
+    }
+
+    void tellOne(Hero h, String kind, JsonObject o) {
+        out.send(h.id, kind, o);
+    }
+
+    /** Money, prices and those who trade at night. */
+    final Trade trade = new Trade(this);
+
     /** A plain thing goes into the pocket, a thing to wear is rolled. */
     void give(Hero h, String id) {
         if (Gear.is(id)) {
-            take(h, Gear.roll(rnd, id, 3));
+            take(h, Gear.roll(rnd, id, 3, h.node != null && h.node.startsWith("loot_") ? 1 : 2));
+            return;
+        }
+        if (id.equals("cash")) {
+            trade.purse(h);
             return;
         }
         h.items.add(id);
         if (Arrays.asList("archive", "panpass", "ticket")
             .contains(id)) used.add("i:" + id);
         note(h, "Получено: " + Story.item(id));
-        guns(h);
+        if (h.actor != null) dress(h.actor);
         if (id.equals("flash")) openFlash(h);
         dirty = true;
     }
 
-    private boolean take(Hero h, Gear g) {
-        if (h.bag.size() >= Gear.ROOM) {
-            note(h, "Рюкзак полон: " + g.name + " не помещается.");
-            return false;
-        }
+    boolean take(Hero h, Gear g) {
         h.bag.add(g);
-        if (auto(h, g, false)) refresh(h);
+        if (g.slot != Gear.PART && auto(h, g, false)) refresh(h);
         note(h, "Получено: " + g.name + (h.wears(g) ? " (надето)" : ""));
         refresh(h);
         return true;
@@ -1680,8 +2722,9 @@ public final class Session {
     /** Finds a hand or a place for a thing. force: other things may be taken off for it. */
     private boolean auto(Hero h, Gear g, boolean force) {
         if (g.slot > 1) {
-            if (h.worn[g.slot] != null && !force) return false;
-            return put(h, g, g.slot, force);
+            int at = g.slot == Gear.RING && h.worn[Gear.RING] != null && h.worn[Gear.RING + 1] == null ? Gear.RING + 1 : g.slot;
+            if (h.worn[at] != null && !force) return false;
+            return put(h, g, at, force);
         }
         for (int i = 0; i < 2; i++) if (h.worn[i] == null && put(h, g, i, force)) return true;
         if (!force) return false;
@@ -1713,9 +2756,13 @@ public final class Session {
 
     boolean equip(Hero h, int id, boolean on, int at) {
         Gear g = h.gear(id);
+        if (g != null && g.slot == Gear.PART) {
+            note(h, "Это крепят на оружие: правая кнопка по оружию, «Модифицировать».");
+            return false;
+        }
         if (g == null || !on && !h.wears(g) || on && h.wears(g) && (at < 0 || h.worn[at] == g)) return false;
         if (on) {
-            if (at >= 0 && (at >= Gear.SLOTS || (at < 2 ? g.slot > 1 : g.slot != at))) return false;
+            if (at >= 0 && (at >= Gear.SLOTS || !Gear.goes(g.slot, at))) return false;
             if (at < 0 ? !auto(h, g, true) : !put(h, g, at, true)) {
                 String why = "";
                 for (JsonElement e : h.fit(g, at == 0 || at == 1 ? h.worn[1 - at] : null)
@@ -1726,7 +2773,7 @@ public final class Session {
                 return false;
             }
         } else h.worn[h.where(g)] = null;
-        if (h.actor != null) fx("k", "sound", "s", "click");
+        if (h.actor != null) noise("click", h.actor.x, h.actor.z);
         refresh(h);
         return true;
     }
@@ -1736,28 +2783,85 @@ public final class Session {
         Gear g = h.gear(id);
         if (g == null || !Gear.grip(g.base)) return false;
         if (!both && h.must(g)) {
-            note(h, "Одной рукой не удержать: нужна Сила " + Gear.heavy(g.base) + ".");
+            note(h, "Одной рукой не удержать: нужна Сила " + (Gear.heavy(g.base) - g.get("light")) + ".");
             return false;
         }
         boolean had = h.wears(g);
         if (had && g.both == both || !had && !equip(h, id, true, -1)) return false;
         g.both = both;
         if (both) for (int i = 0; i < 2; i++) if (h.worn[i] != g) h.worn[i] = null;
-        if (h.actor != null) fx("k", "sound", "s", "click");
+        if (h.actor != null) noise("click", h.actor.x, h.actor.z);
         refresh(h);
         return true;
     }
 
+    // ---------------------------------------------------------------- parts of weapons
+
+    /** A weapon he may work on: his own, or one on the body he searches. */
+    private Gear bench(Hero h, int id) {
+        Gear g = h.gear(id);
+        if (g == null && h.loot != null) for (Gear q : h.loot.bag) if (q.id == id) g = q;
+        return g != null && g.slot < 2 ? g : null;
+    }
+
+    /** Takes one part off, or all of them. */
+    private boolean strip(Hero h, Gear g, Gear one) {
+        List<Gear> l = one == null ? new ArrayList<>(g.parts) : java.util.Collections.singletonList(one);
+        for (Gear p : l) if (g.parts.remove(p)) {
+            h.bag.add(p);
+            note(h, "Снято: " + p.name + ".");
+        }
+        return !l.isEmpty();
+    }
+
+    /** Fixes a part of his bag to a weapon, or takes it off into the bag. */
+    void mod(Hero h, int weapon, int part, boolean on) {
+        Gear g = bench(h, weapon);
+        if (g == null) return;
+        if (on) {
+            Gear p = h.gear(part);
+            if (p == null || p.slot != Gear.PART) return;
+            if (!Gear.suits(p.base, g.base) || g.junk) {
+                note(h, "Сюда это не крепится.");
+                return;
+            }
+            Gear was = g.fix(p);
+            h.bag.remove(p);
+            if (was != null) h.bag.add(was);
+            note(h, g.name + ": " + p.name + ".");
+        } else {
+            Gear p = null;
+            for (Gear q : g.parts) if (q.id == part) p = q;
+            if (p == null || !strip(h, g, p)) return;
+        }
+        for (int i = 0; i < 2; i++) if (h.worn[i] == g && h.fit(g, h.worn[1 - i])
+            .get("ban")
+            .getAsBoolean()) { // without the tape it is too heavy again
+                h.worn[i] = null;
+                note(h, "Теперь это не удержать: " + g.name + ".");
+            }
+        if (h.wears(g) && h.must(g)) {
+            g.both = true;
+            for (int i = 0; i < 2; i++) if (h.worn[i] != g) h.worn[i] = null;
+        }
+        if (h.actor != null) noise("click", h.actor.x, h.actor.z);
+        if (h.loot != null) showLoot(h.loot);
+        refresh(h);
+    }
+
+    private static int drop(String k) {
+        return Gear.num(Story.ROOT.getAsJsonObject("drop"), k, 0);
+    }
+
+    private boolean luck(String k) {
+        return rnd.nextInt(100) < drop(k);
+    }
+
     /** What the things change in the one who wears them. */
     private void refresh(Hero h) {
-        guns(h);
         Actor a = h.actor;
         if (a != null) {
-            a.str = h.stat(0);
-            a.dex = h.stat(1);
-            a.cha = h.stat(2);
-            a.wit = h.stat(3);
-            a.max = h.max();
+            dress(a);
             if (!a.down) h.hp = a.hp = Math.min(a.hp, a.max);
         } else h.hp = Math.min(h.hp, h.max());
         dirty = true;
@@ -1765,47 +2869,62 @@ public final class Session {
 
     /** What a foe has on him: the weapon can be seen, the rest is found on the body. */
     private void arm(Actor a, JsonObject c) {
-        a.magic = Story.str(c, "do");
-        harden(a, a.kind);
         String w = Story.str(c, "w");
-        boolean boss = Story.obj("boss", a.kind) != null;
-        a.skill = boss ? 2 : 1;
+        boolean boss = a.chief;
         Gear u = Gear.unique(a.model);
         if (u != null) a.bag.add(u);
         else if (!w.isEmpty()) {
             String[] l = w.split(" ");
-            a.bag.add(Gear.roll(rnd, l[rnd.nextInt(l.length)], boss ? 4 : 0));
+            a.bag.add(Gear.roll(rnd, l[rnd.nextInt(l.length)], boss ? 4 : 0, boss ? 3 : 2));
+        }
+        for (Gear g : a.bag) for (int i = boss ? 2 + rnd.nextInt(2) : luck("part") ? 1 : 0; i > 0; i--) { // those with a name never go without
+            Gear p = g.find(rnd, boss ? 4 : 0, boss ? 3 : 1);
+            if (p != null) g.fix(p);
         }
         StringBuilder look = new StringBuilder();
         for (Gear g : a.bag) if (g.slot < 2) {
             look.append(look.length() > 0 ? "," : "")
                 .append(g.shown())
                 .append(Gear.grip(g.base) && a.id % 2 == 0 ? ".2" : "");
-            if (g.slot == Gear.RANGED) a.gun = true;
         }
+        if (yields(a) && rnd.nextInt(2) == 0) a.pocket.add("cash");
         if (yields(a) && rnd.nextInt(10) < (boss ? 8 : 3)) {
             List<String> all = new ArrayList<>();
             for (Map.Entry<String, JsonElement> e : Story.ROOT.getAsJsonObject("gear")
                 .entrySet()) if (e.getValue()
                     .getAsJsonObject()
                     .get("slot")
-                    .getAsInt() > 1 && (boss || !Gear.rare(e.getKey()))) all.add(e.getKey());
-            Gear g = Gear.roll(rnd, all.get(rnd.nextInt(all.size())), boss ? 4 : turn / 3);
+                    .getAsInt() > 1 && e.getValue()
+                        .getAsJsonObject()
+                        .get("slot")
+                        .getAsInt() != Gear.PART && (boss || !Gear.rare(e.getKey()))) all.add(e.getKey());
+            Gear g = Gear.roll(rnd, all.get(rnd.nextInt(all.size())), boss ? 4 : 0, boss ? 3 : 2);
             a.bag.add(g);
-            if (g.slot == Gear.HEAD || g.slot == Gear.BODY) look.append(look.length() > 0 ? "," : "")
+            if (g.slot == Gear.HEAD || g.slot == Gear.BODY || g.slot == Gear.LEGS || g.slot == Gear.FEET) look.append(look.length() > 0 ? "," : "")
                 .append(g.shown());
         }
         a.look = look.toString();
+        for (Gear g : a.bag) a.sheet.wear(g);
+        dress(a);
+        a.hp = a.max;
         JsonObject t = Story.ROOT.getAsJsonObject("trophies");
         JsonArray l = t.getAsJsonArray(boss ? "boss" : t.has(a.model) ? a.model : "guard");
         String it = l.get(rnd.nextInt(l.size()))
             .getAsString();
         if (boss || rnd.nextInt(2) == 0) {
-            if (Gear.is(it)) a.bag.add(Gear.roll(rnd, it, 1));
-            else a.pocket.add(it);
+            if (!Gear.is(it)) a.pocket.add(it);
+            else if (boss || luck("trophy") && !Gear.rare(it)) a.bag.add(Gear.roll(rnd, it, boss ? 3 : 0, boss ? 3 : 1));
         }
-        if (a.model.equals("inquisitor") && masq > 0 && rnd.nextInt(3) == 0) a.pocket.add("dossier");
-        if (a.kind.equals("agent")) a.pocket.add("panpass");
+        // what he carries is not what he leaves: most of it breaks with him
+        List<Gear> hold = new ArrayList<>();
+        for (Gear g : a.bag) {
+            g.junk = rnd.nextInt(100) >= (boss ? drop("boss") : a.sheet.on(g) ? drop(g.slot < 2 ? "weapon" : "wear") : 100);
+            if (!g.junk) hold.add(g);
+        }
+        if (boss && !a.bag.isEmpty() && hold.isEmpty()) a.bag.get(rnd.nextInt(a.bag.size())).junk = false; // but never nothing
+        if (boss && hold.size() > 2) hold.get(rnd.nextInt(hold.size())).junk = true;
+        if ((a.model.equals("inquisitor") || a.model.startsWith("avenger")) && masq > 0 && rnd.nextInt(3) == 0) a.pocket.add("dossier");
+        if (a.kind.equals("agent") || a.kind.equals("overseer")) a.pocket.add("panpass");
     }
 
     /** How much more there is of everything for a party of this size: 1 for the one who goes alone. */
@@ -1823,31 +2942,50 @@ public final class Session {
         return s == null ? no : Double.parseDouble(s);
     }
 
-    /** Measures of the fights: health and blows of a foe against one vampire, and how they grow with every other one. */
-    static final double STEP = num("step", 1.2), HP = num("hp", 1.45), BLOW = num("blow", 1.6), BLOWS = num("blows", 1.05), CHIEF = num("chief", 0.5);
-
-    /** How the foes grow with every turn of the campaign, as the party does: health and blows. SOFT: from this success on only every second one adds to a blow of a hero. */
-    static final double NIGHT = num("night", 0.07), BITE = num("bite", 0.015);
+    /** STEP: how many more foes there are for every other vampire, SWELL: how much more health each of them has. GROW: turns of the night in which a foe comes one level higher, as the party does; the chiefs stand on their own level from the beginning. ALONE: how much longer it takes when there is only one hero, DUEL: the health of a chief against him. */
+    static final double STEP = num("step", 1.2), SWELL = num("swell", 1.01), GROW = num("grow", 5.5), XP = num("xp", 4.5), ALONE = num("alone", 1.4), DUEL = num("duel", 0.7);
     /** One more foe at every post of the scene, and the part of the health that comes back after a won fight. */
-    static final double MORE = num("more", 0.35), REST = num("rest", 0.25), LAST = num("last", 0.45);
+    static final double MORE = num("more", 0.3), REST = num("rest", 0.4), LAST = num("last", 0.6);
+    /** From this success on only every second one adds to a blow. */
     static final int SOFT = (int) num("soft", 3);
 
-    /** How much more health a foe has for every other vampire; STEP is for the number of foes. */
-    static final double SWELL = num("swell", 1.05);
+    /** Gives a body what stands in the story about it: faction, clan, level and everything that follows from them. */
+    void embody(Actor a, JsonObject c, boolean late) {
+        Sheet h = new Sheet();
+        a.chief = c.has("chief");
+        h.read(c, rnd, late && !a.chief ? (int) ((turn - 1) / (heroes.size() < 2 ? GROW * ALONE : GROW)) : 0);
+        h.swell = a.chief && heroes.size() < 2 ? DUEL : a.chief || late ? Math.pow(SWELL, Math.max(0, heroes.size() - 1)) : 1;
+        h.actor = a;
+        a.sheet = h;
+        a.human = h.is("human");
+        a.gun = c.has("gun");
+        dress(a);
+        a.hp = a.max;
+        a.worth = (int) Math.round(a.max / 1.45);
+        if (h.hunger > 4) sync(h);
+    }
 
-    /** Makes a foe as strong as the party deserves; those who lead get their own powers. */
-    private void harden(Actor a, String who) {
-        JsonObject b = Story.obj("boss", who);
-        double k = HP * Math.pow(SWELL, Math.max(0, heroes.size() - 1)), late = b == null ? Math.max(0, turn - 1) : 0; // the chiefs come late anyway and are made for it
-        k *= 1 + NIGHT * late;
-        a.worth = a.max;
-        if (b != null) {
-            k *= b.get("hp")
-                .getAsDouble() * CHIEF;
-            a.magic = Story.str(b, "do");
-        }
-        a.hp = a.max = Math.max(4, (int) Math.round(a.max * k));
-        a.force = (float) (BLOW * Math.pow(BLOWS, Math.max(0, heroes.size() - 1)) * (1 + BITE * late));
+    /** What the sheet and the things on it make of the body. */
+    void dress(Actor a) {
+        Sheet h = a.sheet;
+        a.str = h.stat(0);
+        a.dex = h.stat(1);
+        a.cha = h.stat(2);
+        a.wit = h.stat(3);
+        a.max = h.max();
+        a.armor = h.armor();
+        a.damage = h.blow(h.melee());
+        a.gun = h.ranged() != null || a.hero == null && a.gun;
+        a.magic = a.hero == null ? h.powers() : "";
+    }
+
+    /** Takes this very thing in hand, whatever he held before. */
+    private void wield(Actor a, String base) {
+        a.look = base;
+        a.sheet.worn[0] = a.sheet.worn[1] = null;
+        a.sheet.wear(Gear.roll(rnd, base, 0));
+        dress(a);
+        a.hp = a.max;
     }
 
     /** One more who comes at the call of the one who leads. */
@@ -1856,11 +2994,10 @@ public final class Session {
         Actor a;
         if (type.equals("shade")) {
             a = spawn("called", "shade", "Тень", p[0], p[1], by.yaw);
-            stats(a, "4 3 2 2 2 0 1 undead");
-            harden(a, "");
-            a.side = Actor.ENEMY;
+            embody(a, Story.obj("foes", "shade"), true);
             a.group = by.group;
         } else a = foe(type, by.group, p[0], p[1], by.yaw);
+        a.side = by.side;
         a.summoned = true;
         a.worth = 0;
         fx("k", "power", "id", a.id, "to", -1, "s", "cloud", "c", 0x604060);
@@ -1870,14 +3007,30 @@ public final class Session {
     /** Special people carry things nobody else has. */
     private void keep(Actor a) {
         Gear u = Gear.unique(a.model);
-        if (u != null) a.bag.add(u);
+        if (u != null) {
+            a.bag.add(u);
+            for (int i = u.slot < 2 ? 2 : 0; i > 0; i--) {
+                Gear p = u.find(rnd, 4, 3);
+                if (p != null) u.fix(p);
+            }
+            a.sheet.wear(u);
+            if (u.slot < 2) a.look = a.look.isEmpty() ? u.shown() : a.look;
+            u.junk = rnd.nextInt(100) < 35;
+            if (u.junk) a.bag.add(Gear.find(rnd, 3, false)); // another thing of his instead
+            dress(a);
+            a.hp = a.max;
+        }
         if ("broker".equals(a.key)) a.pocket.add("archive");
-        if (a.human && u == null && !a.model.equals("deer") && rnd.nextInt(3) == 0) a.pocket.add("blood");
+        if (a.human && u == null && !a.model.equals("deer") && rnd.nextInt(3) == 0) a.pocket.add(rnd.nextBoolean() ? "blood" : "cash");
     }
 
     private void openLoot(Hero h, Actor a) {
-        if (a.bag.isEmpty() && a.pocket.isEmpty()) {
+        if (a.bare()) {
             note(h, "Ничего ценного.");
+            return;
+        }
+        for (Hero q : heroes.values()) if (q != h && q.loot == a) {
+            note(h, "Здесь уже роется " + q.name + ".");
             return;
         }
         h.loot = a;
@@ -1886,9 +3039,9 @@ public final class Session {
 
     private void showLoot(Actor a) {
         JsonArray g = new JsonArray(), p = new JsonArray();
-        for (Gear q : a.bag) g.add(q.pack());
+        for (Gear q : a.spoils()) g.add(q.pack());
         for (String q : a.pocket) p.add(new JsonPrimitive(q));
-        boolean empty = a.bag.isEmpty() && a.pocket.isEmpty();
+        boolean empty = a.bare();
         for (Hero h : heroes.values()) if (h.loot == a) {
             out.send(h.id, "loot", empty ? o() : o("name", a.name, "gear", g, "items", p));
             if (empty) h.loot = null;
@@ -1902,7 +3055,10 @@ public final class Session {
             shut(h);
             return;
         }
-        for (Gear g : new ArrayList<>(a.bag)) if ((what.equals("all") || what.equals("g" + g.id)) && take(h, g)) a.bag.remove(g);
+        for (Gear g : a.spoils()) if (what.equals("all") || what.equals("g" + g.id)) {
+            if (g.junk) strip(h, g, null);
+            else if (take(h, g)) a.bag.remove(g);
+        }
         for (String i : new ArrayList<>(a.pocket)) if (what.equals("all") || what.equals(i)) {
             a.pocket.remove(i);
             give(h, i);
@@ -1953,6 +3109,11 @@ public final class Session {
             box.z = t.z;
             if (tier > 0 || rnd.nextInt(3) > 0) box.bag.add(Gear.find(rnd, luck, tier == 2 && rnd.nextInt(dear ? 2 : 4) == 0));
             if (tier == 2) box.bag.add(Gear.find(rnd, luck, false));
+            for (Gear g : box.bag) if (g.slot < 2 && luck("box")) {
+                Gear p = g.find(rnd, luck, 3);
+                if (p != null) g.fix(p);
+            }
+            if (tier > 0 && luck("box")) box.bag.add(Gear.spare(rnd, luck));
             JsonArray l = o.getAsJsonArray("items")
                 .get(tier)
                 .getAsJsonArray();
@@ -1989,77 +3150,100 @@ public final class Session {
 
     // ---------------------------------------------------------------- what a won fight is good for
 
-    private void reward(Fight f) {
+    private void reward(Fight f, boolean won) {
         List<Actor> dead = f.took(false);
         List<Hero> who = new ArrayList<>();
         for (Actor a : f.took(true)) if (heroes.containsValue(a.hero)) who.add(a.hero);
+        if (!won) for (Hero h : f.fled) if (heroes.containsValue(h) && !who.contains(h)) who.add(h);
         if (dead.isEmpty() || who.isEmpty()) return;
         int xp = 0;
         int full = 0;
         for (Actor a : dead) {
-            boolean boss = a.magic.contains(" ");
-            xp += a.summoned ? 0 : 1 + a.worth / 3 + (a.gun ? 1 : 0) + (boss ? 5 : 0);
-            if (a.down && !(a.bag.isEmpty() && a.pocket.isEmpty())) full++;
+            boolean boss = a.chief;
+            xp += a.summoned ? 0 : 1 + (int) (a.worth / XP) + (a.gun ? 1 : 0) + (boss ? 5 : 0);
+            if (a.down && !a.bare()) full++;
         }
-        boolean hush = masq > 0 && rnd.nextInt(5) < 2;
+        xp = Math.max(1, (int) Math.round(xp / crowd())); // a crowd of foes teaches each of many no more than a few teach one
+        boolean hush = won && masq > 0 && rnd.nextInt(5) == 0;
         if (hush) masq--;
         for (Hero h : who) {
             h.xp += xp;
             boolean up = false;
-            while (h.xp >= h.need()) {
-                h.xp -= h.need();
+            if (h.xp >= h.need()) { // one step at a time
+                h.xp = Math.min(h.xp - h.need(), h.need() / 2);
                 h.level++;
                 h.points++;
-                h.growAt = ticks + 90;
                 up = true;
             }
             boolean fed = h.hunger > 3; // what was spilled is not wasted
             if (fed) hunger(h, -1);
-            out.send(h.id, "spoils", o("fed", fed, "xp", xp, "level", h.level, "up", up, "bodies", full, "hush", hush));
+            out.send(h.id, "spoils", o("fed", fed, "xp", xp, "level", h.level, "up", up, "bodies", full, "hush", hush, "fled", !won));
         }
-        log("Победа! Опыт крови +" + xp + (hush ? ", следы заметены: Маскарад -1." : "."));
+        log((won ? "Победа!" : "Вы ушли живыми.") + " Опыт крови +" + xp + (hush ? ", следы заметены: Маскарад -1." : "."));
         dirty = true;
     }
 
     private void grow(Hero h, String what) {
-        if (h == null || h.points <= 0) return;
+        if (h == null || h.points <= 0 || h.clan < 0) return;
+        if (fight != null && h.actor != null && fight.has(h.actor)) {
+            note(h, "Не в бою. Кровь подождёт.");
+            return;
+        }
+        int ask = what.equals("rest") ? 1 : h.ask(what);
+        if (h.level < ask) {
+            note(h, ask > 90 ? "Выше некуда." : "Рано: нужна ступень крови " + ask + ".");
+            return;
+        }
         h.points--;
+        gain(h, what);
+    }
+
+    /** A gift that asks for nothing: a story gives it past the steps of the blood, but never above five dots. */
+    private void gain(Hero h, String what) {
+        if (h == null) return;
+        if (h.dots(what) >= Hero.TOP) what = "rest";
         int s = STAT_IDS.indexOf(what);
-        if (s >= 0) h.extra[s]++;
-        else if (PROF.contains(what)) h.prof[PROF.indexOf(what)]++;
-        else if (what.equals("hp")) h.vigor += 5;
-        else if (h.learns(what)) h.arts.add(what);
-        else {
+        if (!h.take(what)) {
             h.hunger = 1;
             h.cool.clear();
         }
         Actor a = h.actor;
         if (a != null) {
-            a.str = h.stat(0);
-            a.dex = h.stat(1);
-            a.cha = h.stat(2);
-            a.wit = h.stat(3);
             int was = a.max;
-            a.max = h.max();
+            dress(a);
             if (!a.down) a.hp = what.equals("rest") ? a.max : Math.min(a.max, a.hp + a.max - was);
             h.hp = a.hp;
             fx("k", "disc", "id", a.id, "clan", h.clan);
         } else h.hp = h.max();
         String got = s >= 0 ? Hero.STAT_NAMES[s] + " +1." : PROF.contains(what) ? Story.str(Story.list("prof")
             .get(PROF.indexOf(what))
-            .getAsJsonObject(), "n") + " +1." : what.equals("hp") ? "Здоровье +5." : h.arts.contains(what) ? Story.str(Story.obj("moves", what), "n") + ". " + Story.str(Story.obj("moves", what), "d") : "Голод 1, раны закрыты, Дисциплина готова.";
+            .getAsJsonObject(), "n") + " +1." : what.equals("hp") ? "Выносливость +1, здоровье +5." : h.arts.contains(what) ? Story.str(Story.obj("moves", what), "n") + ". " + Story.str(Story.obj("moves", what), "d") : "Голод 1, раны закрыты, Дисциплина готова.";
         note(h, "Кровь крепнет. " + got);
         dirty = true;
     }
 
+    /** For tests: the night goes on to this turn, or a trip begins. */
+    void advanceTo(int t) {
+        turn = t - 1;
+        voteKind = null;
+        advance();
+    }
+
+    void go(String place) {
+        travel(place);
+    }
+
     private void clearScene() {
         fight = null;
+        waiting.clear();
         for (Hero h : heroes.values()) {
             close(h);
+            h.host = h.deaf = null;
             h.leaving = false;
             h.auspex = false;
             h.pendingId = null;
             h.loot = null;
+            trade.shut(h);
             if (h.actor != null && (h.actor.down || h.hp < h.max() / 2)) hunger(h, 1);
             h.actor = null;
             h.hp = h.max();
@@ -2078,13 +3262,22 @@ public final class Session {
         all("scene", o("name", "elysium", "from", from));
     }
 
-    private void backToTable() {
+    void backToTable() {
         if (!ending.isEmpty()) return; // the last words are already on their way
         if (wombTurn > 0) {
             leaveWomb();
             return;
         }
         String from = scene.name;
+        traces();
+        if (from.equals("street")) { // the trip was only broken, it has not been made yet
+            boolean lost = flags.remove("wiped");
+            clearScene();
+            if (lost) gmLine("street_lost");
+            rested = true;
+            travel(bound);
+            return;
+        }
         clearScene();
         boolean empty = !flags.contains("key_" + from), wiped = flags.remove("wiped");
         gmLine(wiped ? "wiped" : flags.contains("cold") && empty ? "cold" : empty && OPEN.contains(from) ? "empty" : "after_" + from);
@@ -2094,45 +3287,60 @@ public final class Session {
         }
         if (from.equals("clinic")) gm("{reveal}");
         verdict();
+        if (reward()) return;
         advance();
     }
 
     private void travel(String place) {
+        boolean road = place.equals("street");
         if (turn == 1) turn(2);
         if (place.equals("roof")) turn(ROOF);
-        visited.add(place);
-        track("p:" + place);
-        leaks = 0;
+        if (!road) {
+            visited.add(place);
+            track("p:" + place);
+        }
+        leaks = pc = tapeCost = tapeOwed = 0;
+        taped = found = noisy = false;
+        rim = null;
+        posts.clear();
+        wrongs = 0;
+        bitten.clear();
+        lured.clear();
+        used.remove("guardpc");
+        flags.remove("taped");
         watch.clear();
         passed.clear();
         ward = null;
         phase = SCENE;
         phaseTicks = sceneTicks = 0;
+        posse = "";
+        asked = null;
+        if (doom) later(20 * 14, this::dispatch);
         scene = new Scene(place, seed ^ place.hashCode());
         opened.clear();
         revealed.clear();
         actors.clear();
+        gossip.clear();
         lastActors = "";
+        stirred = false;
+        waiting.clear();
         int i = 0;
         for (Hero h : heroes.values()) {
+            h.slip = 0;
             Actor a = spawn(null, Story.str(o("m", Hero.CLANS[h.clan]), "m"), h.name, 0, 0, 0);
             float[] p = free(scene.spawnX + (i % 3 - 1) * 1.2, scene.spawnZ + i / 3 * 1.2, a);
-            a.x = p[0];
-            a.z = p[1];
+            a.x = a.homeX = p[0];
+            a.z = a.homeZ = p[1];
             a.side = Actor.HERO;
             a.human = false;
             a.hero = h;
-            a.str = h.stat(0);
-            a.dex = h.stat(1);
-            a.cha = h.stat(2);
-            a.wit = h.stat(3);
-            a.hp = h.hp = Math.max(1, h.hp);
-            a.max = h.max();
+            a.sheet = h;
             h.actor = a;
-            guns(h);
+            dress(a);
+            a.hp = h.hp = Math.max(1, h.hp);
             h.leaving = h.bled = false;
             h.crave = h.stood = 0;
-            if (turn > 2 && h.hunger < 4) rouse(h); // every waking costs blood
+            if (turn > 2 && h.hunger < 4 && !road) rouse(h); // every waking costs blood
             sync(h);
             i++;
         }
@@ -2141,15 +3349,12 @@ public final class Session {
             if (!t.kind.equals("npc")) continue;
             // "rnd1_x" exists only in the first variant of the evening
             if (t.id.startsWith("rnd") && t.id.charAt(3) - '0' != variant) continue;
-            if (used.contains("gone:" + t.id)) continue;
+            if (used.contains("gone:" + t.id) || flags.contains("dead_" + t.id)) continue;
             Actor a = spawn(t.id, t.model, t.label, t.x, t.z, t.rot);
             JsonObject c = Story.obj("cast", t.id);
             if (c != null) {
-                stats(a, Story.str(c, "s"));
+                embody(a, c, false);
                 a.group = Story.str(c, "group");
-                if (c.has("starve")) a.starve = c.get("starve")
-                    .getAsInt();
-                if (!a.group.isEmpty() || Story.obj("boss", t.model) != null) harden(a, t.model);
             }
             if (t.id.equals("rescued") && !sparedNames.isEmpty()) { // the very one who was let go
                 a.model = sparedNames.get(0)
@@ -2183,7 +3388,7 @@ public final class Session {
             for (int k = 0; k < n; k++) here.add(l.get(k % l.size()));
         }
         for (Scene.Foe f : here) {
-            String type = f.type.equals("patron") ? patron : f.type.equals("boss") ? patron + "_boss" : f.type;
+            String type = f.type.equals("patron") ? patron : f.type.equals("boss") ? patron + "_hand" : f.type;
             if (mission != null) type = mission.has("friends") && f.group.equals("west") ? Story.str(mission, "friends") : sent(f.type);
             boolean far = rnd.nextBoolean(); // on either end of the round
             float[] q = free(far ? f.px : f.x, far ? f.pz : f.z, null);
@@ -2192,22 +3397,31 @@ public final class Session {
             a.patrolZ = far ? f.z : f.pz;
         }
         List<Actor> dry = new ArrayList<>();
-        for (Actor a : actors) if (a.side == Actor.ENEMY && Arrays.asList("anarch", "hound", "archon", "anarch_boss").contains(a.kind)) dry.add(a);
-        if (!dry.isEmpty() && rnd.nextInt(5) < 2) dry.get(rnd.nextInt(dry.size())).starve = 30; // one of them has not fed for days
+        for (Actor a : actors) if (a.side == Actor.ENEMY && a.sheet.vitae()) dry.add(a);
+        if (!dry.isEmpty() && rnd.nextInt(5) < 2) dry.get(rnd.nextInt(dry.size())).sheet.hunger = 5; // one of them has not fed for days
         if (mission != null) lastHour();
+        if (place.equals(preyAt) && hunted() && mission == null) lurk();
+        clearWay();
+        if (mission == null) trade.arrive(place);
         if (place.equals("roof")) roofTrail();
         if (place.equals("morgue")) shades();
         deal(place);
         crowd(place);
         if (mission != null || place.equals("womb") || place.equals("morgue")) twist = "";
-        else if (place.equals("refuge")) twist = "back";
+        else if (road) {
+            twist = "";
+            later(20 * 3, this::dispatch);
+        } else if (place.equals("refuge")) twist = "back";
         else surprise(place, party);
         all("scene", o("name", place, "from", "elysium", "seed", seed ^ place.hashCode()));
+        chartDue = true;
         things();
+        cams();
         JsonObject p = Story.obj("places", place);
-        if (flags.contains("bara_gift") && !flags.contains("dead_kira") && !place.equals("womb") && mission == null) meetKira();
+        if (flags.contains("bara_gift") && !flags.contains("dead_kira") && !place.equals("womb") && !road && mission == null) meetKira();
         if (place.equals("roof") && flags.contains("bara_gift")) gmLine("roof_gift");
-        else gm(Story.str(mission != null ? mission : p, "enter"));
+        else gm(Story.str(mission != null ? mission : p, "enter") + (mission == null && !road && !place.equals("womb") && !place.equals("roof") && rnd.nextInt(3) > 0 ? (" " + words("way_" + path())).trim()
+            .replaceFirst("^(?=.)", " ") : ""));
         dirty = true;
     }
 
@@ -2231,7 +3445,7 @@ public final class Session {
 
     /** The ember burns through the place where it is pressed. */
     private void hearth(Hero h) {
-        if (scene == null || fight != null || !ending.isEmpty() || falling || staged || held != null || mission != null || scene.name.equals("roof") || leaveAt == Integer.MAX_VALUE) {
+        if (scene == null || doom || fight != null || !ending.isEmpty() || falling || staged || held != null || mission != null || scene.name.equals("roof") || scene.name.equals("street") || leaveAt == Integer.MAX_VALUE) {
             note(h, "Уголь лежит в ладони и молчит.");
             return;
         }
@@ -2286,31 +3500,53 @@ public final class Session {
         }
         for (Scene.Thing t : scene.things) if (t.kind.equals("npc")) {
             Actor a = spawn(t.id, t.model, t.label, t.x, t.z, t.rot);
-            stats(a, Story.str(Story.obj("cast", t.id), "s"));
-            harden(a, t.model);
+            embody(a, Story.obj("cast", t.id), false);
             a.sitting = a.still = true;
         }
-        later(20 * 90, () -> { // he does not wait for ever
-            if (held == null || staged || fight != null) return;
-            Actor b = keyed("barrelman");
-            for (Hero h : heroes.values()) if (b != null && !b.down && h.actor != null && !h.actor.down) {
-                close(h);
-                speak(b, "Насмотрелись. Теперь садитесь.");
-                hostile(b);
-                startFight(b, h.actor, b.group);
-                return;
-            }
-        });
+        Map<String, List<Scene.Foe>> posts = new LinkedHashMap<>();
+        for (Scene.Foe f : scene.foes) posts.computeIfAbsent(f.group, k -> new ArrayList<>())
+            .add(f);
+        for (List<Scene.Foe> l : posts.values()) for (int k = 0, n = Math.min(9, (int) Math.round(l.size() * 0.6 * crowd() + 0.2)); k < n; k++) {
+            Scene.Foe f = l.get(k % l.size());
+            float[] p = free(f.x + k / l.size(), f.z, null);
+            Actor a = foe(f.type, f.group, p[0], p[1], f.rot);
+            a.patrolX = f.px;
+            a.patrolZ = f.pz;
+        }
+        waited = 0;
+        stirred = true;
         lastActors = "";
         all("scene", o("name", "hearth", "from", "elysium", "seed", seed));
+        chartDue = true;
         things();
         gm(Story.str(Story.obj("places", "hearth"), "enter"));
         dirty = true;
     }
 
+    private int waited;
+
+    /** He does not wait for ever for those who have come up to his fire. */
+    private void invite() {
+        Actor b = keyed("barrelman");
+        if (b == null || b.down || b.side == Actor.ENEMY) return;
+        for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && h.actor.dist(b) < 10) {
+            if (++waited < 90) return;
+            close(h);
+            speak(b, "Насмотрелись. Теперь садитесь.");
+            hostile(b);
+            startFight(b, h.actor, b.group);
+            return;
+        }
+    }
+
     private Actor keyed(String key) {
         for (Actor a : actors) if (key.equals(a.key)) return a;
         return null;
+    }
+
+    private String keyedName(String key) {
+        Actor a = keyed(key);
+        return a == null ? "Он" : a.name;
     }
 
     private void speak(Actor a, String t) {
@@ -2462,11 +3698,11 @@ public final class Session {
             actors.add(h.actor);
             close(h);
             stand(h, pal == null ? 4 : 1);
-            h.growAt = Math.max(h.growAt, ticks + 120);
             if (pal == null) hunger(h, 1);
         }
         lastActors = "";
         all("scene", o("name", scene.name, "from", "elysium", "seed", seed ^ scene.name.hashCode()));
+        chartDue = true;
         things();
         gmLine(pal == null ? "hearth_lost" : "hearth_won");
         if (pal != null) {
@@ -2507,14 +3743,14 @@ public final class Session {
         }
         if (best == null) best = free(scene.spawnX, scene.spawnZ, null);
         Actor a = spawn("kira", "kira", "Кира Калимари", best[0], best[1], rnd.nextInt(360));
-        stats(a, Story.str(Story.obj("cast", "kira"), "s"));
+        embody(a, Story.obj("cast", "kira"), false);
         a.still = true;
     }
 
     /** The living remember mercy, the dead remember everything. */
     private void roofTrail() {
         List<Actor> l = new ArrayList<>();
-        for (Actor a : actors) if (a.side == Actor.ENEMY && a.damage < 2) l.add(a);
+        for (Actor a : actors) if (a.side == Actor.ENEMY && !a.chief) l.add(a);
         Collections.shuffle(l, rnd);
         int half = l.size() / 2;
         if (flags.contains("friends")) {
@@ -2549,18 +3785,18 @@ public final class Session {
             String[] w = i < l.size() ? l.get(i)
                 .split("\\|") : new String[] { "guard", "Неизвестный" };
             Actor a = spawn("shade", w[0], w[1] + ", мёртвый", at[i][0], at[i][1], 0);
-            stats(a, "6 3 2 2 2 0 1 undead");
-            harden(a, "");
+            embody(a, Story.obj("cast", "shade"), true);
             a.group = "shades";
             a.still = true;
         }
     }
 
-    private Actor foe(String type, String group, double x, double z, double rot) {
+    Actor foe(String type, String group, double x, double z, double rot) {
         if (type.equals("patron")) type = patron;
         JsonObject c = Story.obj("foes", type);
-        Actor a = spawn(group + "_" + nextId, Story.str(c, "model"), Story.str(c, "name"), x, z, rot);
-        stats(a, Story.str(c, "s"));
+        String name = c.has("names") ? any(c, "names") : Story.str(c, "name");
+        Actor a = spawn(group + "_" + nextId, Story.str(c, "model"), name, x, z, rot);
+        embody(a, c, true);
         a.kind = type;
         arm(a, c);
         a.side = Actor.ENEMY;
@@ -2568,21 +3804,7 @@ public final class Session {
         return a;
     }
 
-    /** "hp str dex cha wit armor damage [gun] [undead]" */
-    private static void stats(Actor a, String s) {
-        String[] p = s.split(" ");
-        a.hp = a.max = Integer.parseInt(p[0]);
-        a.str = Integer.parseInt(p[1]);
-        a.dex = Integer.parseInt(p[2]);
-        a.cha = Integer.parseInt(p[3]);
-        a.wit = Integer.parseInt(p[4]);
-        a.armor = Integer.parseInt(p[5]);
-        a.damage = Integer.parseInt(p[6]);
-        a.gun = s.contains("gun");
-        a.human = !s.contains("undead");
-    }
-
-    private Actor spawn(String key, String model, String name, double x, double z, double rot) {
+    Actor spawn(String key, String model, String name, double x, double z, double rot) {
         Actor a = new Actor();
         a.id = nextId++;
         a.key = key;
@@ -2607,7 +3829,7 @@ public final class Session {
         return new float[] { (float) x, (float) z };
     }
 
-    private void things() {
+    void things() {
         if (scene == null) return;
         for (Hero h : heroes.values()) {
             JsonArray a = new JsonArray();
@@ -2615,7 +3837,9 @@ public final class Session {
             JsonArray op = new JsonArray(), us = new JsonArray();
             for (String s : opened) op.add(new JsonPrimitive(s));
             for (String s : used) us.add(new JsonPrimitive(s));
-            out.send(h.id, "things", o("on", a, "open", op, "used", us));
+            JsonArray gone = new JsonArray();
+            for (int i : scene.taken) gone.add(new JsonPrimitive(i));
+            out.send(h.id, "things", o("on", a, "open", op, "used", us, "gone", gone));
         }
     }
 
@@ -2624,6 +3848,7 @@ public final class Session {
         if (t.id.equals("womb_fold")) return false; // looks like any other wall
         if (t.kind.equals("stash")) return h.auspex || revealed.contains(t.id);
         if (t.model.equals("watcher")) return !used.contains(t.id);
+        if (t.id.equals("guardpc")) return mission == null;
         JsonObject o = Story.obj("things", t.id);
         return o == null || is(Story.str(o, "if"), h);
     }
@@ -2631,17 +3856,28 @@ public final class Session {
     void open(String door) {
         if (scene == null || !opened.add(door)) return;
         scene.open(door);
-        fx("k", "sound", "s", "door");
+        Scene.Thing leaf = scene.thing(door);
+        if (leaf == null) fx("k", "sound", "s", "door");
+        else noise("door", leaf.x, leaf.z);
         things();
     }
 
+    /** A hero struck somebody who was already leaving: this fight nobody calls off. */
+    private boolean grudge;
+
     void hostile(Actor a) {
+        if (a.side == Actor.NEUTRAL && a.human && !"watch".equals(a.key) && !"posse".equals(a.key)) a.folk = true;
+        if (a.side == Actor.NEUTRAL && a.flee && !a.panic) {
+            grudge = true;
+            a.flee = false;
+        }
         if (a.side == Actor.NEUTRAL && "watch".equals(a.key) && !a.group.isEmpty()) {
             watch.computeIfAbsent(a.group, k -> new int[2])[1] = 9;
             watch.get(a.group)[0] = 0;
             for (Actor q : actors) if (q.group.equals(a.group) && !q.down && q.hero == null) q.side = Actor.ENEMY;
             return;
         }
+        if ("posse".equals(a.key)) for (Actor q : actors) if (q.group.equals(a.group) && !q.down) q.side = Actor.ENEMY;
         if (a.side == Actor.NEUTRAL) {
             a.side = Actor.ENEMY;
             a.sitting = false;
@@ -2669,9 +3905,10 @@ public final class Session {
     void fightOver(boolean won) {
         Fight f = fight;
         fight = null;
+        grudge = false;
         dirty = true;
         for (Hero h : heroes.values()) if (h.buffs.remove("omen") != null | h.buffs.remove("quick") != null) sync(h);
-        fx("k", "fightend", "won", won);
+        fx("k", "fightend", "won", won, "fled", !won && f != null && !f.fled.isEmpty());
         for (Actor a : new ArrayList<>(actors)) if (a.beast && !a.down) calm(a);
         for (Hero h : heroes.values()) {
             h.bled = false;
@@ -2680,7 +3917,8 @@ public final class Session {
         if (won) for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && h.actor.hp < h.actor.max) { // the night is long: a breath between the fights
             h.actor.hp = h.hp = Math.min(h.actor.max, h.actor.hp + Math.max(1, (int) Math.round(h.actor.max * REST * (mission != null || wombTurn > 0 || scene.name.equals("roof") ? 2 : 1))));
         }
-        if (won && f != null) reward(f);
+        if (f != null && (won || !f.fled.isEmpty())) reward(f, won);
+        if (!won && f != null && scene != null) search(f);
         if (won) for (Hero h : heroes.values()) if (h.items.contains("flash")) openFlash(h);
         if (won && scene != null && scene.name.equals("roof")) for (Actor a : actors) if ("marcus".equals(a.key) && a.side == Actor.ENEMY && !a.down) a.side = Actor.NEUTRAL;
     }
@@ -2698,9 +3936,25 @@ public final class Session {
                 log(near.name + " снимает флешку с тела Маркуса.");
             }
         }
-        if (fight == null || !settled()) return;
+        if (fight == null || grudge || !settled()) return;
         for (Hero h : heroes.values()) if (h.items.contains("flash")) {
             fight.retreat("Флешка у котерии. Охране больше нечего здесь защищать, она уходит.");
+            return;
+        }
+    }
+
+    /** The ember does not wait for a search: once the Firstborn lies still, the nearest one picks it up. */
+    private void ember() {
+        if (used.contains("n:firstborn_body")) return;
+        for (Actor a : actors) if ("firstborn".equals(a.key) && a.down) {
+            Hero near = null;
+            for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && !h.actor.beast && (near == null || h.actor.dist(a) < near.actor.dist(a))) near = h;
+            if (near == null) return;
+            used.add("n:firstborn_body");
+            run("item:ember", near);
+            gm(Story.str(Story.node("firstborn_body"), "t"));
+            log(near.name + " поднимает негаснущий уголь.");
+            dirty = true;
             return;
         }
     }
@@ -2725,8 +3979,12 @@ public final class Session {
             finish("ashes");
             return;
         }
+        if (doom) {
+            conclude("vivisect");
+            return;
+        }
+        if (flags.add("beaten") && !scene.name.equals("street")) masq(1); // somebody has seen them lying there; the second time nobody is surprised
         flags.add("wiped");
-        masq(1);
         for (Hero h : heroes.values()) h.hunger = Math.max(h.hunger, 3);
         fight = null;
         later(60, () -> { if (phase.equals(SCENE)) backToTable(); });
@@ -2735,7 +3993,7 @@ public final class Session {
 
     /** With the present in the pocket nobody has to decide before Marcus has been seen. */
     private boolean settled() {
-        return !flags.contains("bara_gift") || flags.contains("marcus_met") || flags.contains("dead_marcus");
+        return !doom && (!flags.contains("bara_gift") || flags.contains("marcus_met") || flags.contains("dead_marcus"));
     }
 
     /** The holder of the flash drive decides the fate of the city. */
@@ -2744,19 +4002,61 @@ public final class Session {
     }
 
     void finish(String id) {
-        if (!ending.isEmpty() || !wish.isEmpty() && mission == null && !id.equals("collapse")) return;
-        if (mission == null && masq < MASQ && scene != null && scene.name.equals("roof") && Story.ROOT.getAsJsonObject("after")
+        if (doom) {
+            conclude(id);
+            return;
+        }
+        if (!ending.isEmpty() || !wish.isEmpty() && mission == null) return;
+        if (mission == null && scene != null && scene.name.equals("roof") && Story.ROOT.getAsJsonObject("after")
             .has(id) && !(flags.contains("dead_marcus") && Story.ROOT.getAsJsonObject("after")
                 .getAsJsonObject(id)
                 .has("escort"))) last(id);
         else conclude(id);
     }
 
-    private void conclude(String id) {
+    /** What the marks of the night make of an end that was otherwise earned; "node:" when somebody has still something to say to it. */
+    private String fate(String id) {
+        JsonObject f = Story.obj("fall", id);
+        int l = level();
+        return doom || f == null || l < 2 ? "" : l > 2 && f.has("3") ? Story.str(f, "3") : Story.str(f, "2");
+    }
+
+    /** He has what he wanted, and now he looks at those who have brought it. */
+    private void judge(String node, String end, int n) {
+        if (!ending.isEmpty() || scene == null || mission == null || fight != null) return;
+        Actor to = keyed(Story.str(mission, "to"));
+        Hero h = null;
+        for (Hero q : heroes.values()) if (to != null && q.actor != null && !q.actor.down && (h == null || h.auto && !q.auto || h.auto == q.auto && q.actor.dist(to) < h.actor.dist(to))) h = q;
+        if (h == null || to.down) {
+            conclude(end);
+            return;
+        }
+        if (n < 12) for (Hero q : heroes.values()) if (q.node != null) {
+            later(10, () -> judge(node, end, n + 1));
+            return;
+        }
+        for (Hero q : heroes.values()) close(q);
+        talk(h, to, node);
+    }
+
+    void conclude(String id) {
         if (!ending.isEmpty()) return;
+        String f = fate(id);
+        if (f.startsWith("node:")) {
+            String[] p = f.substring(5)
+                .split(" ");
+            if (scene != null && mission != null && mission.has("last")) {
+                later(12, () -> judge(p[0], p[1], 0));
+                return;
+            }
+            id = p[1];
+        } else if (!f.isEmpty()) id = f;
+        if (doom && !id.equals("hunted")) { // whatever else was wanted, those have to be passed first
+            if (!Arrays.asList("ashes", "caul", "late", "fallen", "orphan", "vivisect")
+                .contains(id)) return;
+            id = "vivisect";
+        }
         String from = scene == null ? "roof" : scene.name;
-        if (masq >= MASQ && !Arrays.asList("ashes", "caul", "late", "nefandi", "birth", "friend", "fallen", "orphan")
-            .contains(id)) id = "collapse";
         wombTurn = 0;
         if (id.equals("prince")) id = patron.equals("elders") && clues.size() >= 4 ? "throne" : "camarilla";
         ending = id;
@@ -2766,9 +4066,9 @@ public final class Session {
         String e = id;
         later(70, () -> {
             boolean marcus = flags.contains("dead_marcus");
-            for (Hero h : heroes.values()) if (h.secret.equals("save") && !marcus && !Arrays.asList("ashes", "collapse", "caul", "late", "nefandi", "birth", "fallen", "orphan")
+            for (Hero h : heroes.values()) if (h.secret.equals("save") && !marcus && !Arrays.asList("ashes", "hunted", "vivisect", "caul", "late", "nefandi", "birth", "fallen", "orphan", "dawn_seen", "dawn_cordon", "train_seen", "train_cordon")
                 .contains(e)) secret(h);
-            else if (h.secret.equals("steal") && e.equals("betrayal") && h.items.contains("flash")) secret(h);
+            else if (h.secret.equals("steal") && (e.equals("betrayal") || e.equals("wanted")) && h.items.contains("flash")) secret(h);
             phase = END;
             turn = TURNS;
             for (Hero h : heroes.values()) h.actor = null;
@@ -2777,7 +4077,7 @@ public final class Session {
             JsonObject d = Story.obj("endings", e);
             JsonArray ep = new JsonArray();
             for (Hero h : heroes.values()) ep.add(new JsonPrimitive(fill(Story.str(Story.ROOT.getAsJsonObject("epilogue"), h.secret.isEmpty() ? h.level >= 4 ? "veteran" : h.hunger >= 4 ? "hungry" : Hero.CLANS[h.clan] : h.secretDone ? "secret_done" : "secret_failed"), h)));
-            for (String k : new String[] { "dead_midwife", "womb_out", "dead_army", "friends", "shades_free", "dead_marcus", "dead_rocks", "dead_broker", "evidence_burned", "hermit_friend", "scout_friend", "photo_free", "liza_photo", "orsini_ok", "pavilion_reel", "aurora_free", "diablerie", "elder_chained", "bara_gift", "innocent" }) if (flags.contains(k)) ep.add(new JsonPrimitive(Story.str(Story.ROOT.getAsJsonObject("epilogue"), k)));
+            for (String k : new String[] { "dead_midwife", "womb_out", "dead_army", "friends", "shades_free", "dead_marcus", "dead_rocks", "dead_broker", "evidence_burned", "hermit_friend", "scout_friend", "photo_free", "liza_photo", "orsini_ok", "pavilion_reel", "aurora_free", "diablerie", "elder_chained", "bara_gift", "innocent", "prey_dead", "prey_taken", "prey_bribe", "marks" + Math.min(3, level()) }) if (flags.contains(k) || k.startsWith("marks")) ep.add(new JsonPrimitive(Story.str(Story.ROOT.getAsJsonObject("epilogue"), k)));
             all("scene", o("name", "elysium", "from", from, "dawn", true));
             all("end", o("id", e, "title", Story.str(d, "title"), "t", fill(Story.str(d, "t"), null), "epilogue", ep, "patron", fill("{name}", null), "masq", masq, "clues", clues.size(), "path", path(), "kills", kills, "spared", spared));
             gm(Story.str(d, "t"));
@@ -2793,10 +4093,69 @@ public final class Session {
         if (h.node == null) return;
         h.node = null;
         h.partner = null;
+        h.page = null;
         out.send(h.id, "dlg", o());
+        for (Hero q : heroes.values()) {
+            if (q.host == h) release(q);
+            if (q.deaf == h) q.deaf = null;
+        }
+    }
+
+    /** A talk that the others hear: with somebody who matters, or with a choice to make. Growing and the flash drive are one's own business. */
+    private boolean shared(Hero h, Actor with, String id) {
+        if (heroes.size() < 2 || h.actor == null || id.equals("flash")) return false;
+        JsonObject n = Story.node(id);
+        return with != null && !with.down || n.has("o") && n.getAsJsonArray("o")
+            .size() > 1;
+    }
+
+    private boolean free(Hero q) {
+        return q.node == null && q.host == null && q.actor != null && !q.actor.down && !q.actor.beast && !(fight != null && fight.has(q.actor));
+    }
+
+    /** Stops what he was doing and listens. */
+    private void listen(Hero q, Hero h) {
+        q.host = h;
+        q.hint = -1;
+        q.pendingId = null;
+        q.actor.path.clear();
+        if (h.partner != null) q.actor.face(h.partner.x, h.partner.z);
+        else q.actor.face(h.actor.x, h.actor.z);
+        if (q.loot != null) shut(q);
+    }
+
+    void release(Hero q) {
+        if (q.host == null) return;
+        Hero h = q.host;
+        q.host = null;
+        q.hint = -1;
+        out.send(q.id, "dlg", o());
+        if (h.node != null) hints(h);
+    }
+
+    /** The same page for the one who speaks and for those who listen. */
+    private void page(Hero h) {
+        if (h.page == null) return;
+        out.send(h.id, "dlg", h.page);
+        for (Hero q : heroes.values()) if (q.host == h) {
+            JsonObject p = new JsonObject();
+            for (Map.Entry<String, JsonElement> e : h.page.entrySet()) p.add(e.getKey(), e.getValue());
+            p.addProperty("host", h.index);
+            out.send(q.id, "dlg", p);
+        }
+    }
+
+    /** Who listens and what each of them would say. */
+    private void hints(Hero h) {
+        JsonArray l = new JsonArray();
+        for (Hero q : heroes.values()) if (q.host == h) l.add(o("i", q.index, "n", q.hint));
+        JsonObject m = o("l", l);
+        out.send(h.id, "hints", m);
+        for (Hero q : heroes.values()) if (q.host == h) out.send(q.id, "hints", m);
     }
 
     void talk(Hero h, Actor with, String id) {
+        release(h);
         JsonObject n = Story.node(id);
         if (n == null) throw new IllegalStateException("No node " + id);
         if (n.has("once") && used.contains("n:" + id)) {
@@ -2814,6 +4173,7 @@ public final class Session {
         }
         h.node = id;
         h.partner = with;
+        pageAt = beat;
         if (with != null && h.actor != null && !with.down) {
             with.path.clear();
             with.face(h.actor.x, h.actor.z);
@@ -2849,15 +4209,22 @@ public final class Session {
         }
         h.options = new int[map.size()];
         for (int i = 0; i < h.options.length; i++) h.options[i] = map.get(i);
-        out.send(h.id, "dlg", o("who", who, "t", text, "o", opts, "ic", icons, "actor", with == null ? -1 : with.id, "talk", with != null && !with.down));
+        h.page = o("who", who, "t", text, "o", opts, "ic", icons, "actor", with == null ? -1 : with.id, "talk", with != null && !with.down || n.has("who") && !who.equals("Флешка") && !who.equals("Машина котерии"));
+        if (shared(h, with, id)) for (Hero q : heroes.values()) if (q != h && q.deaf != h && !q.auto && free(q)) listen(q, h);
+        for (Hero q : heroes.values()) if (q.host == h) q.hint = -1;
+        page(h);
+        hints(h);
         // the others hear the conversation when they are near
-        if (with != null && !with.down && h.actor != null) for (Hero q : heroes.values()) if (q != h && q.actor != null && q.actor.dist(with) < 9) out.send(q.id, "say", o("who", with.name, "actor", with.id, "t", text));
+        if (with != null && !with.down && h.actor != null) for (Hero q : heroes.values()) if (q != h && q.host != h && q.actor != null && q.actor.dist(with) < 9) out.send(q.id, "say", o("who", with.name, "actor", with.id, "t", text));
     }
 
     private void choose(Hero h, int n) {
         if (h.node == null || n < 0 || n >= h.options.length) return;
         int i = h.options[n];
         Actor with = h.partner;
+        if (h.page != null) for (Hero q : heroes.values()) if (q.host == h) out.send(q.id, "pick", o("who", h.name, "hero", h.index, "n", n, "t", h.page.getAsJsonArray("o")
+            .get(n)
+            .getAsString()));
         if (i < 0) {
             close(h);
             return;
@@ -2870,7 +4237,7 @@ public final class Session {
         String go = Story.str(q, "go");
         if (Story.str(q, "if")
             .contains("disc") && h.disc()) {
-            pay(h, 0);
+            pay(h, h.born(0));
             if (h.actor != null) anim(h.actor, "cast");
         }
         String test = Story.str(q, "test");
@@ -2913,7 +4280,7 @@ public final class Session {
                 if (n.length() > 16) n = n.substring(0, 16)
                     .trim();
                 if (!n.isEmpty()) h.name = n;
-                h.clan = Math.max(-1, Math.min(3, m.get("clan")
+                h.clan = Math.max(-1, Math.min(Sheet.PLAY - 1, m.get("clan")
                     .getAsInt()));
                 if (m.has("q")) {
                     JsonArray q = m.getAsJsonArray("q");
@@ -2921,6 +4288,8 @@ public final class Session {
                     for (int i = 0; i < h.answers.length; i++) h.answers[i] = q.get(i)
                         .getAsInt();
                 }
+                String f = Story.str(m, "face");
+                h.face = f.matches("[0-9-]{6}") && !f.equals("------") ? f : "";
                 h.ready = h.clan >= 0 && m.has("ready") && m.get("ready")
                     .getAsBoolean();
                 dirty = true;
@@ -2953,6 +4322,11 @@ public final class Session {
                 if (!t.isEmpty()) all("chat", o("who", h.name, "t", t, "actor", h.actor == null ? -1 : h.actor.id, "hero", h.index));
                 return;
             }
+            case "study": {
+                Actor t = actor(m, "to");
+                if (t != null && t.hero == null && scene != null && t.dist(h.actor == null ? t : h.actor) < 40) study(h, t);
+                return;
+            }
             case "inspect": { // a mark on a thing that lies in the pocket
                 String it = Story.str(m, "item");
                 JsonObject v = Story.obj("hints", it);
@@ -2975,6 +4349,18 @@ public final class Session {
                     .getAsInt(), m.get("both")
                         .getAsBoolean());
                 return;
+            case "chart":
+                chart(h);
+                return;
+            case "grow":
+                grow(h, Story.str(m, "what"));
+                return;
+            case "mod":
+                if (!fights) mod(h, m.get("u")
+                    .getAsInt(), m.get("part")
+                        .getAsInt(), m.get("on")
+                            .getAsBoolean());
+                return;
             case "drop": {
                 Gear g = h.gear(m.get("u")
                     .getAsInt());
@@ -2992,8 +4378,28 @@ public final class Session {
             case "take":
                 takeFrom(h, Story.str(m, "n"));
                 return;
+            case "put": { // back into the pockets of the body
+                String it = Story.str(m, "item");
+                Actor box = h.loot;
+                if (box == null || h.actor == null || fights || !h.items.contains(it)) return;
+                if (Story.obj("items", it) == null || !Story.obj("items", it)
+                    .has("price")) {
+                    note(h, Story.item(it) + ": такое лучше держать при себе.");
+                    return;
+                }
+                h.items.remove(it);
+                box.pocket.add(it);
+                if (h.actor != null) dress(h.actor);
+                showLoot(box);
+                return;
+            }
             case "shut":
                 shut(h);
+                trade.shut(h);
+                return;
+            case "buy":
+            case "sell":
+                if (!fights) trade.deal(h, Story.str(m, "n"), a.equals("buy"));
                 return;
             case "give": {
                 String it = Story.str(m, "item");
@@ -3010,10 +4416,20 @@ public final class Session {
                 }
                 int to = m.get("to")
                     .getAsInt();
+                if (it.equals("cash")) {
+                    for (Hero q : heroes.values()) if (q != h && q.index == to && h.cash > 0 && (h.actor == null || q.actor == null || h.actor.dist(q.actor) < 4)) {
+                        int n = Math.min(20, h.cash);
+                        h.cash -= n;
+                        q.cash += n;
+                        note(q, h.name + " передаёт деньги: " + n + ".");
+                        dirty = true;
+                    }
+                    return;
+                }
                 for (Hero q : heroes.values()) if (q != h && q.index == to && !it.equals("flash") && (h.actor == null || q.actor == null || h.actor.dist(q.actor) < 4) && h.items.remove(it)) {
                     q.items.add(it);
-                    guns(h);
-                    guns(q);
+                    if (h.actor != null) dress(h.actor);
+                    dress(q.actor);
                     note(q, h.name + " передаёт: " + Story.item(it));
                     dirty = true;
                     break;
@@ -3024,8 +4440,30 @@ public final class Session {
                 choose(h, m.get("n")
                     .getAsInt());
                 return;
+            case "hint": { // what he would answer, for the one who speaks to see
+                int n = m.get("n")
+                    .getAsInt();
+                if (h.host == null || n < 0 || h.host.options == null || n >= h.host.options.length) return;
+                h.hint = h.hint == n ? -1 : n;
+                hints(h.host);
+                return;
+            }
+            case "auto":
+                h.auto = !h.auto;
+                if (h.auto) {
+                    release(h);
+                    if (h.node != null && !h.node.equals("flash")) close(h);
+                    if (h.actor != null && !(fight != null && fight.has(h.actor))) h.actor.path.clear();
+                }
+                log(h.name + (h.auto ? " отходит от стола. Герой пока сам за себя." : " снова за столом."));
+                dirty = true;
+                return;
             case "close":
-                if (h.node != null && h.node.startsWith("grow")) h.growAt = ticks + 20 * 60;
+                if (h.host != null) {
+                    h.deaf = h.host;
+                    release(h);
+                    return;
+                }
                 if (h.node != null && !h.node.equals("flash")) close(h);
                 return;
             case "home":
@@ -3037,11 +4475,16 @@ public final class Session {
             default:
         }
         if (!phase.equals(SCENE) || h.actor == null || h.actor.down || !ending.isEmpty()) return;
+        if (h.auto) {
+            note(h, "Включён автобой. Сначала выключите его.");
+            return;
+        }
         if (fight != null && fight.has(h.actor)) {
             fight.act(h, a, m);
             return;
         }
-        if (h.node != null) return;
+        if (h.node != null || h.host != null) return;
+        if (h.shop != null) trade.shut(h); // walks away from the counter
         switch (a) {
             case "move": {
                 h.pendingId = null;
@@ -3054,7 +4497,9 @@ public final class Session {
                 h.actor.sneak = !h.actor.sneak;
                 return;
             case "skill":
-                skill(h, m);
+                m.addProperty("id", h.born(m.get("i")
+                    .getAsInt() & 1));
+                cast(h, Story.str(m, "id"), m);
                 return;
             case "surge":
                 surge(h);
@@ -3076,13 +4521,20 @@ public final class Session {
                 return;
             }
             case "cast":
-                cast(h, m);
+                cast(h, Story.str(m, "id"), m);
                 return;
             case "item":
                 if (Story.str(m, "item")
                     .equals("molotov")) opener(h, actor(m, "to"), 12, "item", m);
+                else if (Fight.bomb(Story.str(m, "item"))) note(h, "Это бросают.");
                 else item(h, Story.str(m, "item"));
                 return;
+            case "toss": {
+                String no = Fight.lift(this, h, Story.str(m, "what"));
+                if (no != null) note(h, no);
+                else opener(h, actor(m, "to"), Fight.far(h, Story.str(m, "what"), scene), "toss", m);
+                return;
+            }
             case "do": { // do act on a thing or an actor
                 h.pendingId = Story.str(m, "id");
                 h.pendingAct = Story.str(m, "act");
@@ -3093,15 +4545,8 @@ public final class Session {
         }
     }
 
-    void guns(Hero h) {
-        if (h.actor == null) return;
-        Gear m = h.melee(), g = h.ranged();
-        h.actor.gun = g != null;
-        h.actor.shot = g == null ? 1 : g.power() + (h.master(0) ? 1 : 0);
-        h.actor.armor = h.bonus("armor");
-        for (Gear q : h.worn) if (q != null) h.actor.armor += q.armor;
-        h.actor.damage = (h.clan == 0 ? 2 : 1) + (m == null ? 0 : m.power()) + (h.master(2) && (m == null || Gear.skill(m.base) == 2) ? 1 : 0);
-    }
+    /** All the clothes together stop no more than this. */
+    static final int ARMOR = 4;
 
     void go(Actor a, double x, double z) {
         a.path.clear();
@@ -3158,11 +4603,35 @@ public final class Session {
         else use(h, t, act);
     }
 
+    /** Everything an old eye can read in somebody who stands before it, but not what he carries. */
+    private void study(Hero h, Actor a) {
+        JsonObject c = cast(a);
+        JsonObject q = o("id", a.id, "name", a.name, "model", a.model, "face", a.look.indexOf('@') < 0 ? "" : a.look.substring(a.look.indexOf('@')), "hp", Math.max(0, a.hp), "max", a.max, "armor", a.armor, "down", a.down, "side", a.side, "starve", a.starved(), "beast", a.beast, "magic", a.magic, "damage", a.damage);
+        q.add("st", new JsonArray());
+        for (int v : new int[] { a.str, a.dex, a.cha, a.wit }) q.getAsJsonArray("st")
+            .add(new JsonPrimitive(v));
+        q.addProperty("race", Story.str(a.sheet.faction(), "race") + (a.sheet.vitae() && a.sheet.clan >= 0 ? ", " + Sheet.CLAN_NAMES[a.sheet.clan] : "") + ", ступень " + a.sheet.level);
+        JsonObject res = new JsonObject();
+        for (String k : new String[] { "gun", "blade", "blunt", "fist", "fire", "mind" }) res.addProperty(k, through(a, k));
+        q.add("res", res);
+        String t = c != null && c.has("look") ? Story.str(c, "look") : Story.str(Story.obj("lore", a.kind.isEmpty() ? a.model : a.kind), "t");
+        q.addProperty("t", t.isEmpty() ? a.human ? "Смертный. Сердце бьётся слишком быстро." : "Мертвец, как и ты." : fill(t, h));
+        out.send(h.id, "study", q);
+    }
+
     private void with(Hero h, Actor a, String act) {
+        if (act.equals("look") && a.hero == null) {
+            study(h, a);
+            return;
+        }
         JsonObject c = cast(a);
         switch (act) {
             case "attack":
                 if (a.hero != null || a.down) return;
+                if (paused()) {
+                    note(h, "Идёт разговор. Сначала пусть договорят.");
+                    return;
+                }
                 ambush(h, a);
                 return;
             case "raise":
@@ -3172,8 +4641,15 @@ public final class Session {
                 note(h, c != null && c.has("look") ? fill(Story.str(c, "look"), h) : a.down ? "Не дышит." : a.human ? "Смертный. Сердце бьётся слишком быстро." : "Мертвец, как и ты.");
                 return;
             case "talk":
-                if (a.down || a.side == Actor.ENEMY || a.hero != null) return;
+                if (a.down || a.side == Actor.ENEMY || a.hero != null || a.key != null && a.key.equals("posse") || shun(a, h.actor)) return;
                 for (Hero q : heroes.values()) if (q.partner == a) {
+                    if (q != h && q.page != null && shared(q, a, q.node) && free(h)) { // sits down with them
+                        h.deaf = null;
+                        listen(h, q);
+                        page(q);
+                        hints(q);
+                        return;
+                    }
                     note(h, a.name + " сейчас говорит с " + q.name + ".");
                     return;
                 }
@@ -3186,20 +4662,26 @@ public final class Session {
                     note(h, "Ему уже не до разговоров.");
                     return;
                 }
+                if ("watch".equals(a.key) && talks.contains(a.group)) {
+                    talk(h, a, Story.node("parley@" + path()) != null ? "parley@" + path() : "parley");
+                    return;
+                }
                 if ("watch".equals(a.key)) {
-                    talk(h, a, passed.contains(a.group) ? "watch_pass" : "watch");
+                    talk(h, a, (a.human ? "watch" : "vamp") + (passed.contains(a.group) ? "_pass" : a.human ? "" : "_warn"));
                     return;
                 }
                 if (a == ward) {
                     talk(h, a, "marcus_run");
                     return;
                 }
-                if ("prince".equals(a.key) && mission != null) {
-                    talk(h, a, flags.contains("path_clear") ? "prince_last" : "prince_wait");
+                if (mission != null && mission.has("last") && Story.str(mission, "to")
+                    .equals(a.key)) {
+                    talk(h, a, flags.contains("path_clear") ? Story.str(mission, "last") : a.key + "_wait");
                     return;
                 }
                 if (a.key != null && a.key.startsWith("civ")) {
-                    talk(h, a, "civ" + a.id % 12);
+                    String by = "civ" + a.id % 4 + "@" + path();
+                    talk(h, a, a.id % 3 > 0 && Story.node(by) != null ? by : "civ" + a.id % 12);
                     return;
                 }
                 if ("kira".equals(a.key) && flags.contains("bara_gift")) {
@@ -3210,7 +4692,13 @@ public final class Session {
                     talk(h, a, "marcus_gift");
                     return;
                 }
-                if (c != null && Story.node(Story.str(c, "talk") + "_" + path()) != null && !used.contains("n:" + Story.str(c, "talk") + "_" + path())) talk(h, a, Story.str(c, "talk") + "_" + path());
+                String news = c == null ? "" : Story.str(c, "talk") + "@seen";
+                if (level() > 1 && c != null && Story.node(news) != null && used.add("met:" + a.key)) {
+                    talk(h, a, news);
+                    return;
+                }
+                String first = c == null ? "" : Story.str(c, "talk") + "@" + path(); // the first words depend on what is said about the party
+                if (c != null && Story.node(first) != null && used.add("met:" + a.key)) talk(h, a, first);
                 else if (c != null && c.has("talk")) talk(h, a, used.contains("n:" + Story.str(c, "talk")) && c.has("again") ? Story.str(c, "again") : Story.str(c, "talk"));
                 else note(h, "Ему нечего тебе сказать.");
                 return;
@@ -3218,7 +4706,11 @@ public final class Session {
                 order(h, a);
                 return;
             case "hide":
-                if (!a.down || a.hero != null || !a.human || Story.node(a.key + "_body") != null) return;
+                if (!a.down || a.hero != null) return;
+                if (Story.node(a.key + "_body") != null && !used.contains("n:" + a.key + "_body")) {
+                    note(h, "Сначала осмотрите его.");
+                    return;
+                }
                 anim(h.actor, "use");
                 actors.remove(a);
                 note(h, "Тела больше нет. Никто его не найдёт.");
@@ -3226,6 +4718,7 @@ public final class Session {
                 return;
             case "search":
                 if (!a.down) return;
+                ember();
                 if (Story.node(a.key + "_body") != null && !used.contains("n:" + a.key + "_body")) talk(h, a, a.key + "_body");
                 else openLoot(h, a);
                 return;
@@ -3238,6 +4731,7 @@ public final class Session {
                     anim(h.actor, "feed");
                     hunger(h, -1);
                     seen(h.actor, "клыки", 9);
+                    bitten.add(a);
                     note(h, "Кровь ещё тёплая. Голод -1.");
                     return;
                 }
@@ -3276,12 +4770,12 @@ public final class Session {
     /** An attack out of the free roaming: a hidden attacker strikes before the initiative is thrown. */
     private void ambush(Hero h, Actor a) {
         boolean hidden = h.actor.sneak;
-        boolean mortal = a.side == Actor.NEUTRAL && !"watch".equals(a.key) && a.human && !a.model.equals("deer");
+        boolean mortal = a.side == Actor.NEUTRAL && !"watch".equals(a.key) && !"posse".equals(a.key) && a.human && !a.model.equals("deer");
         hostile(a);
-        if (mortal && wombTurn == 0) masq(1);
+        if (mortal || "watch".equals(a.key)) provoked++;
         if (hidden) {
             log(h.name + " бьёт из засады!");
-            Fight.strike(this, h.actor, a, 3 + h.prof[3], 1, false, h.actor.gun && h.actor.dist(a) > 2 ? "shoot" : h.actor.claws ? "claw" : "attack");
+            Fight.strike(this, h.actor, a, 2 + h.dice(3), 1, false, h.actor.gun && h.actor.dist(a) > 2 ? "shoot" : h.actor.claws ? "claw" : "attack");
         }
         h.actor.sneak = false;
         startFight(h.actor, a.down ? null : a, a.group);
@@ -3296,8 +4790,15 @@ public final class Session {
                 .getAsString() : c != null && c.has("look") ? fill(Story.str(c, "look"), h) : t.label + ".");
             return;
         }
+        if (t.id.equals("guardpc") && (pc != 0 || caught(h))) {
+            if (pc == 1) note(h, "Экраны пусты.");
+            else if (pc == 2) note(h, "Доступ закрыт. Клавиатура не отвечает.");
+            return;
+        }
         if (t.kind.equals("cache")) {
             if (caught(h)) return;
+            wrong(h, "lock");
+            if (fight != null) return;
             cache(h, t);
             return;
         }
@@ -3306,8 +4807,16 @@ public final class Session {
                 note(h, "Не сейчас: идёт бой.");
                 return;
             }
+            if (doom) {
+                note(h, "Выходы оцеплены. Отсюда уже не уйти.");
+                return;
+            }
             if (mission != null) {
                 note(h, t.id.equals(Story.str(mission, "to")) ? "Рано. Дорога ещё не свободна." : "Назад дороги нет.");
+                return;
+            }
+            if (scene.name.equals("street") && !flags.contains("road_clear")) {
+                note(h, "Дорога перекрыта.");
                 return;
             }
             if (!h.leaving && !flags.contains("key_" + scene.name) && !scene.name.equals("womb") && !flags.contains("cold")) {
@@ -3322,6 +4831,7 @@ public final class Session {
         if (t.kind.equals("door")) {
             if (opened.contains(t.id)) return;
             String lock = c == null ? "" : Story.str(c, "lock");
+            if (barred(h, t)) return;
             if (lock.isEmpty() || h.items.contains("keycard") && !act.equals("break")) {
                 open(t.id);
                 return;
@@ -3332,12 +4842,18 @@ public final class Session {
                 return;
             }
             if (caught(h)) return;
+            wrong(h, "lock");
+            if (fight != null) return;
             Roll r = roll(h, h.name, force ? "Выбить дверь: Сила" : "Взлом: Смекалка", h.stat(force ? 0 : 3) + (used.contains("try:" + t.id) ? 2 : 0), Integer.parseInt(lock));
             used.add("try:" + t.id);
             anim(h.actor, force ? "attack" : "use");
             if (force) {
-                fx("k", "sound", "s", "bang");
-                for (Actor q : actors) if (q.side == Actor.ENEMY && !q.down && q.dist(h.actor) < 9 && fight == null) go(q, h.actor.x, h.actor.z);
+                noise("bang", t.x, t.z);
+                noise(h.actor, 13, "удары в дверь");
+                for (Actor a : actors) if (keeps(a) && a.dist(t.x, t.z) < 16) {
+                    a.rest = 0;
+                    go(a, t.x, t.z);
+                }
             }
             if (r.beast && beast(h)) return;
             if (r.won) open(t.id);
@@ -3365,46 +4881,44 @@ public final class Session {
         anim(h.actor, "use");
         used.add(t.id);
         things();
+        if (loot.containsKey(t.id)) wrong(h, "box");
+        if (fight != null) return;
         talk(h, null, node);
-        guns(h);
+        if (h.actor != null) dress(h.actor);
     }
 
     // ---------------------------------------------------------------- powers of the blood
 
-    static JsonObject power(int clan, int i) {
-        return Story.list("powers")
-            .get(clan)
-            .getAsJsonArray()
-            .get(i)
-            .getAsJsonObject();
-    }
-
-    private static final String[] POWER = { "disc", "skill" };
-
-    /** Whether the blood answers now; says why when it does not. */
-    boolean able(Hero h, int i) {
-        int left = h.left(POWER[i]);
-        if (left > 0) note(h, "«" + Story.str(power(h.clan, i), "n") + "» вернётся через ходов: " + left + ".");
-        else if (h.hunger >= 5) note(h, "Голод 5: Кровь не слушается. Сначала поешь.");
-        return left == 0 && h.hunger < 5;
-    }
-
-    void pay(Hero h, int i) {
-        h.rest(POWER[i], power(h.clan, i).get("cd")
-            .getAsInt());
-        rouse(h);
+    /** The price of a move by the rules of the blood: Rouse checks as the book says, and a drink for the things that are cursed. */
+    void pay(Sheet h, String id) {
+        JsonObject v = Story.obj("moves", id);
+        h.rest(id);
+        if (v.has("blood")) hunger(h, Gear.num(v, "blood", 0));
+        for (int i = Gear.num(v, "rouse", 0); i > 0; i--) rouse(h);
         dirty = true;
     }
 
+    /** How it looks from outside. */
+    void show(Actor a, String id, JsonObject v, Actor to) {
+        String[] f = Story.str(v, "fx")
+            .split(" ");
+        int at = to == null || to == a ? -1 : to.id;
+        if (f.length > 1) fx("k", "power", "id", a.id, "to", at, "s", f[0], "c", Integer.parseInt(f[1], 16), "m", id, "big", a.chief);
+        else if (v.has("glow")) fx("k", "disc", "id", a.id, "clan", Gear.num(v, "glow", 0), "to", at);
+        else if (Gear.num(v, "r", 0) == 0) fx("k", "disc", "id", a.id, "clan", Math.max(0, Math.min(3, a.sheet.clan)), "to", -1);
+    }
+
     /** The Rouse check: one die, six and more costs nothing. */
-    void rouse(Hero h) {
+    void rouse(Sheet h) {
+        if (h.is("ghoul") && h.actor != null) damage(h.actor, 1, null); // borrowed blood is paid for with flesh
+        if (!h.vitae()) return;
         int d = 1 + rnd.nextInt(10);
         if (d >= 6) return;
         hunger(h, 1);
         note(h, "Проверка Пробуждения: " + d + ". Голод растёт.");
     }
 
-    void surge(Hero h) {
+    void surge(Sheet h) {
         if (h.has("surge")) return;
         if (h.hunger >= 5) {
             note(h, "Голод 5: Кровь не слушается. Сначала поешь.");
@@ -3412,30 +4926,42 @@ public final class Session {
         }
         h.buff("surge", 3);
         rouse(h);
-        fx("k", "disc", "id", h.actor.id, "clan", h.clan, "to", -1);
+        fx("k", "disc", "id", h.actor.id, "clan", Math.max(0, Math.min(3, h.clan)), "to", -1);
         note(h, "Прилив Крови: следующая проверка +2 кубика.");
         dirty = true;
     }
 
-    /** What works on a hero shows on his actor. */
-    void sync(Hero h) {
+    /** What works on somebody shows on his body. */
+    void sync(Sheet h) {
         Actor a = h.actor;
         dirty = true;
-        boolean was = h.auspex;
-        h.auspex = h.has("auspex");
+        Hero me = h instanceof Hero ? (Hero) h : null;
+        boolean was = me != null && me.auspex;
+        if (me != null) me.auspex = h.has("auspex");
         if (a == null) return;
-        a.guard = (a.beast ? 2 : 0) + (h.has("guard") ? 2 : 0) + (h.has("tough") ? 2 : 0) + (h.has("mist") ? 6 : 0);
+        a.guard = (a.beast ? 2 : 0) + (h.has("guard") ? 2 : 0) + (h.has("tough") ? 2 : 0) + (h.has("marble") ? 3 : 0) + (h.has("mist") ? 6 : 0);
         a.hidden = h.has("hidden");
         boolean claws = h.has("claws") || h.has("wolf") || a.beast;
-        if (was != h.auspex || a.claws != claws) {
-            a.claws = claws;
-            things();
-        }
+        boolean look = me != null && (was != me.auspex || a.claws != claws);
+        a.claws = claws;
+        if (look) things();
     }
 
     /** Moves on oneself; the same in a fight and outside of it. */
-    void self(Hero h, String id) {
+    void self(Sheet h, String id) {
         switch (id) {
+            case "majesty":
+                h.buff(id, 1);
+                break;
+            case "marble":
+                h.buff(id, 2);
+                break;
+            case "awe":
+                h.buff(id, 3);
+                break;
+            case "shape":
+                h.buff("claws", 10);
+                break;
             case "aim":
                 h.buff("aim", 1);
                 break;
@@ -3445,7 +4971,7 @@ public final class Session {
                 break;
             case "vanish":
                 h.buff("hidden", 1);
-                if (fight == null || !fight.has(h.actor)) h.actor.sneak = true;
+                if (fight == null || !fight.has(h.actor)) h.actor.sneak = h.actor.hero != null;
                 break;
             case "tumble":
             case "second":
@@ -3469,11 +4995,11 @@ public final class Session {
                 break;
             case "unseen":
                 h.buff("hidden", 1);
-                if (fight == null || !fight.has(h.actor)) h.actor.sneak = true;
+                if (fight == null || !fight.has(h.actor)) h.actor.sneak = h.actor.hero != null;
                 break;
             case "wolf":
                 h.buff("wolf", 4);
-                seen(h.actor, "зверя", 10);
+                if (h.actor.hero != null) seen(h.actor, "зверя", 10);
                 break;
             case "mist":
                 h.buff("mist", 2);
@@ -3491,13 +5017,13 @@ public final class Session {
                 h.buff("might", 2);
                 break;
             case "nova":
-                for (Actor q : new ArrayList<>(actors)) if (q.side == Actor.ENEMY && !q.down && q.dist(h.actor) < 3.5 && scene.open(h.actor.x, h.actor.z, q.x, q.z)) wound(q, 4 + h.level / 3, true, h.actor);
+                for (Actor q : new ArrayList<>(actors)) if (q.side != h.actor.side && q.side != Actor.NEUTRAL && !q.down && q.dist(h.actor) < 3.5 && scene.open(h.actor.x, h.actor.z, q.x, q.z)) wound(q, 4 + h.level / 3, true, h.actor);
                 break;
             case "cloak":
-                for (Hero q : heroes.values()) if (q.actor != null && !q.actor.down && q.actor.dist(h.actor) < 6) {
-                    q.buff("hidden", 2);
-                    if (fight == null || !fight.has(q.actor)) q.actor.sneak = true;
-                    sync(q);
+                for (Actor q : actors) if (!q.down && q.side == h.actor.side && q.dist(h.actor) < 6) {
+                    q.sheet.buff("hidden", 2);
+                    if (q.hero != null && (fight == null || !fight.has(q))) q.sneak = true;
+                    sync(q.sheet);
                 }
                 break;
             default:
@@ -3507,15 +5033,15 @@ public final class Session {
     }
 
     /** What one vampire can do for another. Says why not, or null. */
-    String aid(Hero h, String id, Actor to) {
+    String aid(Sheet h, String id, Actor to) {
         JsonObject v = Story.obj("moves", id);
         int r = v.get("r")
             .getAsInt();
         if (to == null && v.has("self")) to = h.actor;
-        if (to == null || to.hero == null || to.down || to == h.actor && !v.has("self")) return "Выберите союзника: щёлкните его или его портрет.";
+        if (to == null || to.side != h.actor.side || to.down || to == h.actor && !v.has("self")) return "Выберите союзника: щёлкните его или его портрет.";
         if (h.actor.dist(to) > r + 0.1) return "Союзник должен быть не дальше " + r + " шагов.";
         if (r < 4 && to != h.actor && !scene.open(h.actor.x, h.actor.z, to.x, to.z)) return "Между вами преграда.";
-        Hero t = to.hero;
+        Sheet t = to.sheet;
         switch (id) {
             case "quicken":
                 t.buff("quick", 2);
@@ -3538,35 +5064,17 @@ public final class Session {
             case "share":
                 damage(to, -5, null);
                 hunger(t, -1);
-                hunger(h, 1);
                 break;
             default:
                 throw new IllegalArgumentException(id);
         }
         if (to != h.actor) {
             h.actor.face(to.x, to.z);
-            log(h.name + " и " + t.name + ": " + Story.str(v, "n") + ".");
-            note(t, h.name + " помогает вам: " + Story.str(v, "n") + ".");
+            log(h.actor.name + " и " + to.name + ": " + Story.str(v, "n") + ".");
+            note(t, h.actor.name + " помогает вам: " + Story.str(v, "n") + ".");
         }
         sync(t);
         return null;
-    }
-
-    /** A learned discipline costs blood as the inborn ones do; those of the first step are free. */
-    boolean thirsts(Hero h, JsonObject v) {
-        if (!v.has("art") && !v.has("blood") || h.hunger < 5) return false;
-        note(h, "Голод 5: Кровь не слушается. Сначала поешь.");
-        return true;
-    }
-
-    void toll(Hero h, String id, JsonObject v, Actor to) {
-        if (v.has("blood")) hunger(h, v.get("blood")
-            .getAsInt());
-        else if (v.has("art") && v.get("lv")
-            .getAsInt() > 1) rouse(h);
-        String[] f = Story.str(v, "fx")
-            .split(" ");
-        if (f.length > 1) fx("k", "power", "id", h.actor.id, "to", to == null || to == h.actor ? -1 : to.id, "s", f[0], "c", Integer.parseInt(f[1], 16));
     }
 
     /** A blow out of the free roaming: the fight begins, and whoever began it goes first. */
@@ -3582,7 +5090,6 @@ public final class Session {
         }
         me.path.clear();
         h.pendingId = null;
-        if (to.side == Actor.NEUTRAL && to.human && !to.model.equals("deer") && wombTurn == 0) masq(1);
         hostile(to);
         startFight(me, to, to.group);
         if (fight == null || !fight.has(me)) return;
@@ -3594,7 +5101,7 @@ public final class Session {
     private boolean forget(Hero h, Actor to, double range, String label, int need) {
         if (to == null || to.down || to.side != Actor.NEUTRAL || !to.human || h.actor.dist(to) > range || !scene.sees(h.actor.x, h.actor.z, to.x, to.z)) return false;
         h.actor.face(to.x, to.z);
-        Roll r = roll(h, h.name, label, h.stat(label.contains("Смекалка") ? 3 : 2) + h.prof[4], need);
+        Roll r = roll(h, h.name, label, h.stat(label.contains("Смекалка") ? 3 : 2) + h.dice(4), need);
         if (r.beast && beast(h)) return true;
         if (!r.won) {
             note(h, to.name + " пятится, но помнит всё.");
@@ -3610,50 +5117,57 @@ public final class Session {
 
     private void glow(Hero h, Actor to) {
         anim(h.actor, "cast");
-        fx("k", "disc", "id", h.actor.id, "clan", h.clan, "to", to == null ? -1 : to.id);
+        fx("k", "disc", "id", h.actor.id, "clan", Math.max(0, Math.min(3, h.clan)), "to", to == null ? -1 : to.id);
     }
 
-    private void skill(Hero h, JsonObject m) {
-        int i = m.get("i")
+    /** Any move outside of a fight: what is meant for oneself works for minutes, what is meant for a foe begins the fight. */
+    private void cast(Hero h, String id, JsonObject m) {
+        JsonObject v = id.isEmpty() ? null : Story.obj("moves", id);
+        if (v == null || !h.moves()
+            .contains(id)) return;
+        if (h.left(id) > 0) {
+            note(h, "«" + Story.str(v, "n") + "» вернётся через минут: " + h.left(id) + ".");
+            return;
+        }
+        if (h.dry(id)) {
+            note(h, "Голод 5: Кровь не слушается. Сначала поешь.");
+            return;
+        }
+        int range = v.get("r")
             .getAsInt();
         Actor to = actor(m, "to");
-        if (i < 0 || i > 1 || !able(h, i)) return;
         boolean foe = to != null && !to.down && to.side == Actor.ENEMY;
-        switch (h.clan * 2 + i) {
-            case 0:
+        if (v.has("ally")) {
+            String no = aid(h, id, to);
+            if (no != null) {
+                note(h, no);
+                return;
+            }
+        } else switch (id) {
+            case "celerity":
                 h.buff("haste", 2);
                 seen(h.actor, "смазанный силуэт", 10);
                 break;
-            case 1:
+            case "crush":
                 if (to != null) {
-                    opener(h, to, 2, "skill", m);
+                    opener(h, to, 2, "cast", m);
                     return;
                 }
                 h.buff("might", 3);
                 break;
-            case 2:
+            case "auspex":
                 h.buff("auspex", 10);
                 note(h, "Туман расступается. Скрытое шепчет тебе.");
                 break;
-            case 3:
-                if (foe) {
-                    opener(h, to, 9, "skill", m);
-                    return;
-                }
-                if (!forget(h, to, 9, "Помешательство: Смекалка", 2)) {
-                    note(h, "Нужен враг или смертный на виду, до девяти шагов.");
-                    return;
-                }
-                break;
-            case 4:
-                h.buff("claws", 10);
+            case "shape":
+                self(h, id);
                 note(h, "Кости ломаются и срастаются иначе. Когти и глаза зверя.");
                 seen(h.actor, "когти", 10);
                 break;
-            case 5:
-                h.buff("tough", 3);
+            case "terror":
+                h.buff("awe", 3);
                 break;
-            case 6:
+            case "dominate":
                 if (to == null || !to.human || to.side == Actor.HERO || to.down || to.dist(h.actor) > 9) {
                     note(h, "Нужен смертный рядом, который смотрит тебе в глаза.");
                     return;
@@ -3668,70 +5182,58 @@ public final class Session {
                 }
                 log(h.name + " приказывает: «Замри». " + to.name + " повинуется.");
                 break;
+            case "madness":
+            case "mesmer":
+            case "entrance":
+            case "fright":
+            case "hex": {
+                if (foe) {
+                    opener(h, to, range, "cast", m);
+                    return;
+                }
+                boolean wit = id.equals("madness") || id.equals("hex") || id.equals("mesmer");
+                if (!forget(h, to, range, Story.str(v, "n") + (wit ? ": Смекалка" : ": Харизма"), id.equals("madness") ? 2 : 1)) {
+                    note(h, "Нужен враг или смертный на виду, до " + range + " шагов.");
+                    return;
+                }
+                break;
+            }
             default:
-                h.buff("awe", 3);
-        }
-        glow(h, to);
-        pay(h, i);
-        sync(h);
-    }
-
-    /** Moves of the style and of the things outside of a fight. */
-    private void cast(Hero h, JsonObject m) {
-        String id = Story.str(m, "id");
-        JsonObject v = Story.obj("moves", id);
-        if (v == null || !h.moves()
-            .contains(id)) return;
-        if (h.left(id) > 0) {
-            note(h, "Будет готово через минут: " + h.left(id) + ".");
-            return;
-        }
-        if (thirsts(h, v)) return;
-        int range = v.get("r")
-            .getAsInt();
-        Actor to = actor(m, "to");
-        if (v.has("ally") || id.equals("cloak")) {
-            String no = null;
-            if (id.equals("cloak")) self(h, id);
-            else no = aid(h, id, to);
-            if (no != null) {
-                note(h, no);
-                return;
-            }
-            h.rest(id, v.get("cd")
-                .getAsInt());
-            anim(h.actor, "cast");
-            toll(h, id, v, to);
-            dirty = true;
-            return;
-        }
-        if (range == 0 && Story.str(v, "c")
-            .equals("a")) { // around oneself
-            for (Actor q : actors) if (q.side == Actor.ENEMY && !q.down && q.dist(h.actor) < 2.5) to = q;
-            if (to == null) {
-                note(h, "Рядом нет врагов.");
-                return;
-            }
-            range = 2;
-        }
-        if (range > 0) {
-            boolean mind = id.equals("fright") || id.equals("hex") || id.equals("mesmer") || id.equals("entrance");
-            if (!mind || to != null && to.side == Actor.ENEMY) {
+                if (v.has("call")) {
+                    note(h, "Некого звать: вокруг тихо.");
+                    return;
+                }
+                if (id.equals("cloak") || range == 0 && !Story.str(v, "c")
+                    .equals("a")) {
+                    self(h, id);
+                    break;
+                }
+                if (range == 0 || v.has("wide")) { // around oneself
+                    double far = range == 0 ? 2.5 : range;
+                    to = null;
+                    for (Actor q : actors) if (q.side == Actor.ENEMY && !q.down && q.dist(h.actor) < far && scene.sees(h.actor.x, h.actor.z, q.x, q.z)) to = q;
+                    if (to == null) {
+                        note(h, "Рядом нет врагов.");
+                        return;
+                    }
+                    range = (int) Math.ceil(far);
+                }
                 opener(h, to, range, "cast", m);
                 return;
-            }
-            if (!forget(h, to, range, id.equals("hex") || id.equals("mesmer") ? "Внушение: Смекалка" : "Внушение: Харизма", 1)) {
-                note(h, "Нужен враг или смертный на виду, до " + range + " шагов.");
-                return;
-            }
-        } else self(h, id);
-        h.rest(id, v.get("cd")
-            .getAsInt());
-        if (v.has("fx")) {
-            anim(h.actor, "cast");
-            toll(h, id, v, to);
-        } else glow(h, to);
+        }
+        pay(h, id);
+        anim(h.actor, "cast");
+        show(h.actor, id, v, to);
+        sync(h);
         dirty = true;
+    }
+
+    /** Blood out of a bag, or somebody very old; the picky ones get little from it. */
+    void drink(Sheet h, boolean old) {
+        hunger(h, old ? -4 : h.bane()
+            .equals("picky") ? -1 : -2);
+        damage(h.actor, old ? -h.actor.max : -3, null);
+        fx("k", "anim", "id", h.actor.id, "a", "feed", "w", "bag");
     }
 
     void item(Hero h, String it) {
@@ -3739,9 +5241,8 @@ public final class Session {
         if (it.equals("blood") || it.equals("vitae")) {
             boolean old = it.equals("vitae");
             h.items.remove(it);
-            hunger(h, old ? -4 : h.clan == 3 ? -1 : -2);
-            damage(h.actor, old ? -h.max() : -3, null);
-            anim(h.actor, "feed");
+            if (h.actor.hp * 2 < h.actor.max) seen(h.actor, "как раны закрываются сами", 7);
+            drink(h, old);
         } else if (it.equals("dossier")) {
             h.items.remove(it);
             masq(-2);
@@ -3754,12 +5255,14 @@ public final class Session {
     // ---------------------------------------------------------------- tick
 
     public void tick() {
+        beat++;
+        if (paused()) {
+            still();
+            return;
+        }
         ticks++;
         phaseTicks++;
-        if (masq >= MASQ && ending.isEmpty() && !phase.equals(CREATE) && !phase.equals(END)) { // the secret is out, there is nothing left to save
-            log("Маскарад пал. Теперь о вас знают все.");
-            finish("collapse");
-        }
+        if (masq >= MASQ && !doom && ending.isEmpty() && !phase.equals(CREATE) && !phase.equals(END) && wombTurn == 0 && held == null && !falling && !staged) doom();
         if (ticks % 10 == 0) marks();
         for (int i = 0; i < later.size(); i++) if (later.get(i).at <= ticks) {
             Runnable r = later.remove(i--).what;
@@ -3773,10 +5276,12 @@ public final class Session {
             if (voteKind != null && !heroes.isEmpty()) {
                 int[] n = new int[voteOptions.size()];
                 int sum = 0;
+                boolean here = false;
+                for (Hero h : heroes.values()) here |= !h.auto;
                 for (Hero h : heroes.values()) if (h.vote >= 0) {
                     n[h.vote]++;
                     sum++;
-                }
+                } else if (h.auto && here) sum++; // agrees with whatever the others say
                 if (sum * 2 > heroes.size() && voteEnd > ticks + 20 * 20) {
                     voteEnd = ticks + 20 * 20;
                     dirty = true;
@@ -3795,8 +5300,13 @@ public final class Session {
             for (Hero h : heroes.values()) all &= h.leaving;
             if (all && over > ticks) over = ticks;
         }
-        for (Hero h : heroes.values()) if (h.loot != null && (h.actor == null || h.actor.dist(h.loot) > 4 || fight != null && fight.has(h.actor))) shut(h);
-        if (phase.equals(SCENE) && ticks % 2 == 0 && !blind) {
+        for (Hero h : heroes.values()) if (h.loot != null && (h.actor == null || h.actor.down || h.auto || h.actor.dist(h.loot) > 4 || fight != null && fight.has(h.actor))) shut(h);
+        trade.check();
+        tell();
+    }
+
+    private void tell() {
+        if (phase.equals(SCENE) && beat % 2 == 0 && !blind) {
             JsonArray a = new JsonArray();
             for (Actor q : actors) a.add(q.pack());
             String s = a.toString();
@@ -3805,9 +5315,62 @@ public final class Session {
                 all("actors", o("l", a));
             }
         }
-        if (dirty || ticks % 40 == 0) {
+        if (dirty || beat % 40 == 0) {
             dirty = false;
             for (Hero h : new ArrayList<>(heroes.values())) out.send(h.id, "state", state(h));
+        }
+    }
+
+    // ---------------------------------------------------------------- the world waits while somebody speaks
+
+    /** Counts always; "ticks" is the clock of the night and stands still during a talk, and with it everything that was to happen by it. */
+    public int beat;
+    private int pageAt;
+    private static final int PATIENCE = 20 * 150;
+
+    /** At a table of several one silent player cannot hold the night for ever. */
+    boolean paused() {
+        if (!phase.equals(SCENE) || fight != null || staged || scene == null || !ending.isEmpty()) return false;
+        for (Hero h : heroes.values()) if (h.shop != null && h.actor != null && !h.actor.down && (heroes.size() == 1 || beat - h.shopAt < PATIENCE)) return true;
+        for (Hero h : heroes.values()) if (h.node != null && h.actor != null && !h.actor.down && (heroes.size() == 1 || beat - pageAt < PATIENCE)) return true;
+        return false;
+    }
+
+    /** Only those who are not in the talk may still walk and look around. */
+    private void still() {
+        for (Hero h : new ArrayList<>(heroes.values())) {
+            if (h.host != null && (h.host.node == null || h.actor == null || h.actor.down)) release(h);
+            Actor a = h.actor;
+            if (a == null || a.down || a.beast || h.node != null || h.host != null) continue;
+            a.walk((a.sneak ? 1.7 : 3.4) / 20);
+            if (h.pendingId != null && !h.pendingAct.equals("attack")) approach(h);
+            if (!paused()) return;
+        }
+        trade.check();
+        tell();
+    }
+
+    /** Those who have something to say do not wait to be asked: the first who comes near and is seen is spoken to. */
+    private void hail() {
+        for (Actor a : actors) {
+            if (shuns(a)) {
+                Actor by = near(a);
+                if (by != null && by.dist(a) < 6 && !by.sneak && scene.sees(a.x, a.z, by.x, by.z)) {
+                    if (shun(a, by)) return;
+                }
+                continue;
+            }
+            if (a.down || a.side != Actor.NEUTRAL || a.panic || a == ward || a.key == null || a.key.equals("watch") || a.key.equals("friend") || used.contains("hail:" + a.key)) continue;
+            JsonObject c = cast(a);
+            if (c == null || !c.has("talk") || c.has("pass") && flags.contains(Story.str(c, "pass")) || c.has("silent") || used.contains("n:" + Story.str(c, "talk"))) continue;
+            Hero to = null;
+            for (Hero h : heroes.values()) if (free(h) && !h.auto && h.loot == null && !h.actor.sneak && h.actor.dist(a) < 5.5 && (to == null || h.actor.dist(a) < to.actor.dist(a)) && scene.sees(a.x, a.z, h.actor.x, h.actor.z)) to = h;
+            if (to == null || to.pendingId != null && !to.pendingAct.equals("talk")) continue;
+            used.add("hail:" + a.key);
+            to.pendingId = null;
+            to.actor.path.clear();
+            with(to, a, "talk");
+            return;
         }
     }
 
@@ -3827,7 +5390,7 @@ public final class Session {
                     yes = used.contains(m);
                     break;
                 case 'h':
-                    yes = flags.contains("hunt_inq") || flags.contains("hunt_arch") || flags.contains("hunt_tech");
+                    yes = flags.contains("hunt_mob") || flags.contains("hunt_inq") || flags.contains("hunt_arch") || flags.contains("hunt_tech");
                     break;
                 default:
                     yes = m.startsWith("end:") ? v.equals(ending) : m.startsWith("e:") || used.contains(m) ? used.contains(m) : m.equals("p:table") && !phase.equals(CREATE);
@@ -3844,6 +5407,9 @@ public final class Session {
             up++;
             if (h.leaving) leaving++;
         }
+        if (leaving > 0) for (Hero h : heroes.values()) if (h.auto && !h.leaving && h.actor != null && !h.actor.down) up--; // whoever is away goes with the others
+        stirred();
+        for (Hero h : heroes.values()) if (h.host != null && (h.host.node == null || h.actor == null || h.actor.down || h.actor.beast || h.host.actor == null)) release(h);
         if (up == 0 && !heroes.isEmpty() && ending.isEmpty()) {
             wipe();
             return;
@@ -3853,33 +5419,43 @@ public final class Session {
             return;
         }
         if (ticks % 20 == 0 && scene.name.equals("roof")) prize();
+        if (ticks % 20 == 0 && fight == null) ember();
+        if (ticks % 20 == 0 && fight == null && held != null) invite();
+        if (ticks % 5 == 0 && fight == null && stirred && ending.isEmpty() && scene != null) hail();
+        if (ticks % 10 == 0 && fight == null && ending.isEmpty() && scene != null && held == null && wombTurn == 0) pursue();
+        if (scene == null) return;
+        if (ticks % 6 == 0 || chartDue) chart();
         if (ticks % 10 == 0 && mission != null && ending.isEmpty()) lastTick();
         if (fight == null && ending.isEmpty()) {
             if (ticks % 10 == 0) patience();
+            if (ticks % 5 == 0 && stirred && mission == null && wombTurn == 0) posts();
             if (ticks % 20 == 7) bodies();
         }
         if (ticks % 4 == 0) mirage();
+        if (!scene.cams.isEmpty()) {
+            if (ticks % 40 == 0) cams();
+            if (ticks % 5 == 0) for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && (h.actor.beast || h.actor.claws)) filmed(h.actor);
+        }
         if (fight != null) fight.tick();
         if (scene == null || !ending.isEmpty()) return;
         if (wombTurn > 0) wombTick();
         if (scene == null || !ending.isEmpty()) return;
         if (fight == null && ticks % 20 == 0) {
-            for (Hero h : heroes.values()) if (h.points > 0 && h.node == null && ticks > h.growAt && h.actor != null && !h.actor.down && (!h.items.contains("flash") || !scene.name.equals("roof"))) talk(h, null, "grow");
             // whoever holds the flash drive has to decide; asked again and again until he does
             if (scene.name.equals("roof") && settled()) for (Hero h : heroes.values()) if (h.items.contains("flash") && h.node == null && h.actor != null) {
-                if (h.actor.down) for (Hero q : heroes.values()) if (q.actor != null && !q.actor.down) {
+                if (h.actor.down || h.auto) for (Hero q : heroes.values()) if (q != h && q.actor != null && !q.actor.down && (!q.auto || h.actor.down)) {
                     h.items.remove("flash");
                     q.items.add("flash");
                     log(q.name + " поднимает флешку.");
                     break;
                 }
-                if (!h.actor.down) talk(h, null, "flash");
+                if (!h.actor.down && h.items.contains("flash")) talk(h, null, "flash");
                 break;
             }
             if (!twist.isEmpty() && flags.contains("key_" + scene.name)) {
                 int n = 1 + heroes.size() / 2 + (twist.equals("quiet") ? 1 : 0);
                 twist = "";
-                later(20 * (6 + rnd.nextInt(20)), () -> { if (fight == null) raid(n, "", "Это была приманка. Выход отрезают!", 9); });
+                later(20 * (6 + rnd.nextInt(20)), () -> comes(n, "", "Это была приманка. Выход отрезают!", 9));
             }
         }
         for (Hero h : new ArrayList<>(heroes.values())) {
@@ -3890,42 +5466,39 @@ public final class Session {
                 things();
             }
             if (h.hunger < 5) h.crave = 0;
-            else if (h.node == null && ++h.crave >= Hero.TURN) {
+            else if (h.node == null && h.host == null && ++h.crave >= Hero.TURN) {
                 h.crave = 0;
                 if (craving(h)) {
                     unleash(a);
                     continue;
                 }
             }
-            if (h.node == null) {
+            if (h.auto && ticks % 20 == 0) tag(h);
+            if (h.node == null && h.host == null) {
                 if (a.walk((a.sneak ? 1.7 : 3.4) * (h.has("haste") ? 2 : 1) / 20) > 0) step(h);
                 if (h.pendingId != null) approach(h);
             }
             if (scene == null) return;
         }
         for (Actor a : new ArrayList<>(actors)) if (a.panic && !a.down && a.dist(a.patrolX, a.patrolZ) < 1.2 && a.flee) {
-            actors.remove(a);
-            if (leaks++ < LEAKS) {
-                log("Свидетель ушёл: " + a.name + " всё расскажет.");
-                masq(1);
-                if (leaks == 1 && mission == null && Story.ROOT.getAsJsonObject("crowd")
-                    .has(scene.name) && !scene.name.equals("forest") && rnd.nextInt(2) == 0) later(20 * (15 + rnd.nextInt(20)), () -> { if (fight == null) raid(many(0), "police", "Сирена. Кто-то всё-таки позвонил.", 12); });
+            told(a);
+            if (leaks == 1) {
+                if (mission == null && Story.ROOT.getAsJsonObject("crowd")
+                    .has(scene.name) && !scene.name.equals("forest") && rnd.nextInt(2) == 0) later(20 * (15 + rnd.nextInt(20)), () -> comes(many(0), "police", "Сирена. Кто-то всё-таки позвонил.", 12));
             }
         }
         actors.removeIf(a -> a.flee && !a.panic && a.path.isEmpty() && (fight == null || !fight.has(a)));
         for (Actor a : actors) if (a.hero == null && !a.down && (fight == null || !fight.has(a))) idle(a);
+        gossip.tick();
         if (fight == null) for (Actor e : new ArrayList<>(actors)) {
             if (e.side != Actor.ENEMY || e.down || e.rest > 200) continue;
-            Actor seen = null;
-            for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && spots(e, h.actor)) seen = h.actor;
-            if (seen != null) {
-                if (warns(e)) {
-                    warn(e, seen);
-                    break;
+            if (notices(e)) break;
+            if (e.hunts && !e.key.equals("posse") && ticks % 40 == e.id % 40 && e.notice < 0.3F) {
+                Actor to = near(e);
+                if (to != null && e.dist(to) > 3) {
+                    e.rest = 0;
+                    go(e, to.x, to.z);
                 }
-                fx("k", "alert", "id", e.id);
-                startFight(e, seen, e.group);
-                break;
             }
         }
         if (leaving > 0 && fight == null && !scene.name.equals("roof")) {
@@ -3949,12 +5522,49 @@ public final class Session {
 
     boolean spots(Actor e, Actor a) {
         double d = e.dist(a), r = a.hidden ? 1.5 : a.sneak ? 4 : 8.5;
-        if (a.hero != null) r *= 1 - 0.1 * a.hero.prof[3];
+        if (!stirred || a.hero != null && (a.hero.slip > ticks || a.hero.node != null || a.hero.host != null)) return false;
+        if (a.hero != null) r *= 1 - 0.1 * Math.min(5, a.hero.prof[3]);
+        if (e.search > ticks) r *= 1.25;
         if (flags.contains("plan_stealth") && scene.name.equals("roof")) r *= 0.65;
-        if (d > r || !scene.sees(e.x, e.z, a.x, a.z)) return false;
+        if (d > r) return false;
+        int c = scene.aim(e.x, e.z, a.x, a.z, 1.75, a.sneak); // behind a crate one is harder to make out
+        if (c == 3 || d > r * (c == 0 ? 1 : c == 1 ? a.sneak ? 0.6 : 0.85 : a.sneak ? 0.3 : 0.55)) return false;
         double t = Math.toDegrees(Math.atan2(a.x - e.x, a.z - e.z)) - e.yaw;
         t = Math.abs(((t % 360) + 540) % 360 - 180);
         return t < 75 || d < (a.sneak ? 1 : 2.5);
+    }
+
+    /** Two go together: he keeps to the side of the other, waits when the other waits and turns to him. */
+    private boolean beside(Actor a) {
+        Actor m = a.mate;
+        if (m.down || m.panic || m.flee || !actors.contains(m) || a.dist(m) > 14) {
+            a.mate = null; // from here on he goes alone
+            return false;
+        }
+        for (Hero h : heroes.values()) if (h.partner == a) return true;
+        double r = Math.toRadians(m.yaw), px = m.x + Math.cos(r) * 0.75, pz = m.z - Math.sin(r) * 0.75;
+        if (!scene.walkable(px, pz) || !scene.walkable((px + m.x) / 2, (pz + m.z) / 2)) { // no room for two in the door
+            px = m.x - Math.sin(r) * 0.85;
+            pz = m.z - Math.cos(r) * 0.85;
+        }
+        double d = a.dist(px, pz);
+        if (d > 2.2 || !scene.walkable(px, pz)) {
+            if (a.path.isEmpty() || ticks % 10 == a.id % 10) go(a, m.x, m.z);
+            a.walk(1.8 / 20);
+            return true;
+        }
+        a.path.clear();
+        if (m.rest > 0 || m.path.isEmpty()) {
+            if (d > 0.5) a.path.add(new float[] { (float) px, (float) pz });
+            a.walk(1.2 / 20);
+            if (d <= 0.5) a.face(m.x, m.z);
+            return true;
+        }
+        if (d < 0.02) return true;
+        a.path.add(new float[] { (float) px, (float) pz });
+        a.walk(Math.min(1.9 / 20, 1.3 / 20 + d * 0.06));
+        a.yaw = m.yaw;
+        return true;
     }
 
     private void idle(Actor a) {
@@ -3973,6 +5583,7 @@ public final class Session {
             }
             if (fight != null) { // while blood is shed they only hide; whoever is left standing has time to look for them
                 a.flee = false;
+                a.search = ticks + 20 * 20;
                 Actor near = null;
                 for (Actor q : actors) if (!q.down && fight.has(q) && (near == null || q.dist(a) < near.dist(a))) near = q;
                 if (near != null && near.dist(a) < 11 && a.path.isEmpty()) for (int i = 0; i < 12; i++) {
@@ -3984,20 +5595,18 @@ public final class Session {
                 a.walk(2.3 / 20);
                 return;
             }
-            if (!a.flee || a.path.isEmpty()) {
-                a.flee = true;
-                go(a, scene.spawnX, scene.spawnZ);
-                a.patrolX = a.path.isEmpty() ? a.x : a.path.peekLast()[0];
-                a.patrolZ = a.path.isEmpty() ? a.z : a.path.peekLast()[1];
-            }
+            if (a.search > ticks) return; // does not dare to move yet
+            if (!a.flee || a.path.isEmpty()) bolt(a);
             a.walk(2.3 / 20);
             return;
         }
         if (a.flee && !a.panic && a.key != null && a.key.startsWith("civ") && a.path.isEmpty()) a.flee = false;
+        if (a.mate != null && beside(a)) return;
         if (a.still && a.path.isEmpty()) return;
+        if (a.path.isEmpty() && a.side == Actor.ENEMY && a.patrolX == a.homeX && a.patrolZ == a.homeZ && a.dist(a.homeX, a.homeZ) > 1.5) go(a, a.homeX, a.homeZ); // back to his post
         if (!a.path.isEmpty()) {
             for (Hero h : heroes.values()) if (h.partner == a) return;
-            a.walk((a.flee ? 4.5 : a.model.equals("deer") ? 1.4 : 1.3) / 20);
+            a.walk((a.flee ? 4.5 : a.hunts ? 2.9 : a.model.equals("deer") ? 1.4 : 1.3) / 20);
             if (a.path.isEmpty()) a.rest = 40 + rnd.nextInt(80);
             return;
         }
@@ -4015,6 +5624,7 @@ public final class Session {
             Actor a = h.actor;
             if (a == null || a.dist(t.x, t.z) > 3.5 || a.dist(t.x, t.z) > 2.7 && !scene.sees(a.x, a.z, t.x, t.z)) continue;
             used.add(t.id);
+            flags.add("barrel_seen");
             things();
             break;
         }
@@ -4031,7 +5641,7 @@ public final class Session {
                 }
                 used.add(t.id);
                 things();
-                fx("k", "sound", "s", "trap");
+                noise("trap", t.x, t.z);
                 log(h.name + " попадает в ловушку!");
                 a.path.clear();
                 hurt(h, 3);
@@ -4051,13 +5661,110 @@ public final class Session {
         }
     }
 
+    /** The dots of the sheet, and the step of the blood that the next ones ask for. */
+    private JsonObject dots(Hero me) {
+        JsonObject d = o("sta", 2 + me.sta, "hp", me.max());
+        if (me.clan < 0) return d;
+        JsonArray own = new JsonArray(), arts = new JsonArray(), known = new JsonArray();
+        JsonObject ask = new JsonObject();
+        for (int i = 0; i < 4; i++) own.add(new JsonPrimitive(me.own(i)));
+        for (String k : "str dex cha wit hp guns melee brawl stealth will".split(" ")) ask.addProperty(k, me.ask(k));
+        for (String k : me.ahead()) arts.add(o("id", k, "ask", me.ask(k)));
+        for (int i = 0; i < 2; i++) known.add(new JsonPrimitive(me.born(i)));
+        for (String k : me.arts) known.add(new JsonPrimitive(k));
+        d.add("own", own);
+        d.add("ask", ask);
+        d.add("arts", arts);
+        d.add("known", known);
+        return d;
+    }
+
+    /** What the party is about, and what it has come across. Nothing here that has not been said or found. */
+    private JsonObject quests(Hero me) {
+        JsonObject q = Story.ROOT.getAsJsonObject("quest"), r = o("name", Story.str(q, "name"), "why", Story.str(q, "why"));
+        if (phase.equals(SCENE) && scene != null) {
+            r.addProperty("where", Story.str(Story.obj("places", scene.name), "name"));
+            r.addProperty("step", goal(me));
+            String why = Story.str(q.getAsJsonObject("why_at"), scene.name);
+            r.addProperty("why", mission != null || why.isEmpty() ? Story.str(q, "last") : why);
+        } else r.addProperty("step", Story.str(q, voteKind == null ? "wait" : voteKind.equals("plan") ? "plan" : "table"));
+        JsonArray l = new JsonArray();
+        if (!me.secret.isEmpty()) l.add(o("id", "secret", "t", "Тайная цель", "d", fill(Story.str(Story.ROOT.getAsJsonObject("secrets"), me.secret), me), "icon", "mask", "done", me.secretDone, "own", true));
+        for (JsonElement e : Story.list("leads")) {
+            JsonObject v = e.getAsJsonObject();
+            String id = Story.str(v, "id");
+            boolean on = flags.contains("lead_" + id);
+            for (JsonElement c : v.getAsJsonArray("if")) on |= is(c.getAsString(), null);
+            if (on && !visited.contains(id) && turn < 10) l.add(o("id", id, "t", (v.has("secret") ? "Тайное место: " : "Новый след: ") + Story.str(Story.obj("places", id), "name"), "d", fill(Story.str(v, "t"), me), "icon", v.has("secret") ? "open" : "look"));
+        }
+        if (hunted()) l.add(o("id", "prey", "t", "Нарушитель Маскарада: " + Story.str(prey, "name"), "d", (visited.contains(preyAt) && !(scene != null && scene.name.equals(preyAt)) ? "Вы искали его здесь: " : "Где его видели: ") + Story.str(Story.obj("places", preyAt), "name") + "." + (flags.contains("prey_job") ? " Двор ждёт его." : ""), "icon", "claw"));
+        for (JsonElement e : Story.list("sides")) {
+            JsonObject v = e.getAsJsonObject();
+            if (is(Story.str(v, "if"), me) && (!v.has("off") || !is(Story.str(v, "off"), me))) l.add(o("id", Story.str(v, "id"), "t", Story.str(v, "t"), "d", fill(Story.str(v, "d"), me), "icon", v.has("icon") ? Story.str(v, "icon") : "search", "low", v.has("low")));
+        }
+        for (Map.Entry<String, JsonElement> e : Story.ROOT.getAsJsonObject("hints")
+            .entrySet()) if (flags.contains("hint_" + e.getKey())) l.add(o("id", "hint_" + e.getKey(), "t", "Надпись: " + Story.item(e.getKey()), "d", fill(Story.str(e.getValue()
+                .getAsJsonObject(), "t"), me), "icon", e.getKey(), "low", true));
+        r.add("side", l);
+        return r;
+    }
+
+    private String goal(Hero me) {
+        if (mission != null) return flags.contains("path_clear") && ward == null && mission.has("last") ? keyedName(Story.str(mission, "to")) + " ждёт." : Story.str(mission, "goal");
+        for (JsonElement e : Story.obj("places", scene.name)
+            .getAsJsonArray("goals")) {
+            JsonObject g = e.getAsJsonObject();
+            if (is(Story.str(g, "if"), me)) return fill(Story.str(g, "t"), me);
+        }
+        return "";
+    }
+
+    // ---------------------------------------------------------------- the map that the party draws while it walks
+
+    /** What has been seen of every place, a bit for a square metre. One map for all: whoever comes later or walks another way finds it drawn. */
+    private final Map<String, java.util.BitSet> charts = new java.util.HashMap<>();
+    private final Map<Hero, double[]> stood = new java.util.HashMap<>();
+    private boolean chartDue;
+
+    private void chart() {
+        if (scene == null) return;
+        java.util.BitSet b = charts.computeIfAbsent(scene.name, k -> new java.util.BitSet());
+        List<Integer> fresh = new ArrayList<>();
+        for (Hero h : heroes.values()) {
+            Actor a = h.actor;
+            if (a == null || a.down) continue;
+            double[] p = stood.get(h);
+            if (!chartDue && p != null && Math.hypot(p[0] - a.x, p[1] - a.z) < 0.8 && ticks % 80 != 0) continue;
+            stood.put(h, new double[] { a.x, a.z });
+            scene.chart(b, a.x, a.z, scene.indoor ? 10 : 13, fresh);
+        }
+        if (chartDue) for (Hero h : heroes.values()) chart(h);
+        else if (!fresh.isEmpty()) {
+            JsonArray c = new JsonArray();
+            for (int i : fresh) c.add(new JsonPrimitive(i));
+            all("map", o("p", scene.name, "c", c));
+        }
+        chartDue = false;
+    }
+
+    /** All of it again, for one who has nothing on the paper yet. */
+    private void chart(Hero h) {
+        if (scene == null) return;
+        StringBuilder s = new StringBuilder();
+        byte[] l = charts.getOrDefault(scene.name, new java.util.BitSet())
+            .toByteArray();
+        for (byte b : l) s.append(Character.forDigit(b >> 4 & 15, 16))
+            .append(Character.forDigit(b & 15, 16));
+        out.send(h.id, "map", o("p", scene.name, "all", s.toString()));
+    }
+
     private JsonObject state(Hero me) {
         JsonObject s = o("turn", turn, "phase", phase, "scene", scene == null ? "elysium" : scene.name, "masq", masq, "top", MASQ, "turns", TURNS, "me", me.index, "time", ticks);
         JsonArray l = new JsonArray();
         for (Hero h : heroes.values()) {
             JsonArray it = new JsonArray();
             if (h == me) for (String i : h.items) it.add(new JsonPrimitive(i));
-            l.add(o("i", h.index, "user", h.user, "name", h.name, "clan", h.clan, "ready", h.ready, "hp", h.actor == null ? h.hp : h.actor.hp, "max", h.max(), "hunger", h.hunger, "disc", h.disc(), "vote", h.vote, "leaving", h.leaving, "actor", h.actor == null ? -1 : h.actor.id, "flash", h.items.contains("flash"), "level", h.level, "items", it, "look", h.look()));
+            l.add(o("i", h.index, "user", h.user, "name", h.name, "clan", h.clan, "ready", h.ready, "hp", h.actor == null ? h.hp : h.actor.hp, "max", h.max(), "hunger", h.hunger, "disc", h.disc(), "vote", h.vote, "leaving", h.leaving, "actor", h.actor == null ? -1 : h.actor.id, "flash", h.items.contains("flash"), "auto", h.auto, "level", h.level, "items", it, "look", h.look()));
         }
         s.add("heroes", l);
         JsonArray st = new JsonArray();
@@ -4065,28 +5772,30 @@ public final class Session {
         s.add("st", st);
         s.add("route", route);
         JsonArray bag = new JsonArray(), mv = new JsonArray(), pr = new JsonArray();
+        s.addProperty("cash", me.cash);
+        s.addProperty("st0", me.stat(0));
         for (Gear g : me.bag) {
             JsonObject q = g.pack();
             q.addProperty("w", me.where(g));
             bag.add(q);
         }
-        for (String q : me.moves()) mv.add(o("id", q, "left", me.left(q)));
+        for (String q : me.more()) mv.add(o("id", q, "left", me.left(q)));
         for (int q : me.prof) pr.add(new JsonPrimitive(q));
+        s.add("sheet", dots(me));
+        s.add("quests", quests(me));
         JsonArray bf = new JsonArray(), hn = new JsonArray();
         for (Map.Entry<String, Integer> e : me.buffs.entrySet()) bf.add(o("id", e.getKey(), "s", (e.getValue() + 19) / 20));
         for (String q : flags) if (q.startsWith("hint_")) hn.add(new JsonPrimitive(q.substring(5)));
         s.add("buffs", bf);
         s.add("hints", hn);
         s.addProperty("code", codes[right]);
-        s.addProperty("str", me.clan < 0 ? 2 : Hero.STATS[me.clan][0] + me.extra[0]);
-        s.add("cd", o("0", me.left("disc"), "1", me.left("skill")));
+        s.addProperty("str", me.own(0));
+        s.add("cd", o("0", me.left(me.born(0)), "1", me.left(me.born(1))));
         s.add("bag", bag);
         s.add("moves", mv);
         s.add("prof", pr);
         Gear melee = me.melee(), ranged = me.ranged();
-        int armor = me.bonus("armor");
-        for (Gear g : me.worn) if (g != null) armor += g.armor;
-        s.add("sum", o("melee", (me.clan == 0 ? 2 : 1) + (melee == null ? 0 : melee.power()) + (me.master(2) && (melee == null || Gear.skill(melee.base) == 2) ? 1 : 0), "shot", ranged == null ? 0 : ranged.power() + (me.master(0) ? 1 : 0), "armor", armor, "steps", 4 + me.stat(1) + me.bonus("steps") + Math.min(0, me.ease())));
+        s.add("sum", o("melee", me.blow(melee), "shot", ranged == null ? 0 : me.shot(), "armor", me.armor(), "steps", 4 + me.stat(1) + me.bonus("steps") + Math.min(0, me.ease())));
         s.addProperty("path", path());
         s.addProperty("kills", kills);
         s.addProperty("spared", spared);
@@ -4107,21 +5816,43 @@ public final class Session {
                 if (is(Story.str(v, "if"), me)) q.add(o("id", Story.str(v, "id"), "tab", Story.str(v, "tab"), "q", Story.str(v, "q"), "seen", me.seen.contains(Story.str(v, "id"))));
             }
             s.add("ask", q);
-        } else if (scene != null && mission != null) s.addProperty("goal", flags.contains("path_clear") && ward == null && Story.str(mission, "to").equals("prince") ? "Принц ждёт." : Story.str(mission, "goal"));
-        else if (scene != null) for (JsonElement e : Story.obj("places", scene.name)
-            .getAsJsonArray("goals")) {
-                JsonObject g = e.getAsJsonObject();
-                if (is(Story.str(g, "if"), me)) {
-                    s.addProperty("goal", fill(Story.str(g, "t"), me));
-                    break;
-                }
-            }
-        if (fight != null) s.add("fight", fight.state());
+        }
+        if (fight != null) s.add("fight", fight.state(me));
         return s;
     }
 
     /** For the tests: straight to a place or an ending. */
+    String dealt() {
+        return new java.util.TreeMap<>(loot).toString();
+    }
+
     public void jump(String to) {
+        if (to.equals("kit")) { // a hero with every weapon, the parts for them, two steps of the blood to spend and half of the secrets
+            Hero h = heroes.values()
+                .iterator()
+                .next();
+            h.level = 4;
+            h.points = 2;
+            for (int i = 0; i < 5; i++) h.prof[i] = i % 3;
+            for (String s : "pistol tommy revolver bat katana".split(" ")) h.bag.add(Gear.roll(rnd, s, 4));
+            for (String s : "silencer redsight longmag foldstock pearl nails wire tape whet drum foregrip".split(" ")) h.bag.add(Gear.roll(rnd, s, 3));
+            for (String s : "clue:car clue:letter clue:story prey:known".split(" ")) run(s, h);
+            flags.addAll(Arrays.asList("debt", "hint_vitae", "hint_amulet"));
+            h.secret = "save";
+            refresh(h);
+            return;
+        }
+        if (to.equals("junk")) { // a named foe on the ground whose weapon has broken
+            Hero h = heroes.values()
+                .iterator()
+                .next();
+            float[] p = free(h.actor.x + 1, h.actor.z, null);
+            Actor a = foe("sheriff", "x", p[0], p[1], 0);
+            damage(a, 999, null);
+            a.bag.get(0).junk = true;
+            openLoot(h, a);
+            return;
+        }
         if (to.equals("bots")) { // seven more at the table
             for (int i = heroes.size(); i < 8; i++) {
                 Hero h = join(new UUID(7, i), "Player_Number_" + i);
@@ -4137,15 +5868,15 @@ public final class Session {
                 for (String s : "katana smg mask vest ring".split(" ")) for (Gear g : h.bag) if (g.base.equals(s)) h.worn[g.slot] = g;
                 if (h.worn[0] != null && Gear.two(h.worn[0].base)) h.worn[1] = null;
                 h.xp = 7;
-                guns(h);
+                if (h.actor != null) dress(h.actor);
                 for (String c : "ledger letter doctor net nefandi".split(" ")) run("clue:" + c, null);
             }
             return;
         }
         if (to.startsWith("arms")) { // everybody gets something new to hold
-            String[] l = (to.equals("arms:0") ? "bat!,cap,scarf axe!,beanie,suit,belt katana!,tophat,trench sledge,crown,fur sword,plague,robe machete,shades,hoodie,chain hammer,gasmask,vest,pack cane,hat,coat"
-                : to.equals("arms:1") ? "auto,shades,trench shotgun,cap,jacket,chain rifle,beanie,fur,pack dragon,gasmask,robe,belt smg,hat,suit crossbow,plague,coat sawn,tophat,hoodie,scarf revolver,crown,suit"
-                : to.equals("arms:2") ? "bat,beanie,hoodie axe,shades,vest,pack katana,mask,trench blade,cap,suit,scarf dagger,helmet,robe,chain knuckles,crown,jacket pistol,tophat,fur sword,pistol,gasmask,coat,belt" : "knuckles dagger,hammer revolver,machete sledge sword,sawn auto rifle dragon").split(" ");
+            String[] l = (to.equals("arms:0") ? "fireaxe!,cap,scarf,jeans,boots axe!,beanie,suit,belt,slacks,oxfords,signet katana!,tophat,trench sledge,crown,fur sword,plague,robe machete,shades,hoodie,chain hammer,gasmask,vest,pack cane,hat,coat"
+                : to.equals("arms:1") ? "auto,shades,trench,cargo,cossacks shotgun,bandana,biker,dogtags,leathers,waders rifle,beanie,fur,pack dragon,gasmask,robe,belt smg,hat,suit crossbow,plague,coat tommy,tophat,hoodie,scarf uzi,crown,suit"
+                : to.equals("arms:4") ? "pistol+ revolver+ uzi+! smg+! tommy+! shotgun+! sawn+ auto+!" : to.equals("arms:5") ? "rifle+! crossbow+! dragon+! bat+! sledge+! axe+! katana+! knuckles+" : to.equals("arms:6") ? "hammer+ cane+ dagger+ blade+ sword+! machete+ fireaxe+! tommy" : to.equals("arms:2") ? "bat,beanie,sweater,greaves,sneakers axe,shades,vest,pack,jeans,waders katana,mask,trench blade,cap,suit,scarf dagger,helmet,robe,chain knuckles,crown,jacket pistol,tophat,fur sword,pistol,gasmask,coat,belt" : "uzi,uzi dagger,hammer revolver,machete fireaxe sword,sawn tommy rifle fireaxe!").split(" ");
             int i = 0;
             Actor me = null;
             fight = null;
@@ -4158,14 +5889,19 @@ public final class Session {
                 h.arts.clear();
                 int at = 0;
                 for (String s : l[i * l.length / Math.max(8, heroes.size())].split(",")) {
-                    Gear g = Gear.roll(rnd, s.replace("!", ""), 5);
+                    Gear g = Gear.roll(rnd, s.replace("!", "")
+                        .replace("+", ""), 5);
+                    for (int k = 0; k < 5 && s.contains("+"); k++) {
+                        Gear p = g.find(rnd, 5, 3);
+                        if (p != null) g.fix(p);
+                    }
                     g.both = s.endsWith("!");
                     h.bag.add(g);
                     h.worn[g.slot < 2 ? at++ : g.slot] = g;
                 }
                 if (i == 0) {
                     h.arts.addAll(Arrays.asList("share", "swarm"));
-                    for (String s : "rifle dragon tome locket whistle knuckles".split(" ")) if (h.bag.size() < Gear.ROOM) h.bag.add(Gear.roll(rnd, s, 5));
+                    for (String s : "rifle dragon tome locket whistle knuckles".split(" ")) h.bag.add(Gear.roll(rnd, s, 5));
                 }
                 h.actor.path.clear();
                 h.actor.x = me.x + (i % 4) * 1.4 - (i == 0 ? 0 : 2);
@@ -4173,6 +5909,53 @@ public final class Session {
                 h.actor.yaw = 0;
                 refresh(h);
                 i++;
+            }
+            return;
+        }
+        if (to.equals("market")) { // before the trader of this place, with a full purse and a heavy bag
+            Hero h = heroes.values()
+                .iterator()
+                .next();
+            actors.removeIf(a -> a.hero == null && (a.key == null || !a.key.startsWith("fence_")));
+            for (Actor a : actors) if (a.hero == null) {
+                float[] p = free(a.x + 1, a.z + 1, h.actor);
+                h.actor.x = p[0];
+                h.actor.z = p[1];
+                h.cash = 300;
+                for (int i = 0; i < 260; i++) h.bag.add(Gear.find(rnd, i % 6, false));
+                for (String i : "blood blood molotov gas frag vitae amulet camera ticket keycard".split(" ")) h.items.add(i);
+                talk(h, a, a.key);
+                dirty = true;
+                return;
+            }
+            return;
+        }
+        if (to.startsWith("toss")) { // somebody strong between the furniture, a foe a few steps away
+            Hero h = heroes.values()
+                .iterator()
+                .next();
+            fight = null;
+            actors.removeIf(a -> a.hero == null);
+            h.items.addAll(Arrays.asList("molotov", "gas", "frag"));
+            h.extra[0] = 6 - h.own(0) + h.extra[0];
+            h.hunger = 0;
+            dress(h.actor);
+            String want = to.substring(4);
+            for (int i = 0; i < scene.props.size(); i++) if (!scene.props.get(i).gone && scene.props.get(i).type.equals(want)) {
+                Scene.Prop p = scene.props.get(i);
+                for (int k = 0; k < 400; k++) {
+                    double b = rnd.nextDouble() * 6.283, c = rnd.nextDouble() * 6.283, x = p.x + Math.sin(b) * 1.3, z = p.z + Math.cos(b) * 1.3, tx = x + Math.sin(c) * 5, tz = z + Math.cos(c) * 5;
+                    if (!scene.walkable(x, z) || !scene.reach(i, x, z) || !scene.walkable(tx, tz) || scene.aim(x, z, tx, tz, 1.75, false) > 0) continue;
+                    h.actor.path.clear();
+                    h.actor.x = x;
+                    h.actor.z = z;
+                    Actor a = foe("guard", "range", tx, tz, 0);
+                    a.hp = a.max = 90;
+                    a.skip = 99;
+                    startFight(h.actor, a, "range");
+                    if (fight != null) fight.first(h.actor);
+                    return;
+                }
             }
             return;
         }
@@ -4273,7 +6056,7 @@ public final class Session {
                 i++;
             }
             Actor a = spawn("starved", "starved", "Лёва", me.x + 5.6, me.z - 3, 0);
-            a.starve = 30;
+            a.sheet.hunger = 5;
             return;
         }
         if (to.startsWith("power:") || to.startsWith("near:")) {
@@ -4288,14 +6071,33 @@ public final class Session {
             } else fx("k", "power", "id", a.id, "to", "beam chains drops".contains(to.substring(6)) ? b.id : -1, "s", to.substring(6), "c", 0xff6040, "big", true);
             return;
         }
-        if (to.equals("strange")) { // the new ones side by side
+        if (to.startsWith("waylay:")) { // stopped on the way to that place
+            fight = null;
+            later.clear();
+            if (scene != null) clearScene();
+            voteKind = null;
+            waylay(to.substring(7));
+            return;
+        }
+        if (to.startsWith("marks:")) {
+            masq = Integer.parseInt(to.substring(6));
+            dirty = true;
+            return;
+        }
+        if (to.startsWith("hunt:")) { // so many marks, and those who come for them are on their way
+            masq = Math.min(MASQ, Integer.parseInt(to.substring(5)));
+            if (masq >= MASQ) doom();
+            else dispatch();
+            return;
+        }
+        if (to.equals("strange") || to.equals("squads")) { // the new ones side by side
             Actor me = null;
             fight = null;
             later.clear();
             actors.removeIf(a -> a.hero == null);
             for (Hero h : heroes.values()) if (h.actor != null && me == null) me = h.actor;
             int i = 0;
-            for (String s : "police lupine gargoyle surgeon orderly risen starveling court sheriff prince".split(" ")) {
+            for (String s : (to.equals("squads") ? "av_father av_hunter av_sister justicar templar swat_lead swat swat_fire quad overseer trooper hitmark tar staker weaver" : "police lupine gargoyle surgeon orderly risen starveling court sheriff prince").split(" ")) {
                 Actor a = foe(s, "", me.x + 1.6 * (i % 5) - 3, me.z - 2.4 - i / 5 * 2.6, 0);
                 a.side = Actor.NEUTRAL;
                 a.still = true;
@@ -4318,6 +6120,7 @@ public final class Session {
             return;
         }
         if (to.startsWith("node:")) {
+            for (Hero h : heroes.values()) close(h);
             for (Hero h : heroes.values()) if (!h.user.startsWith("Player_")) talk(h, null, to.substring(5));
             return;
         }
@@ -4347,7 +6150,10 @@ public final class Session {
             }
         }
         if (to.equals("loot")) {
-            for (Actor a : actors) if (a.down && a.bag.size() > 0) for (Hero h : heroes.values()) if (!h.user.startsWith("Player_") && h.actor != null) {
+            boolean any = false;
+            for (Actor a : actors) any |= a.down && a.hero == null && !a.spoils().isEmpty();
+            if (!any) for (Actor a : actors) if (a.down && a.hero == null) for (Gear g : a.bag) g.junk = false;
+            for (Actor a : actors) if (a.down && a.hero == null && !a.spoils().isEmpty()) for (Hero h : heroes.values()) if (!h.user.startsWith("Player_") && h.actor != null) {
                 h.actor.x = a.x + 1;
                 h.actor.z = a.z;
                 openLoot(h, a);
@@ -4363,6 +6169,12 @@ public final class Session {
                 damage(a, 99, h.actor);
                 return;
             }
+            return;
+        }
+        if (to.equals("bite")) {
+            seen(heroes.values()
+                .iterator()
+                .next().actor, "укус", 12);
             return;
         }
         if (to.equals("win")) {
@@ -4415,8 +6227,8 @@ public final class Session {
             voteKind = null;
             later.clear();
             wish = to.substring(5);
-            mission = Story.ROOT.getAsJsonObject("after")
-                .getAsJsonObject(wish);
+            mission = turned(Story.ROOT.getAsJsonObject("after")
+                .getAsJsonObject(wish));
             flags.remove("path_clear");
             turn(TURNS);
             travel(Story.str(mission, "place"));
@@ -4454,6 +6266,12 @@ public final class Session {
     public String node(UUID u) {
         Hero h = heroes.get(u);
         return h == null ? null : h.node;
+    }
+
+    /** For the tests: whether he listens to somebody else, and how many answers there are. */
+    public int hears(UUID id) {
+        Hero h = heroes.get(id);
+        return h == null || h.host == null || h.host.node == null ? 0 : h.host.options.length;
     }
 
     public int optionCount(UUID u) {

@@ -25,16 +25,19 @@ final class Sky {
         Puppet p;
         float at, speed, off;
         boolean car;
+        /** Where it is now, for the light before it. */
+        float x, z, turn;
+        boolean near;
     }
 
     private static final List<Block> BLOCKS = new ArrayList<>();
     private static final List<Soul> SOULS = new ArrayList<>();
-    private static int ground, dome;
+    private static int ground, dome, vault;
     private static String style = "";
     private static Scene scene;
     private static float base;
 
-    private static String style(String name) {
+    static String style(String name) {
         switch (name) {
             case "forest":
                 return "forest";
@@ -47,6 +50,10 @@ final class Sky {
                 return "forest";
             case "womb":
                 return "womb";
+            case "hearth":
+                return "nowhere";
+            case "bridge":
+                return "port";
             case "roof":
                 return "roof";
             default:
@@ -55,6 +62,10 @@ final class Sky {
     }
 
     static void load(Scene s) {
+        Light.forget();
+        Light.paint(s);
+        if (vault != 0) glDeleteLists(vault, 1);
+        vault = 0;
         for (Block b : BLOCKS) glDeleteLists(b.list, 1);
         if (ground != 0) glDeleteLists(ground, 1);
         if (dome != 0) glDeleteLists(dome, 1);
@@ -64,13 +75,21 @@ final class Sky {
         scene = s;
         if (s.name.equals("elysium")) return;
         style = style(s.name);
-        base = style.equals("roof") ? -34 : -0.03F;
-        for (String t : "asphalt sidewalk grass water gut flesh concrete city roof white bark fur metal cloth".split(" ")) tex(t); // painted outside of the lists
+        base = style.equals("roof") ? -34 : style.equals("nowhere") ? -0.16F : s.name.equals("bridge") ? -7.06F : -0.03F;
+        for (String t : "stone wood asphalt sidewalk grass water gut flesh concrete city roof white bark fur metal cloth".split(" ")) tex(t); // painted outside of the lists
         Random r = new Random(s.name.hashCode());
         ground = glGenLists(1);
         glNewList(ground, GL_COMPILE);
         ground();
         glEndList();
+        if (Gfx.rich) { // the painted sky in place of a coloured one
+            vault = glGenLists(1);
+            glNewList(vault, GL_COMPILE);
+            glBegin(GL_QUADS);
+            for (int k = -6; k < 6; k++) for (int i = 0; i < 24; i++) for (float[] q : new float[][] { at(i * 15, k * 15, 100), at(i * 15 + 15, k * 15, 100), at(i * 15 + 15, k * 15 + 15, 100), at(i * 15, k * 15 + 15, 100) }) glVertex3f(q[0], q[1], q[2]);
+            glEnd();
+            glEndList();
+        }
         dome = glGenLists(1);
         glNewList(dome, GL_COMPILE);
         dome(r);
@@ -95,6 +114,37 @@ final class Sky {
                     });
                 }
                 break;
+            case "nowhere": // rocks that hang where nothing holds them, and what is as high as a tower and stands in the oil
+                for (int i = 0; i < 46; i++) {
+                    float[] p = around(r, 5, 60);
+                    boolean up = i % 3 > 0;
+                    float w = up ? 1.5F + r.nextFloat() * 4 : 0.8F + r.nextFloat() * 1.4F, y = up ? 3 + r.nextFloat() * 15 : -1, turn = r.nextInt(360), lean = r.nextFloat() * 5 - 2.5F, h = 12 + r.nextFloat() * 16;
+                    boolean chain = up && r.nextBoolean();
+                    block(p[0], p[1], 5, false, () -> {
+                        glRotatef(turn, 0, 1, 0);
+                        tex("stone");
+                        if (!up) {
+                            color(0x20261c);
+                            limb(0, w * 2.2F, w * 1.7F, h * 0.55F, w, w * 0.9F, lean, 0);
+                            glPushMatrix();
+                            glTranslatef(lean, h * 0.55F, 0);
+                            limb(0, w, w * 0.9F, h * 0.45F, 0.1F, 0.1F, -lean * 1.7F, 1);
+                            glPopMatrix();
+                            return;
+                        }
+                        color(0x2c3426);
+                        limb(y, w * 0.2F, w * 0.2F, y + w * 0.7F, w * 1.5F, w * 1.2F, 0, 0);
+                        limb(y + w * 0.7F, w * 1.5F, w * 1.2F, y + w * 0.95F, w * 1.1F, w * 0.9F, 0, 0);
+                        color(0x040604); // the oil runs off them for ever
+                        tex("white");
+                        for (int k = 0; k < 3; k++) box(w * (k - 1) * 0.35F, base, -0.05F, w * (k - 1) * 0.35F + 0.07F + k * 0.03F, y + w * 0.5F, 0.05F);
+                        if (chain) {
+                            color(0x181c14);
+                            box(-0.06F, y + w * 0.9F, -0.06F, 0.06F, y + 40, 0.06F);
+                        }
+                    });
+                }
+                break;
             case "under":
                 for (float x = -36; x < s.w + 36; x += 8) for (float z = -36; z < s.d + 36; z += 8) {
                     if (x > -3 && x < s.w + 3 && z > -3 && z < s.d + 3) continue;
@@ -111,9 +161,10 @@ final class Sky {
         }
         // the road around the place: cars on it, people on its pavement
         if (style.equals("city") || style.equals("port") || style.equals("roof")) {
-            int cars = style.equals("roof") ? 9 : 5;
-            for (int i = 0; i < cars; i++) soul(true, i / (float) cars * loop(5) + r.nextFloat() * 9, (i % 2 == 0 ? 1 : -1) * (5 + r.nextFloat() * 4), i % 2 == 0 ? 6.4F : 3.6F, "");
-            if (!style.equals("roof")) for (int i = 0; i < 6; i++) soul(false, r.nextFloat() * loop(1), (i % 2 == 0 ? 1 : -1) * (0.9F + r.nextFloat() * 0.5F), 1, "civ" + (1 + i % 4));
+            int cars = style.equals("roof") ? 10 : 7;
+            String[] kinds = { "sedan", "taxi", "truck", "jeep", "sedan", "van", "taxi" };
+            for (int i = 0; i < cars; i++) soul(true, i / (float) cars * loop(5) + r.nextFloat() * 9, (i % 2 == 0 ? 1 : -1) * (5 + r.nextFloat() * 4), i % 2 == 0 ? 6.4F : 3.6F, kinds[(i + r.nextInt(3)) % 7]);
+            if (!style.equals("roof")) for (int i = 0; i < 9; i++) soul(false, r.nextFloat() * loop(1), (i % 2 == 0 ? 1 : -1) * (0.9F + r.nextFloat() * 0.5F), 1, "civ" + (1 + r.nextInt(16)));
         }
         if (style.equals("forest")) for (int i = 0; i < 3; i++) soul(false, r.nextFloat() * loop(7), 0.8F, 7, "deer");
         if (style.equals("under")) soul(true, 0, 17, 0, "train");
@@ -162,8 +213,17 @@ final class Sky {
     }
 
     /** The ground goes on where the map ends, and lies under the holes of the map itself. */
+    private static String s() {
+        return style;
+    }
+
     private static void ground() {
         float w = scene.w, d = scene.d, f = 72;
+        if (s().equals("nowhere") || scene.name.equals("bridge")) { // oil, or the river far below, to the very edge
+            int oil = s().equals("nowhere") ? 0x0c120a : 0x8090a0;
+            plane("water", oil, -f, -f, w + f, d + f, base);
+            return;
+        }
         String t = style.equals("forest") ? "grass" : style.equals("womb") ? "gut" : style.equals("under") ? "concrete" : "asphalt";
         int c = style.equals("under") ? 0x4a5048 : style.equals("forest") ? 0xb0b8b0 : 0xffffff;
         plane(t, c, -f, -f, w + f, 0, base);
@@ -293,10 +353,10 @@ final class Sky {
         float[] f = scene.fog;
         boolean open = !style.equals("under") && !style.equals("womb");
         tex("white");
-        glBegin(GL_QUADS);
+        if (vault == 0) glBegin(GL_QUADS);
         float[] el = { -90, -4, 3, 10, 22, 45, 90 };
         int[] col = { mix(f, 1, 0), mix(f, 1, 0), mix(f, 1.7F, 0.05F), mix(f, 1.35F, 0.03F), mix(f, 0.9F, 0.02F), mix(f, 0.6F, 0.01F), mix(f, 0.4F, 0) };
-        for (int k = 0; k < 6; k++) for (int i = 0; i < 24; i++) {
+        for (int k = 0; k < (vault == 0 ? 6 : 0); k++) for (int i = 0; i < 24; i++) {
             float[][] q = { at(i * 15, el[k], 100), at(i * 15 + 15, el[k], 100), at(i * 15 + 15, el[k + 1], 100), at(i * 15, el[k + 1], 100) };
             glNormal3f(0, 1, 0);
             for (int v = 0; v < 4; v++) {
@@ -305,16 +365,33 @@ final class Sky {
                 glVertex3f(q[v][0], q[v][1], q[v][2]);
             }
         }
-        glEnd();
+        if (vault == 0) glEnd();
         if (!open) return;
-        for (int i = 0; i < 170; i++) {
+        if (style.equals("nowhere")) { // no moon and no stars: a bog instead of the sky, and it turns
+            for (int i = 0; i < 70; i++) {
+                float a = r.nextFloat() * 360, e = 6 + r.nextFloat() * 70, w = 16 + r.nextFloat() * 30, k = 1.5F + r.nextFloat() * 1.6F;
+                glBegin(GL_QUADS);
+                color(i % 6 == 0 ? mix(f, 0.35F, 0) : mix(f, k, 0.01F));
+                for (float[] q : new float[][] { at(a, e, 95), at(a + w, e + 5, 95), at(a + w * 0.8F, e + 7.5F, 95), at(a + w * 0.15F, e + 3.4F, 95) }) {
+                    glTexCoord2f(0, 0);
+                    glVertex3f(q[0], q[1], q[2]);
+                }
+                glEnd();
+            }
+            spot(180, 34, 13, mix(f, 0.12F, 0), 18, 94); // a hole where something else would hang
+            spot(180, 34, 14.6F, mix(f, 3.4F, 0.03F), 18, 94.5F);
+            return;
+        }
+        for (int i = 0; i < (vault == 0 ? 170 : 0); i++) {
             float a = r.nextFloat() * 360, e = 8 + r.nextFloat() * 75, s = 0.1F + r.nextFloat() * 0.16F;
             spot(a, e, s, new int[] { 0xb8c4e0, 0x8088a0, 0xe0d0b0 }[r.nextInt(3)], 4, 98);
         }
-        spot(205, 24, 5.4F, 0xe8e4d0, 14, 97); // the moon and its seas
-        spot(203.8F, 25, 1.1F, 0xc4c0b0, 7, 96.5F);
-        spot(206.4F, 23, 0.8F, 0xc8c4b4, 7, 96.5F);
-        for (int i = 0; i < 26; i++) { // ragged clouds
+        if (vault == 0) {
+            spot(205, 24, 5.4F, 0xe8e4d0, 14, 97); // the moon and its seas
+            spot(203.8F, 25, 1.1F, 0xc4c0b0, 7, 96.5F);
+            spot(206.4F, 23, 0.8F, 0xc8c4b4, 7, 96.5F);
+        }
+        for (int i = 0; i < (vault == 0 ? 26 : 0); i++) { // ragged clouds
             float a = r.nextFloat() * 360, e = 9 + r.nextFloat() * 26, w = 9 + r.nextFloat() * 14;
             glBegin(GL_QUADS);
             color(mix(f, 1.25F, 0.03F + r.nextFloat() * 0.02F));
@@ -369,6 +446,15 @@ final class Sky {
         return new float[] { -off, d - off - (s - w) };
     }
 
+    /** Headlights of those who drive by. */
+    static void beams(double fx, double fz, double far) {
+        if (ground == 0) return;
+        for (Soul s : SOULS) if (s.car && s.near && Math.hypot(s.x - fx, s.z - fz) < far) {
+            boolean big = s.p.model.equals("truck") || s.p.model.equals("van");
+            Glow.headlights(s.x + Math.sin(s.turn) * (big ? 3 : 2.1), base + 0.75, s.z + Math.cos(s.turn) * (big ? 3 : 2.1), s.turn, big ? 0.8 : 0.61, 1);
+        }
+    }
+
     static void draw(double ex, double ey, double ez, double fx, double fz, double cx, double cz, float fogEnd) {
         if (ground == 0) return;
         float[] f = scene.fog;
@@ -377,6 +463,12 @@ final class Sky {
         glDepthMask(false);
         glPushMatrix();
         glTranslatef((float) ex, (float) ey, (float) ez);
+        if (vault != 0) {
+            uni("vault", 1);
+            tex("white");
+            glCallList(vault);
+            uni("vault", 0);
+        }
         glCallList(dome);
         glPopMatrix();
         glDepthMask(true);
@@ -399,6 +491,7 @@ final class Sky {
         uni("amb", am[0] * 1.3F + 0.1F, am[1] * 1.3F + 0.1F, am[2] * 1.3F + 0.1F);
         for (Soul s : SOULS) {
             float at = s.at + now * s.speed;
+            s.near = false;
             if (s.p.model.equals("train")) {
                 float x = at % 260 - 90;
                 for (int i = 0; i < 4; i++) {
@@ -422,9 +515,15 @@ final class Sky {
             glTranslatef(x, base, z);
             glRotatef((float) Math.toDegrees(Math.atan2((b[0] - a[0]) * dir, (b[1] - a[1]) * dir)), 0, 1, 0);
             if (s.car) {
-                Models.prop("car", 0, false);
+                s.near = true;
+                s.x = x;
+                s.z = z;
+                s.turn = (float) Math.atan2((b[0] - a[0]) * dir, (b[1] - a[1]) * dir);
+                int no = s.p.id % Street.KINDS;
+                Models.prop(s.p.model, no, false);
                 uni("emit", 1);
-                Models.prop("car", 0, true);
+                Models.prop(s.p.model, no, true);
+                Models.part("lit." + s.p.model, () -> Street.lit(s.p.model));
                 uni("emit", 0);
             } else {
                 s.p.moving = 0.75F;

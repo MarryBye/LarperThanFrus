@@ -1,0 +1,152 @@
+size 92 44
+spawn 7 22
+rain
+fog .05 .055 .09 12 30
+ambient .21 .22 .29
+moon .28 .32 .47
+exit exit_street car 87 22 90 | Машина котерии
+floor asphalt 0 14 92 30 0
+floor sidewalk 0 10 92 14 0.15
+floor sidewalk 0 30 92 34 0.15
+floor asphalt 34 0 41 10 0
+floor asphalt 56 34 63 44 0
+floor white 3 21.9 6 22.1 0.01
+floor white 9 21.9 12 22.1 0.01
+floor white 15 21.9 18 22.1 0.01
+floor white 21 21.9 24 22.1 0.01
+floor white 27 21.9 30 22.1 0.01
+floor white 33 21.9 36 22.1 0.01
+floor white 39 21.9 42 22.1 0.01
+floor white 45 21.9 48 22.1 0.01
+floor white 51 21.9 54 22.1 0.01
+floor white 57 21.9 60 22.1 0.01
+floor white 63 21.9 66 22.1 0.01
+floor white 69 21.9 72 22.1 0.01
+floor white 75 21.9 78 22.1 0.01
+floor white 81 21.9 84 22.1 0.01
+floor white 87 21.9 90 22.1 0.01
+box brick 0 6 14 10 7
+box concrete 14 6 24 10 9
+box brick 24 6 34 10 6
+box concrete 41 6 55 10 8
+box brick 55 6 70 10 7
+box concrete 70 6 82 10 6
+box brick 82 6 92 10 9
+box concrete 0 34 16 38 2.6
+box brick 16 34 30 38 2.8
+box concrete 30 34 44 38 2.6
+box brick 44 34 56 38 2.8
+box concrete 63 34 78 38 2.6
+box brick 78 34 92 38 2.8
+box brick 34 0 41 0.4 5
+box brick 56 43.6 63 44 2.6
+prop window 4 10.06 0 
+prop window 9 10.06 0 
+prop window 14 10.06 0 
+prop window 19 10.06 0 
+prop window 24 10.06 0 
+prop window 29 10.06 0 
+prop window 44 10.06 0 
+prop window 49 10.06 0 
+prop window 54 10.06 0 
+prop window 59 10.06 0 
+prop window 64 10.06 0 
+prop window 69 10.06 0 
+prop window 74 10.06 0 
+prop window 79 10.06 0 
+prop window 84 10.06 0 
+prop window 89 10.06 0 
+prop lamp 8 13.3 0 
+light 8 3.6 13.3 .85 .62 .34 7.5 1
+prop lamp 8 30.7 0 
+light 8 3.6 30.7 .85 .62 .34 7.5 1
+prop lamp 22 13.3 0 
+light 22 3.6 13.3 .85 .62 .34 7.5 0
+prop lamp 22 30.7 0 
+light 22 3.6 30.7 .85 .62 .34 7.5 0
+prop lamp 36 13.3 0 
+light 36 3.6 13.3 .85 .62 .34 7.5 1
+prop lamp 36 30.7 0 
+light 36 3.6 30.7 .85 .62 .34 7.5 1
+prop lamp 50 13.3 0 
+light 50 3.6 13.3 .85 .62 .34 7.5 0
+prop lamp 50 30.7 0 
+light 50 3.6 30.7 .85 .62 .34 7.5 0
+prop lamp 64 13.3 0 
+light 64 3.6 13.3 .85 .62 .34 7.5 1
+prop lamp 64 30.7 0 
+light 64 3.6 30.7 .85 .62 .34 7.5 1
+prop lamp 78 13.3 0 
+light 78 3.6 13.3 .85 .62 .34 7.5 0
+prop lamp 78 30.7 0 
+light 78 3.6 30.7 .85 .62 .34 7.5 0
+prop jeep 47 18.6 84 
+prop sedan 49 25.4 100 
+light 45.4 1.2 22 .9 .15 .12 7 1
+prop sedan 20 16 90 
+prop jeep 30 28 90 
+prop sedan 66 16 90 
+prop sedan 76 28 90 
+prop jeep 84 16 90 
+prop container 36 5 0 
+prop dumpster 60.5 40 90 
+prop phonebooth 26 11.4 0 
+prop kiosk 71 32 180 
+prop hydrant 52 13.2 0 
+prop bench 38.87 11.93 -3.68 
+prop trash 31.84 11.93 -6.84 
+prop plant 81.8 12.67 6.36 
+prop trash 46.41 31.53 0.35 
+prop bench 57.17 31.95 267.22 
+prop crate 85.43 32.37 90.19 
+prop barrel 18.84 31.82 270.27 
+prop trash 11.11 32.46 274.55 
+prop bench 81.04 31.72 182.33 
+prop crate 52.9 31.68 95 
+prop barrel 61.65 32.3 -7.22 
+prop trash 39.46 7.9 95.12 
+prop pallet 39.27 4.79 84.07 
+prop trash 59.51 35.47 1.4 
+prop crate 57.86 41.16 264.17 
+prop truck 85.4 28.45 91.57 
+prop van 50.13 15.35 271.78 
+prop taxi 31.41 15.25 91.05 
+prop jeep 13.41 15.25 271.28 
+prop tipped 41.8 29.22 44.15 
+prop trash 57.45 35.68 337.54 
+prop tipped 24.33 29.78 76.52 
+prop bin 34.35 11.47 30.25 
+prop grate 66.99 22.08 165.92 1.45
+prop litter 27.86 25.5 99 1.28
+prop litter 60.59 32.52 40.04 0.92
+prop litter 24.89 26.65 333.62 1.17
+prop litter 55.93 30.42 28.46 1.31
+prop litter 48.34 13.51 284.69 1.25
+prop litter 78.99 20.57 203.22 0.83
+prop litter 80.48 33.8 235.83 0.87
+prop litter 14.87 22.75 283.93 1.41
+prop litter 18.52 23.63 271.51 1.37
+prop mud 47.55 20.76 264.13 1.33
+prop mud 44.59 25.35 315.66 1.38
+prop mud 31.37 17.79 27.68 1.31
+prop mud 7.74 31.46 108.72 0.78
+prop mud 54.09 18.05 32.27 1.42
+prop mud 64.16 12.36 343.28 1.09
+prop tuft 65.34 30.29 217.07 1.41
+prop tuft 66.15 10.01 271.42 0.78
+prop tuft 40.53 4.59 342.79 0.92
+prop tuft 45.77 14.19 353.46 1.28
+prop tuft 67.55 30.03 258.51 0.89
+prop tuft 79.49 30.51 304.49 0.79
+prop tuft 76.51 13.47 175.37 0.9
+prop tuft 56.85 13.93 52.66 1.07
+prop tuft 64.55 13.6 306.05 0.84
+prop tuft 26.14 29.82 182.24 1.1
+prop tuft 36.33 29.68 227.64 1.03
+prop tuft 55.77 33.52 280.3 0.92
+prop puddle 89.01 14.17 256.9 1.42
+prop puddle 6.06 11.78 229.5 1.37
+prop puddle 1.02 17.94 52.35 0.9
+prop puddle 18.07 18.06 143.29 1.16
+prop puddle 36.74 22.41 65.25 1.27
+prop puddle 42.5 33.24 242.79 1.25

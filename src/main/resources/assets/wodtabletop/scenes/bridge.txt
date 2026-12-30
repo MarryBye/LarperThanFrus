@@ -1,0 +1,161 @@
+size 132 40
+spawn 6 20
+rain
+fog .05 .06 .1 13 31
+ambient .22 .23 .29
+moon .32 .36 .5
+exit exit_bridge car 126 20 90 | Заведённая машина
+deco water -20 -20 160 60 -7
+floor asphalt 0 6 132 34 0
+floor sidewalk 0 6 132 9 0.15
+floor sidewalk 0 31 132 34 0.15
+floor white 4 19.9 7 20.1 0.01
+floor white 10 19.9 13 20.1 0.01
+floor white 16 19.9 19 20.1 0.01
+floor white 22 19.9 25 20.1 0.01
+floor white 28 19.9 31 20.1 0.01
+floor white 34 19.9 37 20.1 0.01
+floor white 40 19.9 43 20.1 0.01
+floor white 46 19.9 49 20.1 0.01
+floor white 52 19.9 55 20.1 0.01
+floor white 58 19.9 61 20.1 0.01
+floor white 64 19.9 67 20.1 0.01
+floor white 70 19.9 73 20.1 0.01
+floor white 76 19.9 79 20.1 0.01
+floor white 82 19.9 85 20.1 0.01
+floor white 88 19.9 91 20.1 0.01
+floor white 94 19.9 97 20.1 0.01
+floor white 100 19.9 103 20.1 0.01
+floor white 106 19.9 109 20.1 0.01
+floor white 112 19.9 115 20.1 0.01
+floor white 118 19.9 121 20.1 0.01
+floor white 124 19.9 127 20.1 0.01
+wall metal 0 6 132 6 1.2 0
+box concrete 21 4 23 5.8 13
+box concrete 49 4 51 5.8 13
+box concrete 77 4 79 5.8 13
+box concrete 105 4 107 5.8 13
+wall metal 0 34 132 34 1.2 0
+box concrete 21 34.2 23 36 13
+box concrete 49 34.2 51 36 13
+box concrete 77 34.2 79 36 13
+box concrete 105 34.2 107 36 13
+prop lamp 9 8 0 
+light 9 3.6 8 .9 .6 .3 7 1
+prop lamp 9 32 0 
+light 9 3.6 32 .9 .6 .3 7 1
+prop lamp 23 8 0 
+light 23 3.6 8 .9 .6 .3 7 0
+prop lamp 23 32 0 
+light 23 3.6 32 .9 .6 .3 7 0
+prop lamp 37 8 0 
+light 37 3.6 8 .9 .6 .3 7 0
+prop lamp 37 32 0 
+light 37 3.6 32 .9 .6 .3 7 0
+prop lamp 51 8 0 
+light 51 3.6 8 .9 .6 .3 7 1
+prop lamp 51 32 0 
+light 51 3.6 32 .9 .6 .3 7 1
+prop lamp 65 8 0 
+light 65 3.6 8 .9 .6 .3 7 0
+prop lamp 65 32 0 
+light 65 3.6 32 .9 .6 .3 7 0
+prop lamp 79 8 0 
+light 79 3.6 8 .9 .6 .3 7 0
+prop lamp 79 32 0 
+light 79 3.6 32 .9 .6 .3 7 0
+prop lamp 93 8 0 
+light 93 3.6 8 .9 .6 .3 7 1
+prop lamp 93 32 0 
+light 93 3.6 32 .9 .6 .3 7 1
+prop lamp 107 8 0 
+light 107 3.6 8 .9 .6 .3 7 0
+prop lamp 107 32 0 
+light 107 3.6 32 .9 .6 .3 7 0
+prop lamp 121 8 0 
+light 121 3.6 8 .9 .6 .3 7 0
+prop lamp 121 32 0 
+light 121 3.6 32 .9 .6 .3 7 0
+prop jeep 18 14 80 
+prop taxi 21 26 100 
+prop sedan 30 22 60 
+prop sedan 37 12 95 
+prop sedan 41 28 20 
+prop jeep 55 15 110 
+prop sedan 60 25 75 
+prop jeep 72 13 90 
+prop jeep 76 27 40 
+prop sedan 90 21 85 
+prop sedan 97 12 120 
+prop sedan 100 28 90 
+prop container 48 21 0 
+prop container 68 20 12 
+prop container 84 12 90 
+prop container 86 29 90 
+prop container 110 14 4 
+prop pyre 34 18 0 
+light 34 1.6 18 1.5 .6 .2 7 1
+prop pyre 64 11 0 
+light 64 1.6 11 1.5 .6 .2 7 1
+prop pyre 93 27 0 
+light 93 1.6 27 1.5 .6 .2 7 1
+prop pyre 106 22 0 
+light 106 1.6 22 1.5 .6 .2 7 1
+prop crate 90.53 17.23 0.86 
+prop barrel 78.39 21.98 277.77 
+prop tires 103.85 15.36 92.9 
+prop fence 113.36 22.51 1.46 
+prop pallet 99.08 16.64 187.59 
+prop rubble 114.36 14.57 180.72 
+prop crate 35.66 25.56 271.61 
+prop barrel 108.12 25.57 265.44 
+prop tires 50.01 15.41 187.32 
+prop fence 123.75 27.03 180.24 
+prop pallet 43.07 11.96 276.05 
+prop rubble 118.15 22.94 277.79 
+prop crate 77.39 14.39 183.55 
+prop barrel 81.17 23.65 -3.53 
+prop tires 74.21 22.3 267.08 
+prop fence 95.43 18.83 270.03 
+foe front hunt 28 16 0 28 27
+foe front hunt 33 25 0 44 14
+foe middle hunt 57 20 0 66 28
+foe middle hunt 64 15 0 54 28
+foe middle hunt 70 29 0 80 18
+foe back hunt 88 17 0 96 24
+foe back hunt 95 18 0 86 24
+foe last boss 116 20 0 116 26
+prop tipped 17.23 21.99 315.78 
+prop trash 126.53 31.47 308.77 
+prop bin 41.29 7.19 207 
+prop grate 70.38 22.71 179.36 0.79
+prop litter 8.84 17.82 305.7 1.31
+prop litter 115.31 16.4 247.57 0.81
+prop litter 32.12 18.7 158.64 1.06
+prop litter 10.25 6.51 27.88 1.39
+prop litter 59.85 17.69 331.69 1.17
+prop litter 12.86 18.21 295.18 1.02
+prop litter 63.88 19.64 133.8 0.76
+prop litter 25.5 31.04 107.77 0.98
+prop litter 80.36 24.74 303.01 0.93
+prop mud 87.26 21.14 302.1 0.98
+prop mud 12.01 33.25 22.57 1.25
+prop mud 108.86 24.47 69.45 1.34
+prop mud 47.19 32.94 336.23 1.2
+prop mud 13.61 25.16 295.28 1.41
+prop tuft 68.21 31.3 213.69 0.94
+prop tuft 14.82 6.79 31.67 1.29
+prop tuft 56.52 8.74 188.02 1.01
+prop tuft 99.09 6.72 254.87 0.84
+prop tuft 122.63 33.44 193.79 1
+prop tuft 90.76 33.26 159.86 1.38
+prop tuft 127.23 8.54 311.64 1.18
+prop tuft 16.88 6.07 243.39 1.43
+prop tuft 18.79 33.88 123.7 1.13
+prop tuft 77.71 33.58 297.67 1.3
+prop tuft 40.63 33.6 227.34 1.2
+prop puddle 79 17.45 61.39 0.94
+prop puddle 44.35 17.21 115.8 0.81
+prop puddle 91.64 22.76 211.08 1.26
+prop puddle 85.15 17.28 277.36 1.11
+prop puddle 130.68 33.81 111.14 1.44

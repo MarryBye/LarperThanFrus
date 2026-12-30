@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), OUT = path.join(root, 'src/main/resources/assets/wodtabletop/scenes');
 const SOLID = {};
 for (const q of [...fs.readFileSync(path.join(root, 'src/main/java/com/larper/wod/game/Scene.java'), 'utf8').matchAll(/"([a-z]+ [.\d]+ [.\d]+ [.\d]+(?:,[a-z0-9]+ [.\d]+ [.\d]+ [.\d]+)*),?"/g)]) for (const s of q[1].split(',')) { const p = s.split(' '); SOLID[p[0]] = p.slice(1).map(Number); }
-const FLAT = { painting: [.6, .1, 0], puddle: [1.1, 1, 0], rug: [1.3, .9, 0], candles: [.4, .2, 0], plant: [.3, .3, 1], bush: [.6, .6, 0], graffiti: [.8, .1, 0], pipes: [1, .2, 0], barstool: [.2, .2, .7] };
+const FLAT = { painting: [.6, .1, 0], pane: [.6, .1, 0], panelit: [.6, .1, 0], litter: [.7, .6, 0], mud: [1, .8, 0], tuft: [.2, .2, 0], grate: [.5, .5, 0], puddle: [1.1, 1, 0], rug: [1.3, .9, 0], candles: [.4, .2, 0], plant: [.3, .3, 1], bush: [.6, .6, 0], graffiti: [.8, .1, 0], pipes: [1, .2, 0], barstool: [.2, .2, .7] };
 
 // kind of a room: floor, what stands along the walls, what stands in the middle, colour of the lamp, what a container is called
 const K = {
@@ -105,11 +105,47 @@ function yard(x0, z0, x1, z1, n, types, gap = 1.3) { const l = types.split(' ');
 const street = (z0, z1, step = 13, from = 0, to = W) => { for (let x = from + 5; x < to - 2; x += step) { if (free(x, z0, .3, .3, .5)) { put('lamp', x, z0, 0); lamp(x, 3.6, z0, '.8 .6 .35', 6.5, rnd() < .25 ? 1 : 0); } } };
 const foe = (g, type, x, z, px, pz) => out('foe', g, type, x, z, 0, px, pz), civs = (n, x0, z0, x1, z1) => out('civs', n, x0, z0, x1, z1);
 
+/** Seats round the tables and the desks: light enough for anybody to throw. A list of random numbers of its own keeps the rest of the place as it was. */
+function chairs() {
+  const own = seedOf(id0() + 'chairs'), was = rnd; rnd = own;
+  for (const l of [...L]) { const a = l.split(' |')[0].split(/\s+/), n = a.map(Number); if (a[0] !== 'prop' || !/^(table|desk|workbench)$/.test(a[1])) continue;
+    const [hw, hd] = dims(a[1], n[4] || 0), q = (n[4] || 0) * Math.PI / 180, sides = a[1] === 'table' ? [[1, 0, 90], [-1, 0, -90], [0, 1, 0], [0, -1, 180]] : [[Math.sin(q), Math.cos(q), (n[4] || 0)]];
+    let k = a[1] === 'table' ? 2 : 1; for (const [sx, sz, rot] of sides.sort(() => own() - .5)) { if (!k) break; const x = n[2] + sx * (hw + .42), z = n[3] + sz * (hd + .42); if (free(x, z, .24, .24, .05) && roomy(x, z)) { put('chair', x, z, rot + r(-14, 14)); k--; } } }
+  rnd = was;
+}
+/** No wall within reach of the seat, so that nobody is shut in by it. */
+const roomy = (x, z) => L.every(l => { if (!/^(wall|box) /.test(l)) return true; const n = l.split(/\s+/).map(Number), x0 = Math.min(n[2], n[4]), x1 = Math.max(n[2], n[4]), z0 = Math.min(n[3], n[5]), z1 = Math.max(n[3], n[5]); return x < x0 - .45 || x > x1 + .45 || z < z0 - .45 || z > z1 + .45; });
+const id0 = () => name;
+
+/** What makes a street a street: cars of all kinds, windows, rubbish nobody has taken away, puddles, mud, grass in the cracks. Random numbers of its own, so that the rest stays as it was. */
+function grit(own) {
+  if (/womb|hearth|elysium|crypt/.test(name)) return; const was = rnd; rnd = seedOf(name + 'grit');
+  const S = l => l.split(' |')[0].trim().split(/\s+/), floors = [], foes = [], walls = [];
+  L.forEach((l, i) => { const a = S(l), n = a.map(Number); if (/^(floor|ramp)$/.test(a[0])) floors.push({ tex: a[1], x0: n[2], z0: n[3], x1: n[4], z1: n[5], y: n[6] || 0, lot: i >= own && (n[4] - n[2]) * (n[5] - n[3]) > 150 }); if (a[0] === 'foe') { foes.push([n[3], n[4]]); if (a.length > 7) foes.push([n[6], n[7]]); } if (a[0] === 'spawn') foes.push([n[1], n[2]], [n[1], n[2]]); if (a[0] === 'wall') walls.push({ tex: a[1], x0: Math.min(n[2], n[4]), z0: Math.min(n[3], n[5]), x1: Math.max(n[2], n[4]), z1: Math.max(n[3], n[5]), h: n[6], y: n[7] || 0 }); });
+  const at = (x, z) => { let f; for (const q of floors) if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) f = q; return f; }, open = (x, z) => { const f = at(x, z); return f && (/asphalt|sidewalk|dirt|grass|gravel|planks/.test(f.tex) && !(f.tex === 'planks' && name !== 'pier' && name !== 'clinic') || f.tex === 'concrete' && f.lot) ? f : null; };
+  const clear = (x, z, d) => foes.every(f => Math.hypot(f[0] - x, f[1] - z) > d);
+  // the red car is the car of the party and of nobody else
+  L.forEach((l, i) => { if (/^prop car /.test(l)) L[i] = l.replace('prop car ', 'prop ' + (name === 'den' || /forest|refuge|aurora/.test(name) ? pick(['sedan', 'jeep', 'jeep']) : pick(['sedan', 'sedan', 'sedan', 'jeep', 'jeep', 'taxi'])) + ' '); });
+  // parked at the kerb
+  const need = { club: 'truck van taxi sedan jeep', station: 'taxi taxi truck van sedan jeep', opera: 'taxi truck sedan sedan jeep', flat: 'van truck sedan jeep taxi', morgue: 'van truck van sedan', street: 'truck van taxi jeep', court: 'sedan taxi jeep van', pavilion: 'truck truck van sedan', pier: 'truck van jeep', clinic: 'truck van', den: 'truck van', bridge: 'truck taxi van sedan truck', refuge: 'van', forest: 'jeep', aurora: 'truck jeep' }[name];
+  for (const type of (need || '').split(' ').filter(Boolean)) for (let i = 0; i < 260; i++) { const f = pick(floors); if (!/asphalt|dirt/.test(f.tex) && !f.lot || Math.min(f.x1 - f.x0, f.z1 - f.z0) < 6) continue; const ax = f.x1 - f.x0 > f.z1 - f.z0, rot = ax ? pick([90, 270]) : pick([0, 180]), [hw, hd] = dims(type, rot), side = rnd() < .5, x = ax ? r(f.x0 + hw + .5, f.x1 - hw - .5) : side ? f.x0 + hw + .35 : f.x1 - hw - .35, z = ax ? side ? f.z0 + hd + .35 : f.z1 - hd - .35 : r(f.z0 + hd + .5, f.z1 - hd - .5);
+    if (at(x, z) !== f || [[-1, -1], [1, -1], [-1, 1], [1, 1]].some(([a, b]) => at(x + a * hw, z + b * hd) !== f) || !free(x, z, hw, hd, i < 150 ? 1.2 : .8) || !clear(x, z, 4 + Math.max(hw, hd)) || !walls.every(w => x + hw < w.x0 - .9 || x - hw > w.x1 + .9 || z + hd < w.z0 - .9 || z - hd > w.z1 + .9)) continue; put(type, x, z, rot + r(-2, 2)); break; }
+  // windows to the street: some dark, behind some there is still somebody awake
+  let n = 0; for (const w of walls) { if (!/brick|concrete|stone|gothic|plaster/.test(w.tex) || w.h < 3 || w.y !== 0) continue; const ax = w.x1 - w.x0 > w.z1 - w.z0, len = ax ? w.x1 - w.x0 : w.z1 - w.z0; for (let p = 1.5; p < len - 1.1; p += r(2.7, 4.6)) { const x = ax ? w.x0 + p : w.x0, z = ax ? w.z0 : w.z0 + p, o = s => ax ? [x, z + s] : [x + s, z], a = open(...o(-.9)), b = open(...o(.9)); if (!a === !b || !at(...o(a ? .9 : -.9)) || (a || b).y !== 0) continue; const s = a ? -1 : 1, q = o(s * .17); if (L.some(l => /^(door|exit) /.test(l) && Math.hypot(+S(l)[3] - x, +S(l)[4] - z) < 1.9) || L.some(l => /^prop (sign_|pane)/.test(l) && Math.hypot(+S(l)[2] - x, +S(l)[3] - z) < 2.1) || n > 44) continue; n++; out('prop', rnd() < .5 ? 'panelit' : 'pane', q[0], q[1], ax ? s < 0 ? 180 : 0 : s < 0 ? -90 : 90, 1, 1.05); } }
+  // what lies about: solid things keep out of the way, flat ones do not mind
+  const area = floors.filter(f => open((f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2)).reduce((s, f) => s + (f.x1 - f.x0) * (f.z1 - f.z0), 0), wild = /forest|refuge/.test(name), flat = [];
+  const strew = (types, count, gap, ok, solid) => { const l = types.split(' '); for (let i = 0, k = 0; i < count * 40 && k < count; i++) { const type = l[k % l.length], x = r(1, W - 1), z = r(1, D - 1), f = open(x, z), [hw, hd] = dims(type, 0); if (!f || !ok(f, x, z) || flat.some(q => Math.hypot(q[0] - x, q[1] - z) < gap) || !free(x, z, solid ? hw : .1, solid ? hd : .1, solid ? .9 : .1) || solid && (!clear(x, z, 2.5) || !roomy(x, z))) continue; if (solid) put(type, x, z, r(0, 360)); else out('prop', type, x, z, r(0, 360), .75 + rnd() * .7); flat.push([x, z]); k++; } };
+  const edge = (f, x, z) => Math.min(x - f.x0, f.x1 - x, z - f.z0, f.z1 - z) < .55 || walls.some(w => x > w.x0 - .8 && x < w.x1 + .8 && z > w.z0 - .8 && z < w.z1 + .8), m = Math.min(3.6, area / 1000), hard = f => /asphalt|sidewalk|concrete|planks/.test(f.tex);
+  if (!wild) { strew('tipped trash tipped', Math.round(1.5 + m * 1.2), 6, hard, true); strew('bin', Math.round(m * 1.6), 9, f => f.tex === 'sidewalk', true); strew('grate', Math.round(m * 1.3), 9, f => f.tex === 'asphalt'); strew('litter', Math.round(3 + m * 7), 2, hard); }
+  strew('mud', Math.round(2 + m * (wild ? 6 : 4)), 3, f => f.tex !== 'planks'); strew('tuft', Math.round(4 + m * 9), 1, (f, x, z) => wild ? /dirt|grass/.test(f.tex) : f.tex !== 'planks' && edge(f, x, z)); if (!/metro|morgue/.test(name)) strew('puddle', Math.round(2 + m * 4), 3.4, f => f.tex !== 'planks' && f.tex !== 'grass');
+  rnd = was;
+}
+
 function scene(id, w, d, grow, base) {
   name = id; W = w; D = d; rnd = seedOf(id); nObj = 0; nDoor = 0; nGrp = 0; taken = []; rooms = [];
   L = (base || fs.readFileSync(path.join(__dirname, 'scenes', id + '.txt'), 'utf8')).replace(/\r/g, '').split('\n').filter(Boolean).map(l => l.startsWith('size ') ? `size ${w} ${d}` : l);
   for (const l of L) { const a = l.split(' |')[0].split(/\s+/), m = l.match(/^obj s_[a-z]+(\d+)/); if (m) nObj = Math.max(nObj, +m[1]); if (a[0] === 'prop') { const [p, q] = dims(a[1], +(a[4] || 0)); taken.push([+a[2], +a[3], p, q]); } if (/^(obj|npc|stash|exit|trap)$/.test(a[0])) { const [p, q] = dims(a[2], +(a[5] || 0)); taken.push([+a[3], +a[4], Math.max(p, .8), Math.max(q, .8)]); } if (a[0] === 'alt') taken.push([+a[2], +a[3], .8, .8]); if (a[0] === 'door') taken.push([+a[3], +a[4], 1.3, 1.3]); if (a[0] === 'spawn') taken.push([+a[1], +a[2], 2.5, 2.5]); if (a[0] === 'box') taken.push([(+a[2] + +a[4]) / 2, (+a[3] + +a[5]) / 2, Math.abs(a[4] - a[2]) / 2, Math.abs(a[5] - a[3]) / 2]); if (a[0] === 'wall') taken.push([(+a[2] + +a[4]) / 2, (+a[3] + +a[5]) / 2, Math.abs(a[4] - a[2]) / 2 + .2, Math.abs(a[5] - a[3]) / 2 + .2]); }
-  grow(); check(); fs.writeFileSync(path.join(OUT, id + '.txt'), L.join('\n') + '\n');
+  const own = L.length; grow(); chairs(); grit(own); check(); const to = path.join(OUT, id + '.txt'), text = L.join('\n') + '\n'; if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== text) fs.writeFileSync(to, text); // a running game may hold the file
 }
 /** The same grid as in Scene.java, all doors open: whatever is in the place has to be reached on foot. */
 function check() {

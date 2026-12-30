@@ -1,5 +1,5 @@
 // What every place has grown: see tools/scenes.js
-const { scene, block, hall, cut, yard, street, floor, wall, foe, civs, put, lamp, line, L } = require('./scenes.js');
+const { scene, block, hall, cut, yard, street, floor, wall, foe, civs, put, lamp, line, L, taken } = require('./scenes.js');
 
 scene('club', 74, 66, () => {
   floor('asphalt', 46, 28, 74, 40); floor('sidewalk', 46, 26, 74, 28); floor('sidewalk', 0, 40, 74, 43); floor('concrete', 46, 0, 74, 26); floor('concrete', 0, 43, 74, 66);
@@ -160,3 +160,98 @@ ambient .22 .24 .3
 moon .3 .36 .5
 exit exit_pier boat 104.5 32 0 | Катер
 `);
+
+scene('den', 88, 72, () => {
+  floor('asphalt', 0, 0, 88, 72); floor('concrete', 26, 8, 78, 46, .01);
+  wall('metal', 26, 8, 78, 8, 7, 0); wall('metal', 26, 46, 78, 46, 7, 0, [[40, 5], [66, 3]]); wall('metal', 26, 8, 26, 46, 7, 0, [[34, 3]]); wall('metal', 78, 8, 78, 46, 7, 0);
+  for (const x of [38, 52, 66]) for (const z of [18, 30, 40]) put('pillar', x, z, 0);
+  for (const [x, z] of [[33, 24], [45, 35], [59, 24], [72, 35]]) { put('car', x, z, 90 * ((x + z) % 2)); lamp(x, 4.5, z, '1 .7 .35', 9); }
+  put('counter', 33, 11, 0); put('counter', 35.2, 11, 0); put('fridge', 37.2, 9, 0); put('speaker', 29, 10, 20); put('dj', 31, 14, 90); put('piano', 28, 18, 90);
+  for (const s of [-1, 1]) { put('tires', 52 + s * 2.6, 11, 0); put('tires', 52 + s * 3.8, 12.4, 0); put('pyre', 52 + s * 6, 14, 0); lamp(52 + s * 6, 1.6, 14, '1.5 .6 .2', 7, 1); put('graffiti', 52 + s * 5, 8.25, 0); }
+  put('throne', 52, 9.6, 0); lamp(52, 4, 13, '1 .3 .2', 11); yard(28, 20, 76, 44, 12, 'workbench tires barrel couch crate generator tires table', 1.8);
+  block({ x0: 4, z0: 6, x1: 21, z1: 44, ax: 'z', wall: 'brick', cor: 'concrete', a: ['bunk>hunt', 'kitchen', 'armory!'], b: ['bar>hunt', 'garage', 'storage>hunt'], in: ['~b1', 'b2'], label: 'Клуб мотоциклистов', group: 'west' });
+  block({ x0: 48, z0: 54, x1: 84, z1: 69, wall: 'metal', inner: 'concrete', cor: 'concrete', a: ['workshop', 'garage>hunt', 'storage'], b: ['boiler', 'cell', 'bunk>hunt'], in: ['~a0', 'w'], label: 'Разборка', group: 'scrap' });
+  yard(4, 47, 45, 58, 12, 'bike bike car bike tires pyre bike dumpster', 1.9); yard(28, 48, 84, 52.5, 6, 'bike pallet bike trash bike barrel', 1.6); street(60.5, 60.5, 14, 4, 46);
+  foe('gate', 'hunt', 40, 50, 30, 52); foe('gate', 'hunt', 45, 49, 60, 50); foe('floor', 'hunt', 45, 26, 64, 36); foe('floor', 'hunt', 60, 34, 42, 24); foe('dais', 'hunt', 47, 17, 57, 17); foe('dais', 'boss', 52, 19, 52, 24);
+  line('npc baron baron 52 11.6 0 | Барон Рэйвен');
+}, `size 88 72
+spawn 7 66
+rain
+fog .07 .035 .025 13 30
+ambient .27 .21 .19
+moon .28 .22 .3
+exit exit_den car 4 69 90 | Машина котерии
+`);
+
+scene('bridge', 132, 40, () => {
+  line('deco water -20 -20 160 60 -7'); floor('asphalt', 0, 6, 132, 34); floor('sidewalk', 0, 6, 132, 9, .15); floor('sidewalk', 0, 31, 132, 34, .15); for (let x = 4; x < 130; x += 6) floor('white', x, 19.9, x + 3, 20.1, .015);
+  for (const z of [6, 34]) { wall('metal', 0, z, 132, z, 1.2, 0); for (const x of [22, 50, 78, 106]) { line('box concrete', x - 1, z === 6 ? 4 : 34.2, x + 1, z === 6 ? 5.8 : 36, 13); } }
+  for (let x = 9; x < 130; x += 14) for (const z of [8, 32]) { put('lamp', x, z, 0); lamp(x, 3.6, z, '.9 .6 .3', 7, x % 3 === 0 ? 1 : 0); }
+  for (const [x, z, a] of [[18, 14, 80], [21, 26, 100], [30, 22, 60], [37, 12, 95], [41, 28, 20], [55, 15, 110], [60, 25, 75], [72, 13, 90], [76, 27, 40], [90, 21, 85], [97, 12, 120], [100, 28, 90]]) put('car', x, z, a);
+  for (const [x, z, a] of [[48, 21, 0], [68, 20, 12], [84, 12, 90], [86, 29, 90], [110, 14, 4]]) put('container', x, z, a);
+  for (const [x, z] of [[34, 18], [64, 11], [93, 27], [106, 22]]) { put('pyre', x, z, 0); lamp(x, 1.6, z, '1.5 .6 .2', 7, 1); }
+  yard(14, 10, 126, 30, 16, 'crate barrel tires fence pallet rubble', 1.8);
+  foe('front', 'hunt', 28, 16, 28, 27); foe('front', 'hunt', 33, 25, 44, 14); foe('middle', 'hunt', 57, 20, 66, 28); foe('middle', 'hunt', 64, 15, 54, 28); foe('middle', 'hunt', 70, 29, 80, 18); foe('back', 'hunt', 88, 17, 96, 24); foe('back', 'hunt', 95, 18, 86, 24); foe('last', 'boss', 116, 20, 116, 26);
+}, `size 132 40
+spawn 6 20
+rain
+fog .05 .06 .1 13 31
+ambient .22 .23 .29
+moon .32 .36 .5
+exit exit_bridge car 126 20 90 | Заведённая машина
+`);
+
+// ---------------------------------------------------------------- where they are caught between two places: the same empty street every time
+scene('street', 92, 44, () => {
+  floor('asphalt', 0, 14, 92, 30); floor('sidewalk', 0, 10, 92, 14, .15); floor('sidewalk', 0, 30, 92, 34, .15); floor('asphalt', 34, 0, 41, 10); floor('asphalt', 56, 34, 63, 44); for (let x = 3; x < 90; x += 6) floor('white', x, 21.9, x + 3, 22.1, .015);
+  // dead fronts with nobody at the windows, an alley on either side
+  for (const [a, b, t, h] of [[0, 14, 'brick', 7], [14, 24, 'concrete', 9], [24, 34, 'brick', 6], [41, 55, 'concrete', 8], [55, 70, 'brick', 7], [70, 82, 'concrete', 6], [82, 92, 'brick', 9]]) line('box ' + t, a, 6, b, 10, h);
+  for (const [a, b, t, h] of [[0, 16, 'concrete', 2.6], [16, 30, 'brick', 2.8], [30, 44, 'concrete', 2.6], [44, 56, 'brick', 2.8], [63, 78, 'concrete', 2.6], [78, 92, 'brick', 2.8]]) line('box ' + t, a, 34, b, 38, h);
+  line('box brick', 34, 0, 41, .4, 5); line('box brick', 56, 43.6, 63, 44, 2.6);
+  for (let x = 4; x < 92; x += 5) if (x < 33 || x > 42) put('window', x, 10.06, 0);
+  for (let x = 8; x < 90; x += 14) for (const z of [13.3, 30.7]) { put('lamp', x, z, 0); lamp(x, 3.6, z, '.85 .62 .34', 7.5, x % 4 === 0 ? 1 : 0); }
+  put('car', 47, 18.6, 84); put('car', 49, 25.4, 100); lamp(45.4, 1.2, 22, '.9 .15 .12', 7, 1); // across the road
+  for (const [x, z, a] of [[20, 16, 90], [30, 28, 90], [66, 16, 90], [76, 28, 90], [84, 16, 90]]) put('car', x, z, a);
+  put('container', 36, 5, 0); put('dumpster', 60.5, 40, 90); put('phonebooth', 26, 11.4, 0); put('kiosk', 71, 32, 180); put('hydrant', 52, 13.2, 0);
+  yard(3, 11, 90, 13, 8, 'bench trash plant crate', 1.6); yard(3, 31, 90, 33, 8, 'trash bench crate barrel', 1.6); yard(35, 2, 40, 9, 2, 'trash pallet'); yard(57, 35, 62, 42, 2, 'trash crate');
+}, `size 92 44
+spawn 7 22
+rain
+fog .05 .055 .09 12 30
+ambient .21 .22 .29
+moon .28 .32 .47
+exit exit_street car 87 22 90 | Машина котерии
+`);
+
+// ---------------------------------------------------------------- nowhere on earth: the road to the one by the barrel
+scene('hearth', 68, 148, () => {
+  // round meadows of dead ground and the necks between them, joined into rows so that nothing lies upon anything
+  const blobs = [[34, 137, 9], [20, 114, 11], [44, 93, 12], [22, 70, 12], [34, 28, 24]], necks = [[34, 137, 20, 114, 4], [20, 114, 44, 93, 4], [44, 93, 22, 70, 4], [22, 70, 34, 46, 4.5]];
+  const inside = (x, z) => blobs.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || necks.some(([a, b, c, e, w]) => { const l = (c - a) ** 2 + (e - b) ** 2, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (e - b)) / l)); return Math.hypot(x - a - t * (c - a), z - b - t * (e - b)) < w; });
+  for (let z = 0; z < 148; z += 1) for (let x = 0, from = -1; x <= 68; x += 1) { const on = x < 68 && inside(x + .5, z + .5); if (on && from < 0) from = x; if (!on && from >= 0) { floor('mire', from, z, x, z + 1); from = -1; } }
+  const stake = (x, z, a, k = 1) => { taken().push([x, z, .5, .5]); line('prop stake', x, z, a, k); };
+  // the avenue: they stand on both sides and look at the road
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const t = i / 8, x = 34 - 14 * t, z = 131 - 13 * t; const px = x + s * 3.1, pz = z + s * 2.6; if (inside(px, pz)) stake(px, pz, s > 0 ? -60 : 120, .9 + (i % 3) * .12); }
+  for (const [cx, cz, r, n] of [[20, 114, 9.6, 13], [44, 93, 10.6, 12], [22, 70, 10.6, 12], [34, 28, 22.4, 22]]) for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rnd2(i, cx) * .3, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (necks.some(([p, q, c, e, w]) => { const l = (c - p) ** 2 + (e - q) ** 2, t = Math.max(0, Math.min(1, ((x - p) * (c - p) + (z - q) * (e - q)) / l)); return Math.hypot(x - p - t * (c - p), z - q - t * (e - q)) < w + .4; })) continue; stake(x, z, a * 57.3 + 180, .85 + rnd2(i, cz) * .5); }
+  // far out in the oil
+  for (let i = 0; i < 34; i++) { const x = rnd2(i, 5) * 68, z = rnd2(i, 9) * 146 + 1; if (!inside(x, z) && !inside(x + 1.5, z) && !inside(x - 1.5, z) && !inside(x, z + 1.5) && !inside(x, z - 1.5)) line(i % 3 ? 'prop stake' : 'prop spire', x, z, rnd2(i, 3) * 360, .9 + rnd2(i, 4) * .9, -.5); }
+  yard(12, 106, 28, 122, 6, 'pyre barrel rubble slick', 2.2); yard(35, 85, 53, 101, 11, 'pyre barrel slick chair rubble barrel slick', 2); yard(13, 62, 31, 78, 9, 'cyst slick rubble cyst', 2.2);
+  for (const [x, z] of [[24, 108], [14, 116], [38, 88], [50, 97], [47, 86], [18, 64], [28, 74], [30, 60], [25, 54]]) line('prop slick', x, z, rnd2(x, z) * 360, 1.4 + rnd2(z, x));
+  for (const [x, z, q] of [[27, 125.5, 32], [32, 103.5, 48], [33, 81.5, -44], [28, 57, 24]]) line('prop ribs', x, z, q, 1.25);
+  lamp(34, 3, 137, '.35 .8 .3', 12); lamp(20, 3, 114, '.4 .9 .35', 11); lamp(44, 3, 93, '.5 .9 .3', 11, 1); lamp(22, 3, 70, '.9 .25 .2', 12, 1); lamp(28, 3, 55, '.4 .8 .3', 9);
+  // his own place: a hollow ring of oil, and what has been left about it
+  taken().push([34, 30, 8.6, 8.6]); line('prop oilring', 34, 30, 0); line('npc barrelman watcher 34 17 0 | Бочкогрей'); line('prop watcher 34 17 0'); taken().push([34, 17.6, 2.4, 2.4]);
+  lamp(34, 2, 18.4, '2 .8 .22', 10, 1); lamp(34, 3.5, 31, '.3 .8 .3', 13);
+  for (let i = 0; i < 15; i++) { const a = rnd2(i, 21) * 6.283, r = 11 + rnd2(i, 22) * 9, x = 34 + Math.sin(a) * r, z = 28 + Math.cos(a) * r; if (Math.hypot(x - 34, z - 17) > 5 && free2(x, z)) { taken().push([x, z, .7, .7]); line('prop', i % 4 === 3 ? 'fallen' : 'chair', x, z, rnd2(i, 23) * 360); } }
+  yard(14, 9, 54, 48, 12, 'pyre barrel pyre barrel barrel', 2.6); for (let i = 0; i < 13; i++) { const a = rnd2(i, 31) * 6.283, r = 8 + rnd2(i, 32) * 13; line('prop slick', 34 + Math.sin(a) * r, 28 + Math.cos(a) * r, i * 47, 1 + rnd2(i, 33) * 1.6); }
+  for (const [x, z] of [[24, 22], [45, 24], [26, 39], [43, 38]]) if (free2(x, z)) stake(x, z, Math.atan2(34 - x, 17 - z) * 57.3, 1.25);
+  foe('stakes', 'staker', 17, 111, 24, 117); foe('stakes', 'staker', 23, 116, 15, 112); foe('field', 'tar', 44, 90, 49, 96); foe('field', 'tar', 40, 96, 45, 88); foe('field', 'staker', 48, 92, 40, 90); foe('weaver', 'weaver', 22, 68, 22, 72); foe('weaver', 'tar', 18, 73, 27, 67);
+  line('zone hearth_stakes 14 118 34 130'); line('zone hearth_field 33 82 56 101'); line('zone hearth_weaver 12 72 38 84'); line('zone hearth_ring 24 44 44 52');
+}, `size 68 148
+spawn 34 138
+fog .036 .1 .034 15 42
+ambient .27 .35 .2
+moon .22 .4 .14
+`);
+function rnd2(a, b) { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }
+function free2(x, z) { return taken().every(t => Math.abs(t[0] - x) >= t[2] + .6 || Math.abs(t[1] - z) >= t[3] + .6); }

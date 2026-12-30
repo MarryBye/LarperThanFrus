@@ -12,6 +12,8 @@ import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.larper.wod.game.Story;
+
 /** Pictures of skills, actions and things. Every one is a line: colour, width of the line (0 = filled), path on a grid of 24. */
 final class Icons {
 
@@ -42,6 +44,7 @@ final class Icons {
             "eyes=w0 M1 7 Q7 1 13 7 Q7 13 1 7;r0 O7 7 2.4;w0 M10 17 Q16 11 23 17 Q16 23 10 17;r0 O16.5 17 2.4",
             "bat=t0 M19 1 Q23 1 23 5 L9 18 L6 15;t2 M8 16 L3 21;k2.6 M2 20 L4 22",
             "katana=s0 M22 0 Q22 9 9 17 L7 15 Q18 7 22 0;g2.4 M5 13 L11 19;r3 M7 17 L2 22",
+            "toss=n0 M13 9 L21 12 L18 21 L10 18;s1.2 M13 9 L18 21;w1.7 M1 20 Q2 8 11 4;g1.6 M8 1 L12 4 L8 8", "fireaxe=r2.4 M17 4 L4 23;s0 M12 4 L17 1 L20 9 L15 9;s0 M20 0 Q26 6 21 13 L18 8 L17 3;s1.6 M12 5 L7 3",
             "axe=t2.6 M17 4 L4 22;r0 M12 4 L17 1 L20 9 L15 9;s0 M20 0 Q25 6 21 12 L18 8 L17 3",
             "cane=k2.4 M10 5 L15 23;s0 O9 3.6 3;g2 M9.6 7.4 L12 6.8",
             "smg=s0 M1 7 L17 7 L17 5 L20 5 L20 8 L23 8 L23 10 L15 10 L15 13 L13 13 L13 20 L10 20 L10 13 L8 13 L6 19 L3 19 L5 12 L1 12",
@@ -247,6 +250,12 @@ final class Icons {
         return o;
     }
 
+    /** The picture of a move: its own or the one the story names for it. */
+    static String move(String id) {
+        com.google.gson.JsonObject v = Story.obj("moves", id);
+        return v != null && v.has("ic") ? Story.str(v, "ic") : id;
+    }
+
     static void draw(String id, float x, float y, float s, float light) {
         if (!has(id)) return;
         glBindTexture(GL_TEXTURE_2D, texture(id));
@@ -263,5 +272,5 @@ final class Icons {
         glEnd();
     }
 
-    static final String[] DISC = { "celerity", "auspex", "shape", "dominate" }, SKILL = { "crush", "madness", "stone", "terror" }, STAT = { "str", "dex", "cha", "wit" };
+    static final String[] STAT = { "str", "dex", "cha", "wit" };
 }

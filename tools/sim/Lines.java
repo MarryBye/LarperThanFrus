@@ -35,11 +35,11 @@ public class Lines {
             for (Actor e : new ArrayList<>(s.actors)) if (e.hero == null) {
                 int c = Fight.shade(s, h.actor, e); seen.add(c);
                 if (c == 3) { // every way to hurt him from here
-                    int hp = e.hp, skip = e.skip, act = s.fight.state().get("act").getAsInt(); h.items.add("molotov");
+                    int hp = e.hp, skip = e.skip, act = s.fight.state(h).get("act").getAsInt(); h.items.add("molotov");
                     s.act(u, Session.o("a", "attack", "to", e.id)); s.act(u, Session.o("a", "do", "id", "#" + e.id, "act", "attack")); s.act(u, Session.o("a", "item", "item", "molotov", "to", e.id));
-                    boolean same = e.hp == hp && s.fight.state().get("act").getAsInt() == act && h.items.remove("molotov");
+                    boolean same = e.hp == hp && s.fight.state(h).get("act").getAsInt() == act && h.items.remove("molotov");
                     out.append(" wall ").append(same ? "refused" : "SHOT"); if (!same) bad++;
-                    for (int clan = 0; clan < 4; clan++) for (int i = 0; i < 2; i++) { if (clan == 0 || clan == 2 || clan == 1 && i == 0 || clan == 3 && i == 1) continue; h.clan = clan; h.hunger = 0; s.act(u, Session.o("a", "skill", "i", i, "to", e.id)); if (e.skip != skip || e.mad || e.hp != hp || s.fight.state().get("act").getAsInt() != act) { bad++; out.append(" SPELL " + clan + i); } }
+                    for (int clan = 0; clan < 4; clan++) for (int i = 0; i < 2; i++) { if (clan == 0 || clan == 2 || clan == 1 && i == 0 || clan == 3 && i == 1) continue; h.clan = clan; h.hunger = 0; s.act(u, Session.o("a", "skill", "i", i, "to", e.id)); if (e.skip != skip || e.mad || e.hp != hp || s.fight.state(h).get("act").getAsInt() != act) { bad++; out.append(" SPELL " + clan + i); } }
                     h.clan = 0; continue;
                 }
                 int say = s.fight.chance(h.actor, e, c), hit = 0, n = 4000;

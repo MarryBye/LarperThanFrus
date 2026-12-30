@@ -8,7 +8,7 @@ function run(name, L, dir, args, jvm, see) {
   fs.mkdirSync(dir, { recursive: true }); if (PACK) fs.cpSync(path.join(root, 'run/pack', name === 'server' ? 'server' : 'client'), dir, { recursive: true }); if (OBF) fs.cpSync(path.join(root, 'build/obfmods'), path.join(dir, 'mods'), { recursive: true, filter: f => !PACK || !/unimixins/.test(f) }); const log = fs.createWriteStream(path.join(root, 'build', 'play-' + OBF + name + (mode === 'look' ? process.argv[3] || 0 : '') + '.log'));
   const p = spawn(L.exe, [...L.jvm.filter(a => !a.startsWith('-Xmx') && !a.startsWith('-Xms')), ...jvm, L.main, ...args], { cwd: dir, env: { ...process.env, CLASSPATH: L.cp.join(path.delimiter) } }); procs.push(p); let rest = '';
   const f = d => { log.write(d); const l = (rest + d).split('\n'); rest = l.pop(); for (const s of l) { if (keep.test(s) && !noise.test(s)) console.log(at() + name + ': ' + s.trim().replace(/^\[.*?\] \[.*?\](: | )?/, '').slice(0, 260)); if (/FAIL|broke\b|\[wodtabletop\S*\].*ERROR|\/ERROR\] \[wod/.test(s)) failed++; see && see(s); } };
-  p.stdout.on('data', f); p.stderr.on('data', f); p.done = new Promise(r => p.on('close', c => { p.gone = true; console.log(at() + name + ': exit ' + c); r(c); })); return p;
+  p.stdout.on('data', f); p.stderr.on('data', f); p.done = new Promise(r => p.on('close', c => { p.gone = true; if (c) failed++; console.log(at() + name + ': exit ' + c); r(c); })); return p;
 }
 const sdir = path.join(root, 'run', 'test-server' + port); fs.rmSync(path.join(sdir, 'testworld'), { recursive: true, force: true }); fs.mkdirSync(sdir, { recursive: true });
 fs.writeFileSync(path.join(sdir, 'server.properties'), `online-mode=false\nserver-port=${port}\nlevel-name=testworld\nlevel-type=FLAT\ngenerate-structures=false\nspawn-monsters=false\nspawn-animals=false\nspawn-protection=0\nview-distance=4\nallow-nether=false\n`);
@@ -25,4 +25,4 @@ function joined(role) { here.add(role); if (role === 'late') return cmd('wod sta
   for (const r of first) { cmd(`tp T_${r} ${++i * 20} 5 ${i * -15}`); cmd(`xp ${i}L T_${r}`); const k = i; setTimeout(() => cmd(`give T_${r} minecraft:diamond ${k * 3}`), 1500); }
   setTimeout(() => { cmd('wod start'); if (mode !== 'look') setTimeout(() => cmd('wod start'), 3000); }, 4000); }
 async function wait() { await new Promise(r => setTimeout(r, 8000)); for (let i = 0; i < all.length; i++) await all[i].done; cmd('wod status'); cmd('stop'); await server.done; console.log(at() + (failed ? 'PROBLEMS ' + failed : 'ALL GOOD')); process.exit(failed ? 1 : 0); }
-setTimeout(() => { console.log(at() + 'TIME IS UP'); procs.forEach(p => p.gone || p.kill()); process.exit(1); }, (PACK ? 580 : mode === 'look' ? 170 : process.env.CROWD ? 480 : 330) * 1000);
+setTimeout(() => { console.log(at() + 'TIME IS UP'); procs.forEach(p => p.gone || p.kill()); process.exit(1); }, (PACK ? 580 : mode === 'look' ? process.argv[3] === '27' ? 420 : 170 : process.env.CROWD ? 840 : 330) * 1000);

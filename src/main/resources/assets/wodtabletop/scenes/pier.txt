@@ -83,7 +83,7 @@ prop generator 46.61 5.45 -90
 prop workbench 46.66 7.73 -90 
 prop tires 46.66 9.28 -90 
 prop locker 46.81 10.71 -90 
-prop car 41.32 7.45 90 
+prop jeep 41.32 7.45 90 
 light 42 2.7 8.35 .7 .7 .6 8.53 0
 obj s_pier2 crate 37.44 6.55 90 | Ящик с инструментом
 prop desk 48.77 4.62 0 
@@ -397,14 +397,14 @@ prop container 91.19 19.85 276.28
 prop container 93.47 7.68 184.16 
 prop pallet 87.61 13.75 179.06 
 prop container 77.09 10.18 -6.69 
-prop car 12.19 5.67 263.4 
+prop jeep 12.19 5.67 263.4 
 prop trash 4.13 44.36 84.46 
-prop car 4.31 28.04 180.51 
+prop taxi 4.31 28.04 180.51 
 prop dumpster 9.37 40.25 1.78 
 prop lamp 8.03 18.15 -4.01 
 light 8.03 3.6 18.15 .8 .6 .35 6.5 0
 prop kiosk 18.92 19.73 91.12 
-prop car 18.37 33 265.4 
+prop sedan 18.37 33 265.4 
 prop lamp 65 30.5 0 
 light 65 3.6 30.5 .8 .6 .35 6.5 0
 prop lamp 79 30.5 0 
@@ -417,3 +417,136 @@ foe dock hunt 86 27 0 68 10
 foe dock boss 97 26 0 97 36
 civs 3 4 4 20 50
 prop boat 104.5 20 0
+prop chair 38.19 5.54 -5.13 
+prop chair 38.32 11.16 191.64 
+prop chair 45.79 7.73 -87.52 
+prop chair 48.77 5.44 -0.09 
+prop chair 48.85 11.26 187.74 
+prop chair 48.77 9.86 100.17 
+prop chair 51.22 6.72 170.09 
+prop chair 51.22 8.76 -0.24 
+prop chair 40.49 22.16 193.32 
+prop chair 41.58 19.96 0.89 
+prop chair 41.58 17.92 168.06 
+prop chair 33.7 40.64 84.97 
+prop chair 31.66 40.64 -88.39 
+prop chair 28.15 39.45 -82.46 
+prop chair 29.17 40.47 12.28 
+prop chair 27.78 54.56 192.97 
+prop chair 27.44 50.97 88.98 
+prop chair 35.23 54.82 -84.69 
+prop chair 56.03 48.84 -6.92 
+prop chair 54.38 54.46 190.39 
+prop chair 56.46 51.96 -101.94 
+prop chair 67.64 31.54 12.31 
+prop chair 75.15 31.54 8.43 
+prop chair 76.7 37.16 177.89 
+prop chair 67.54 35.04 92.78 
+prop chair 71.26 32.91 93.5 
+prop chair 87.5 48.56 167.34 
+prop chair 92.08 48.56 184.27 
+prop chair 92.56 44.43 -82.97 
+prop chair 88.13 47.7 7.33 
+prop chair 89.15 46.68 81.25 
+prop truck 58.07 1.55 270.87 
+prop van 1.35 18.21 -1.02 
+prop jeep 57.59 58.75 90.83 
+prop pane 36.5 37.5 -90 1 1.05
+prop panelit 36.5 40.79 -90 1 1.05
+prop pane 27.5 44.53 180 1 1.05
+prop panelit 34.43 44.53 180 1 1.05
+prop panelit 40.95 35.83 180 1 1.05
+prop panelit 43.74 35.83 180 1 1.05
+prop panelit 47.77 35.83 180 1 1.05
+prop pane 54.92 35.83 180 1 1.05
+prop panelit 27.5 56.17 0 1 1.05
+prop pane 31.66 56.17 0 1 1.05
+prop pane 35.55 56.17 0 1 1.05
+prop pane 39.4 56.17 0 1 1.05
+prop pane 43.29 56.17 0 1 1.05
+prop panelit 46.14 56.17 0 1 1.05
+prop panelit 49.21 56.17 0 1 1.05
+prop panelit 52.47 56.17 0 1 1.05
+prop pane 56.35 56.17 0 1 1.05
+prop panelit 25.83 49.12 -90 1 1.05
+prop panelit 25.83 52.6 -90 1 1.05
+prop pane 58.17 37.5 90 1 1.05
+prop pane 58.17 41.4 90 1 1.05
+prop pane 58.17 48.25 90 1 1.05
+prop pane 58.17 52 90 1 1.05
+prop tipped 94.76 57.7 60.99 
+prop trash 100.15 45.09 21.95 
+prop tipped 20.8 27.39 264.74 
+prop tipped 14.87 46.99 222.64 
+prop trash 16.73 41.09 195.72 
+prop tipped 24.13 7.17 79.83 
+prop grate 11.24 14.12 148.45 0.98
+prop grate 9.86 24.13 332.09 0.97
+prop grate 21.34 53.65 310.7 1.26
+prop grate 5.56 35.31 137.42 1.29
+prop litter 1.68 42.36 246.51 1.13
+prop litter 84.92 50.27 348.3 1.31
+prop litter 6.57 12.82 49.75 0.97
+prop litter 66.07 26.65 13.9 1.23
+prop litter 106.69 16.41 271.83 1.34
+prop litter 55.45 3.96 340.82 1.23
+prop litter 103.78 21.71 169.12 0.91
+prop litter 90.7 52.58 322.77 1.29
+prop litter 89.75 50.49 208.47 0.83
+prop litter 64.29 37.92 327 1.31
+prop litter 7.28 10.51 291.4 0.9
+prop litter 84.83 9.43 76.92 0.93
+prop litter 40.58 25.81 237.45 0.91
+prop litter 11.27 46.21 274.5 0.9
+prop litter 24.38 9.59 261.62 1.11
+prop litter 89.85 26.93 1.5 0.81
+prop litter 75.47 57.03 324.14 1.18
+prop litter 66.05 3.26 85.37 1.41
+prop litter 4.72 8.36 246.9 1.21
+prop litter 5.93 27.53 242.15 1.08
+prop litter 25.22 20.07 272.77 1.39
+prop litter 68.91 14.84 21.97 1.11
+prop litter 79.85 25.42 320.14 1.13
+prop litter 59.07 51.15 18.65 1.27
+prop litter 22.95 27.62 33.89 1.26
+prop litter 21.49 41.49 335.11 1.3
+prop litter 64.31 12.05 320.57 1.06
+prop litter 44.76 28.73 8.09 0.78
+prop mud 14.96 5.65 161.29 1.4
+prop mud 21.33 2.7 167.95 1.26
+prop mud 17.04 13.17 352.97 1.1
+prop mud 18.41 3.42 253.87 0.94
+prop mud 6.74 16.05 159.6 1.23
+prop mud 9.72 34.25 243.69 1.23
+prop mud 5.51 51.21 14.82 1.23
+prop mud 9.05 19.27 312.43 0.88
+prop mud 13.08 11.74 28.19 1.44
+prop mud 3.99 39.52 292.23 0.95
+prop mud 12.07 32.02 137.15 1.42
+prop mud 1.4 48.71 251 1.28
+prop mud 12.67 36.03 293.94 0.88
+prop mud 4.97 21.45 334.18 1.26
+prop mud 18.89 56.8 15.42 1.31
+prop mud 20.86 45.62 221.45 1.36
+prop tuft 21.74 54.81 210.8 1.27
+prop tuft 21.72 21.73 17.7 1.28
+prop tuft 21.96 6.63 59.35 1.37
+prop tuft 21.76 39.73 163.32 1.31
+prop tuft 21.99 52.72 31.41 1.16
+prop tuft 21.73 12.75 218 1.44
+prop puddle 1.09 32.06 246.85 1.32
+prop puddle 9.58 1.55 325.36 0.83
+prop puddle 16.55 17.82 16.09 1.29
+prop puddle 4.56 56.79 345.54 0.98
+prop puddle 9.68 42.07 328.32 0.84
+prop puddle 14.07 24.89 44.19 1.25
+prop puddle 13.83 57.22 144.54 1.07
+prop puddle 14.33 1.19 225.55 0.95
+prop puddle 1.3 21.45 257.78 0.76
+prop puddle 16.05 36.52 199.18 1.29
+prop puddle 1.38 26.11 122.76 1.33
+prop puddle 5.61 2.24 31.48 1.13
+prop puddle 5.26 43.9 326.91 1.42
+prop puddle 8.74 38.61 184.63 1.16
+prop puddle 2.1 14.15 1.77 1.37
+prop puddle 21.03 17.13 70.96 1.03

@@ -1,0 +1,514 @@
+size 88 72
+spawn 7 66
+rain
+fog .07 .035 .025 13 30
+ambient .27 .21 .19
+moon .28 .22 .3
+exit exit_den car 4 69 90 | Машина котерии
+floor asphalt 0 0 88 72 0
+floor concrete 26 8 78 46 0.01
+wall metal 26 8 78 8 7 0
+wall metal 26 46 37.5 46 7 0
+wall metal 42.5 46 64.5 46 7 0
+wall metal 67.5 46 78 46 7 0
+wall metal 26 8 26 32.5 7 0
+wall metal 26 35.5 26 46 7 0
+wall metal 78 8 78 46 7 0
+prop pillar 38 18 0 
+prop pillar 38 30 0 
+prop pillar 38 40 0 
+prop pillar 52 18 0 
+prop pillar 52 30 0 
+prop pillar 52 40 0 
+prop pillar 66 18 0 
+prop pillar 66 30 0 
+prop pillar 66 40 0 
+prop jeep 33 24 90 
+light 33 4.5 24 1 .7 .35 9 0
+prop jeep 45 35 0 
+light 45 4.5 35 1 .7 .35 9 0
+prop jeep 59 24 90 
+light 59 4.5 24 1 .7 .35 9 0
+prop jeep 72 35 90 
+light 72 4.5 35 1 .7 .35 9 0
+prop counter 33 11 0 
+prop counter 35.2 11 0 
+prop fridge 37.2 9 0 
+prop speaker 29 10 20 
+prop dj 31 14 90 
+prop piano 28 18 90 
+prop tires 49.4 11 0 
+prop tires 48.2 12.4 0 
+prop pyre 46 14 0 
+light 46 1.6 14 1.5 .6 .2 7 1
+prop graffiti 47 8.25 0 
+prop tires 54.6 11 0 
+prop tires 55.8 12.4 0 
+prop pyre 58 14 0 
+light 58 1.6 14 1.5 .6 .2 7 1
+prop graffiti 57 8.25 0 
+prop throne 52 9.6 0 
+light 52 4 13 1 .3 .2 11 0
+prop workbench 38.1 22.44 176.92 
+prop tires 56.18 34.66 172.45 
+prop barrel 73.5 23.53 179.95 
+prop couch 49.58 36.36 95.55 
+prop crate 64.85 33.06 -5.58 
+prop generator 64.09 21.17 97.04 
+prop tires 41.75 31.37 178.32 
+prop table 73.75 38.75 -1.57 
+prop workbench 67.91 24.55 274.3 
+prop tires 41.42 24.25 185.13 
+prop barrel 31.02 38.36 266.28 
+prop couch 54.09 23.56 86.38 
+floor concrete 11.2 6 13.8 44 0
+door d_den1 metal 21 37.67 z | Клуб мотоциклистов
+floor concrete 4 6 11.2 18.67 0
+door d_den2 wood 11.2 10.68 z | Казарма
+floor tile 4 18.67 11.2 31.33 0
+door d_den3 wood 11.2 26.58 z | Кухня
+wall plaster 4 18.67 11.2 18.67 3.2 0
+floor metal 4 31.33 11.2 44 0
+door d_den4 metal 11.2 38.08 z | Оружейная
+wall plaster 4 31.33 11.2 31.33 3.2 0
+floor planks 13.8 6 21 18.67 0
+floor concrete 13.8 18.67 21 31.33 0
+door d_den5 wood 13.8 24.33 z | Гараж
+wall plaster 13.8 18.67 16.6 18.67 3.2 0
+wall plaster 18.2 18.67 21 18.67 3.2 0
+floor concrete 13.8 31.33 21 44 0
+wall plaster 13.8 31.33 21 31.33 3.2 0
+wall plaster 11.2 6 11.2 9.93 3.2 0
+wall plaster 11.2 11.43 11.2 25.83 3.2 0
+wall plaster 11.2 27.33 11.2 37.33 3.2 0
+wall plaster 11.2 38.83 11.2 44 3.2 0
+wall plaster 13.8 6 13.8 12.75 3.2 0
+wall plaster 13.8 14.75 13.8 23.58 3.2 0
+wall plaster 13.8 25.08 13.8 37.7 3.2 0
+wall plaster 13.8 39.7 13.8 44 3.2 0
+wall brick 4 6 4 44 3.4 0
+wall brick 21 6 21 24 3.4 0
+wall brick 21 26 21 36.92 3.4 0
+wall brick 21 38.42 21 44 3.4 0
+wall brick 4 6 21 6 3.4 0
+wall brick 4 44 21 44 3.4 0
+light 12.5 2.6 10 .7 .65 .5 5.5 0
+light 12.5 2.6 18 .7 .65 .5 5.5 0
+light 12.5 2.6 26 .7 .65 .5 5.5 0
+light 12.5 2.6 34 .7 .65 .5 5.5 0
+light 12.5 2.6 42 .7 .65 .5 5.5 0
+prop bed 5.2 7.22 0 
+prop locker 6.68 6.52 0 
+prop bed 7.96 7.22 0 
+prop locker 9.5 6.52 0 
+prop bed 5.37 17.45 180 
+prop locker 6.54 18.15 180 
+prop bed 7.63 17.45 180 
+prop locker 8.92 18.15 180 
+prop locker 4.52 8.64 90 
+prop bed 5.22 10.37 90 
+prop locker 4.52 11.5 90 
+prop table 4.82 12.74 90 
+prop bed 5.22 14.5 90 
+prop locker 4.52 15.51 90 
+prop table 10.38 7.47 -90 
+prop bed 9.98 8.98 -90 
+prop locker 10.68 13.14 -90 
+prop table 10.38 14.78 -90 
+light 7.6 2.7 12.33 .6 .6 .5 9 0
+obj s_den1 crate 10.3 17.9 180 | Сундук у койки
+foe west hunt 7.6 12.33 0 12.5 10.68
+prop stove 5.18 19.29 0 
+prop sink 7.46 19.19 0 
+prop counter 9.3 19.29 0 
+prop shelf 5.82 30.86 180 
+prop stove 7.63 30.71 180 
+prop stove 8.95 30.71 180 
+prop counter 4.62 21.63 90 
+prop shelf 4.47 24.07 90 
+prop stove 4.62 26.12 90 
+prop stove 4.62 27.38 90 
+prop fridge 4.62 28.72 90 
+prop sink 4.52 29.82 90 
+prop shelf 10.73 23.11 -90 
+prop stove 10.58 25.18 -90 
+prop fridge 10.58 28.29 -90 
+prop sink 10.68 29.58 -90 
+prop counter 7.92 22.03 90 
+light 7.6 2.7 25 .8 .8 .7 9 1
+obj s_den2 fridge 10.38 30.71 180 | Морозильник
+prop locker 5.07 31.85 0 
+prop shelf 6.6 31.8 0 
+prop crate 8.59 32.1 0 
+prop locker 10.07 31.85 0 
+prop locker 5.07 43.48 180 
+prop shelf 6.59 43.53 180 
+prop locker 10.05 43.48 180 
+prop shelf 4.47 34.09 90 
+prop crate 4.77 36.15 90 
+prop locker 4.52 37.51 90 
+prop locker 4.52 41.31 90 
+prop locker 10.68 34.08 -90 
+prop shelf 10.73 40.02 -90 
+prop crate 10.43 42.02 -90 
+prop crate 7.79 36.83 90 
+light 7.6 2.7 37.67 .7 .7 .8 9 0
+obj s_den3 crate 10.43 35.33 -90 | Оружейный ящик
+prop counter 15.41 6.62 0 
+prop speaker 17.65 6.62 0 
+prop vending 15 18.05 180 
+prop couch 14.47 9.17 90 
+prop vending 14.42 10.85 90 
+prop speaker 20.38 7.08 -90 
+prop vending 20.38 10.91 -90 
+prop tv 20.48 12.47 -90 
+prop couch 20.33 14.82 -90 
+prop counter 20.38 17.2 -90 
+prop table 17.98 15 0 
+prop table 17.52 10.13 90 
+prop barstool 16.71 16.15 0 
+light 17.4 2.7 12.33 .9 .3 .4 9 0
+obj s_den4 fridge 20.38 9.38 -90 | Холодильник за стойкой
+foe west hunt 17.4 12.33 0 12.5 13.75
+prop barrel 20.13 19.24 0 
+prop shelf 15.41 30.86 180 
+prop generator 17.65 30.61 180 
+prop locker 14.32 20.93 90 
+prop barrel 14.37 21.79 90 
+prop barrel 20.43 20.78 -90 
+prop shelf 20.53 22.44 -90 
+prop tires 20.33 27.86 -90 
+prop locker 20.48 29.11 -90 
+prop barrel 20.43 30.17 -90 
+prop jeep 17.36 26.68 0 
+light 17.4 2.7 25 .7 .7 .6 9 1
+obj s_den5 crate 14.57 26.99 90 | Ящик с инструментом
+prop crate 14.96 32.1 0 
+prop shelf 16.77 31.8 0 
+prop barrel 18.45 31.9 0 
+prop pallet 19.86 32.15 0 
+prop locker 16.16 43.48 180 
+prop trash 17.38 43.33 180 
+prop crate 18.83 43.23 180 
+prop pallet 14.62 34.09 90 
+prop shelf 14.27 42.66 90 
+prop pallet 20.18 33.96 -90 
+prop crate 20.23 35.88 -90 
+prop crate 20.23 40.18 -90 
+prop shelf 20.53 42.16 -90 
+prop crate 17.34 34.42 90 
+prop pallet 17.27 40.16 0 
+light 17.4 2.7 37.67 .6 .6 .5 9 1
+obj s_den6 crate 14.57 40.93 90 | Нераспечатанный ящик
+foe west hunt 17.4 37.67 0 12.5 38.7
+floor concrete 48 60.2 84 62.8 0
+door d_den6 metal 48 61.5 z | Разборка
+floor concrete 48 54 60 60.2 0
+door d_den7 wood 53.52 60.2 x | Мастерская
+floor concrete 60 54 72 60.2 0
+door d_den8 wood 67.28 60.2 x | Гараж
+wall concrete 60 54 60 60.2 3.2 0
+floor concrete 72 54 84 60.2 0
+wall concrete 72 54 72 60.2 3.2 0
+floor metal 48 62.8 60 69 0
+door d_den9 wood 56.24 62.8 x | Котельная
+floor concrete 60 62.8 72 69 0
+door d_den10 wood 63.94 62.8 x | Камера
+wall concrete 60 62.8 60 69 3.2 0
+floor concrete 72 62.8 84 69 0
+door d_den11 wood 78.12 62.8 x | Казарма
+wall concrete 72 62.8 72 69 3.2 0
+wall concrete 48 60.2 52.77 60.2 3.2 0
+wall concrete 54.27 60.2 66.53 60.2 3.2 0
+wall concrete 68.03 60.2 74.69 60.2 3.2 0
+wall concrete 76.69 60.2 84 60.2 3.2 0
+wall concrete 48 62.8 55.49 62.8 3.2 0
+wall concrete 56.99 62.8 63.19 62.8 3.2 0
+wall concrete 64.69 62.8 77.37 62.8 3.2 0
+wall concrete 78.87 62.8 84 62.8 3.2 0
+wall metal 48 54 53 54 3.4 0
+wall metal 55 54 84 54 3.4 0
+wall metal 48 69 84 69 3.4 0
+wall metal 48 54 48 60.75 3.4 0
+wall metal 48 62.25 48 69 3.4 0
+wall metal 84 54 84 69 3.4 0
+light 52 2.6 61.5 .7 .65 .5 5.5 0
+light 60 2.6 61.5 .7 .65 .5 5.5 1
+light 68 2.6 61.5 .7 .65 .5 5.5 0
+light 76 2.6 61.5 .7 .65 .5 5.5 1
+prop workbench 49.69 54.67 0 
+prop locker 48.94 59.68 180 
+prop workbench 50.9 59.53 180 
+prop generator 56.6 59.48 180 
+prop workbench 58.73 59.53 180 
+prop workbench 48.67 56.55 90 
+prop barrel 59.43 55.2 -90 
+prop generator 59.28 56.58 -90 
+prop workbench 54.04 57.12 0 
+light 54 2.7 57.1 .9 .6 .3 8.37 0
+obj s_den7 crate 56.82 54.77 0 | Верстак с двойным дном
+prop workbench 61.7 54.67 0 
+prop tires 63.7 54.67 0 
+prop locker 64.67 54.52 0 
+prop barrel 66.15 54.57 0 
+prop shelf 67.88 54.47 0 
+prop generator 70.05 54.72 0 
+prop tires 61.09 59.53 180 
+prop locker 62.62 59.68 180 
+prop barrel 63.77 59.63 180 
+prop locker 60.52 56.32 90 
+prop barrel 60.57 57.43 90 
+prop workbench 71.33 57.37 -90 
+prop tires 71.33 59.04 -90 
+light 66 2.7 57.1 .7 .7 .6 8.37 0
+obj s_den8 crate 69.3 59.43 180 | Ящик с инструментом
+foe scrap hunt 66 57.1 0 67.28 61.5
+prop crate 73.23 54.77 0 
+prop shelf 75.05 54.47 0 
+prop barrel 76.64 54.57 0 
+prop pallet 78.21 54.82 0 
+prop crate 79.99 54.77 0 
+prop locker 81.78 54.52 0 
+prop trash 82.84 54.67 0 
+prop crate 73.19 59.43 180 
+prop pallet 78.47 59.38 180 
+prop crate 80.16 59.43 180 
+prop locker 81.23 59.68 180 
+prop trash 82.98 59.53 180 
+prop shelf 72.47 57.6 90 
+prop crate 83.23 57.67 -90 
+light 78 2.7 57.1 .6 .6 .5 8.37 0
+obj s_den9 crate 83.23 56.03 -90 | Нераспечатанный ящик
+prop pipes 51.22 63.22 0 
+prop barrel 53.44 63.37 0 
+prop boiler 49.16 68.18 180 
+prop pipes 51.12 68.58 180 
+prop barrel 52.81 68.43 180 
+prop pipes 56.67 68.58 180 
+prop boiler 58.46 68.18 180 
+prop boiler 48.82 64.12 90 
+prop pipes 48.42 66.48 90 
+prop pipes 59.58 66.36 -90 
+light 54 2.7 65.9 1 .4 .15 8.37 0
+prop bed 61.21 64.02 0 
+prop toilet 62.35 63.37 0 
+prop bed 67.39 64.02 0 
+prop cage 70.34 63.62 0 
+prop bed 61.08 67.78 180 
+prop toilet 62.71 68.43 180 
+prop cage 64 68.18 180 
+prop graffiti 65.88 68.68 180 
+prop bed 67.62 67.78 180 
+prop cage 70.31 68.18 180 
+prop graffiti 60.32 64.46 90 
+prop bed 61.22 66.04 90 
+prop graffiti 71.68 64.46 -90 
+prop bed 70.78 65.93 -90 
+prop toilet 71.43 67.6 -90 
+light 66 2.7 65.9 .4 .5 .5 8.37 0
+prop bed 73.37 64.02 0 
+prop locker 74.97 63.32 0 
+prop bed 76.64 64.02 0 
+prop table 79.82 63.62 0 
+prop locker 83.19 63.32 0 
+prop bed 73.4 67.78 180 
+prop locker 74.74 68.48 180 
+prop bed 78.04 67.78 180 
+prop locker 79.14 68.48 180 
+prop bed 80.57 67.78 180 
+prop locker 81.67 68.48 180 
+prop table 82.94 68.18 180 
+prop locker 72.52 65.62 90 
+prop bed 82.78 65.41 -90 
+light 78 2.7 65.9 .6 .6 .5 8.37 1
+obj s_den10 crate 81.64 63.57 0 | Сундук у койки
+foe scrap hunt 78 65.9 0 78.12 61.5
+prop bike 5.45 55.43 92.73 
+prop bike 40.56 53.48 269.61 
+prop jeep 30.02 56.65 265.25 
+prop bike 36.49 50.51 84.91 
+prop tires 15.76 51.77 269.22 
+prop pyre 36.07 55.72 97.08 
+light 36.07 1.5 55.72 1.5 .6 .2 6 1
+prop bike 31.11 52.48 93.67 
+prop dumpster 23.34 53.5 172.37 
+prop bike 17.18 47.81 6.1 
+prop bike 5.88 50.26 -4.89 
+prop sedan 15.79 56.15 82.79 
+prop bike 27.18 52.59 177.57 
+prop bike 73.31 51.94 -7.78 
+prop pallet 47.78 51.47 0.48 
+prop bike 62.05 49.27 95.6 
+prop trash 59.61 51.79 -0.14 
+prop bike 72.14 48.52 181.03 
+prop barrel 79.54 48.92 276.4 
+prop lamp 9 60.5 0 
+light 9 3.6 60.5 .8 .6 .35 6.5 1
+prop lamp 23 60.5 0 
+light 23 3.6 60.5 .8 .6 .35 6.5 0
+prop lamp 37 60.5 0 
+light 37 3.6 60.5 .8 .6 .35 6.5 0
+foe gate hunt 40 50 0 30 52
+foe gate hunt 45 49 0 60 50
+foe floor hunt 45 26 0 64 36
+foe floor hunt 60 34 0 42 24
+foe dais hunt 47 17 0 57 17
+foe dais boss 52 19 0 52 24
+npc baron baron 52 11.6 0 | Барон Рэйвен
+prop chair 38.17 21.52 172.1 
+prop chair 72.71 38.75 -91.89 
+prop chair 74.79 38.75 96.52 
+prop chair 66.98 24.65 277.1 
+prop chair 5.84 12.74 87.57 
+prop chair 9.36 7.47 -99.95 
+prop chair 9.36 14.78 -89.07 
+prop chair 10.38 15.8 0.76 
+prop chair 19 15 83.64 
+prop chair 16.96 15 -82.98 
+prop chair 17.52 11.15 13.78 
+prop chair 18.54 10.13 97.7 
+prop chair 49.69 55.54 3.01 
+prop chair 50.9 58.66 172.65 
+prop chair 58.73 58.66 185.43 
+prop chair 49.54 56.55 78.54 
+prop chair 54.04 57.99 5.58 
+prop chair 61.7 55.54 10.38 
+prop chair 70.46 57.37 -90.15 
+prop chair 79.82 64.64 13.75 
+prop chair 82.94 67.16 182.42 
+prop truck 83.22 1.55 89.07 
+prop van 25.71 70.65 270.39 
+prop panelit 3.83 7.5 -90 1 1.05
+prop pane 3.83 11.38 -90 1 1.05
+prop panelit 3.83 14.68 -90 1 1.05
+prop pane 3.83 19.03 -90 1 1.05
+prop panelit 3.83 21.78 -90 1 1.05
+prop panelit 3.83 25.72 -90 1 1.05
+prop pane 3.83 29.38 -90 1 1.05
+prop pane 3.83 33.86 -90 1 1.05
+prop panelit 3.83 38.32 -90 1 1.05
+prop panelit 3.83 42.56 -90 1 1.05
+prop pane 21.17 7.5 90 1 1.05
+prop pane 21.17 11.67 90 1 1.05
+prop pane 21.17 16.1 90 1 1.05
+prop panelit 21.17 19.84 90 1 1.05
+prop panelit 21.17 27.5 90 1 1.05
+prop pane 21.17 31.57 90 1 1.05
+prop pane 21.17 34.29 90 1 1.05
+prop panelit 21.17 39.92 90 1 1.05
+prop pane 21.17 42.86 90 1 1.05
+prop panelit 5.5 5.83 180 1 1.05
+prop panelit 9.45 5.83 180 1 1.05
+prop panelit 13.45 5.83 180 1 1.05
+prop panelit 17.99 5.83 180 1 1.05
+prop pane 5.5 44.17 0 1 1.05
+prop panelit 10.03 44.17 0 1 1.05
+prop panelit 14.04 44.17 0 1 1.05
+prop panelit 18.58 44.17 0 1 1.05
+prop tipped 59.24 9.5 319.52 
+prop trash 40.15 17.99 62.98 
+prop tipped 38.33 2.98 27.8 
+prop tipped 49.89 33.52 203.78 
+prop trash 69.47 6 303.52 
+prop tipped 43.1 29.44 183.99 
+prop grate 82.94 53.53 159.33 1.07
+prop grate 24.46 43.9 262.46 0.95
+prop grate 15.39 44.53 196.1 1.36
+prop grate 13.79 59.05 41.66 1.3
+prop grate 83.02 18.59 61.05 1.34
+prop litter 42.05 70.59 98.56 1.08
+prop litter 73.65 43.67 154.54 1.11
+prop litter 54.28 36.41 235.05 1.33
+prop litter 82.65 14 268.89 1.17
+prop litter 39.35 68.16 111 1.14
+prop litter 60.27 70.46 113.66 0.93
+prop litter 3.85 50.15 332.55 1.2
+prop litter 46.21 21.12 183.41 0.96
+prop litter 3.82 64.91 165.07 1.39
+prop litter 65.08 47.39 146.49 0.96
+prop litter 27.79 33.48 209.3 0.93
+prop litter 48.2 29.15 183.4 1.06
+prop litter 60.42 4.83 313.55 0.91
+prop litter 52.97 15.7 173.61 0.87
+prop litter 30.68 37.44 301.56 1.43
+prop litter 48.83 70.1 179.65 0.91
+prop litter 64.5 6.8 228.45 1
+prop litter 65.07 14.42 187.62 1.17
+prop litter 50.73 5.59 61.28 1.26
+prop litter 32.75 15.05 197.65 1.36
+prop litter 15.64 50.76 330.22 0.78
+prop litter 62.54 13.14 59.42 1.15
+prop litter 75.47 19.98 99.35 1
+prop litter 70.94 32.04 121.73 1.23
+prop litter 29.26 42.54 31.45 1.21
+prop litter 52.22 35.73 124.27 1.45
+prop litter 67.45 13.19 298.39 1.29
+prop litter 85.48 43.21 113.86 0.79
+prop mud 38.1 46.61 270.71 0.92
+prop mud 58.66 36.24 142.72 0.91
+prop mud 77.86 53.64 27.6 1.39
+prop mud 69.31 23.3 328.32 1.11
+prop mud 26.04 53.21 165.62 1.07
+prop mud 39.02 56.58 290.56 1.31
+prop mud 54.49 51.98 241.6 1.31
+prop mud 1.43 47.91 181.26 0.98
+prop mud 41.74 23.27 152.31 1.05
+prop mud 22.57 3.73 319 1.42
+prop mud 29.55 49.98 163.88 1.06
+prop mud 56.52 31.09 268.74 0.97
+prop mud 47.92 3.96 235.96 1.4
+prop mud 23.52 61.98 89.05 0.9
+prop mud 1.48 61.13 129.84 1.15
+prop mud 36.38 54.08 225.51 0.84
+prop tuft 78.1 14.06 173.31 1.29
+prop tuft 21.29 31.53 114.48 1.14
+prop tuft 21.48 16.63 227.67 1.2
+prop tuft 26.57 24.25 155.2 0.9
+prop tuft 26.34 33.42 349.29 0.87
+prop tuft 3.55 34.28 320.44 1.41
+prop tuft 3.23 38.74 105.15 1.2
+prop tuft 25.25 17.28 172.45 1.29
+prop tuft 29.85 8.16 341.8 1.08
+prop tuft 71.39 53.22 142 1.44
+prop tuft 10.56 44.37 259.33 1.15
+prop tuft 67.71 53.66 100.51 1.44
+prop tuft 25.74 8.5 138.7 1.32
+prop tuft 47.6 58.18 169.02 0.86
+prop tuft 37.88 45.58 337.38 1.21
+prop tuft 50.3 7.47 176.49 1.32
+prop tuft 82.2 69.57 30.8 1.14
+prop tuft 77.47 12.88 83.68 1.24
+prop tuft 26.6 16.67 7.83 1.45
+prop tuft 78.13 45.6 256.97 0.8
+prop tuft 78.46 17.19 282.5 0.95
+prop tuft 52.12 45.53 245.93 1.06
+prop tuft 65.64 8.67 39.2 1.11
+prop tuft 76.39 69.17 195.77 1.43
+prop tuft 49.25 45.57 136.48 1.26
+prop tuft 78.78 32.63 272.94 0.91
+prop tuft 78.1 43.5 32.8 0.98
+prop tuft 32.72 8.29 85.7 1.42
+prop tuft 78.35 11.93 283.54 1.25
+prop tuft 68.05 46.07 293.95 1.3
+prop tuft 78.56 39.2 99.72 1.45
+prop tuft 33.9 45.88 164.76 1.35
+prop tuft 47.62 54.96 312.47 1.02
+prop tuft 26.16 44.47 302.45 1.11
+prop tuft 77.36 24.87 110.91 0.9
+prop tuft 3.52 24.09 202.1 1.13
+prop puddle 26.1 39.04 354.59 1.32
+prop puddle 28.92 26.99 223.12 1.21
+prop puddle 38.65 50.12 69.75 0.86
+prop puddle 31.42 68.44 47.47 0.77
+prop puddle 60.11 32.21 192.5 1.42
+prop puddle 36.42 7.57 202.37 0.94
+prop puddle 35.54 41.37 214.87 1.01
+prop puddle 21.09 56.43 220.03 0.96
+prop puddle 84.3 57.32 177.56 0.99
+prop puddle 82.73 39.8 315.67 0.8
+prop puddle 22.92 70.34 358.29 1.2
+prop puddle 73.41 29.58 306.34 0.9
+prop puddle 46.51 15.22 26.48 1.39
+prop puddle 64.65 30.34 187.69 1.24
+prop puddle 19.44 69.65 318.76 0.82
+prop puddle 80.31 6.71 317.23 1.24

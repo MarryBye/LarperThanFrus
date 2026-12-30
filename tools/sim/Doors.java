@@ -29,7 +29,7 @@ public class Doors {
             s.fight = null; s.actors.removeIf(e -> e != h.actor && e != f);
             for (Actor e : s.actors) e.path.clear();
             h.node = null;
-            h.actor.x = q[0][0]; h.actor.z = q[0][1]; f.x = q[1][0]; f.z = q[1][1]; f.gun = false; f.magic = ""; f.max = f.hp = 90; h.actor.max = h.actor.hp = 90;
+            h.actor.x = q[0][0]; h.actor.z = q[0][1]; f.x = q[1][0]; f.z = q[1][1]; f.gun = false; f.sheet = new Sheet(); f.sheet.actor = f; f.max = f.hp = 90; h.actor.max = h.actor.hp = 90;
             s.hostile(f);
             List<float[]> w = s.scene.path(f.x, f.z, h.actor.x, h.actor.z);
             if (!w.isEmpty() && h.actor.dist(w.get(w.size() - 1)[0], w.get(w.size() - 1)[1]) < 1.3) continue; // there is a way round

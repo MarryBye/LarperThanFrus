@@ -317,3 +317,23 @@ light 66 5 34 .5 .55 .8 9 0
 light 62 5 56 .6 .5 .7 9 0
 foe terrace patron 60 50 0 74 60
 foe terrace patron 70 54 0 54 40
+prop chair 55.66 7.44 13.72 
+prop chair 61.23 8.78 -94.61 
+prop chair 61.23 12.94 -90.7 
+prop chair 56.4 10.74 -79.92 
+prop chair 57.42 9.72 168.18 
+prop chair 59.55 19.35 176.53 
+prop chair 59.55 21.39 -11.24 
+prop chair 66.68 19.37 178.03 
+prop chair 66.68 21.41 13.98 
+prop chair 73.05 23.56 167.96 
+prop chair 32.11 45.54 -0.93 
+prop chair 40.16 45.54 -12.47 
+prop chair 41.46 50.66 192.98 
+prop chair 32.04 48.19 95.42 
+prop chair 35.11 49.03 9.7 
+prop chair 30.7 62.18 -79.67 
+prop chair 32.74 62.18 86.21 
+prop chair 27.84 60.69 101.01 
+prop chair 26.82 61.71 -11.34 
+prop chair 33.16 59.78 -94.2 

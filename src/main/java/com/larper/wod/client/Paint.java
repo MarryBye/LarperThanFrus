@@ -1,9 +1,12 @@
 package com.larper.wod.client;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
-/** Textures are painted by code, 64 x 64 and few colours, the way an old console would have them. */
+/** Textures are painted by code, 64 x 64 and 24 colours, the way an old console would have them; the relief and the roughness for the light of today are read from the same picture. */
 final class Paint {
 
     private static final int N = 64;
@@ -30,8 +33,171 @@ final class Paint {
         return o;
     }
 
+    /** Colours in a picture. */
+    private static final int SHADES = 24;
+
     static BufferedImage make(String name) {
         if (name.startsWith("face:")) return face(name.substring(5));
+        if (name.startsWith("pane:")) return pane(name.substring(5));
+        BufferedImage im = plain(name);
+        return name.equals("white") ? im : age(name, im);
+    }
+
+    private static float[] light(BufferedImage im) {
+        int w = im.getWidth(), h = im.getHeight();
+        float[] l = new float[w * h];
+        for (int i = 0; i < l.length; i++) {
+            int p = im.getRGB(i % w, i / w);
+            l[i] = ((p >> 16 & 255) * 0.3F + (p >> 8 & 255) * 0.59F + (p & 255) * 0.11F) / 255;
+        }
+        return l;
+    }
+
+    private static boolean drawn(String name) {
+        return "city glass anarch suit helipad".contains(name);
+    }
+
+    /** What an artist of that time did by hand: light and dirt painted into the picture, then everything pressed into few colours with a grid of dots between them. */
+    private static BufferedImage age(String name, BufferedImage im) {
+        Random r = new Random(name.hashCode() * 7L);
+        float[] l = light(im), dirt = noise(r, 4), spots = noise(r, 11);
+        float[][] c = new float[N * N][];
+        boolean wall = "brick ruin stone gothic concrete plaster tilewall metal".contains(name), worn = !drawn(name);
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            int i = y * N + x, p = im.getRGB(x, y);
+            float k = 1;
+            if (worn) {
+                float up = l[(y + N - 1) % N * N + (x + N - 1) % N], down = l[(y + 1) % N * N + (x + 1) % N];
+                k += Math.max(-0.22F, Math.min(0.22F, (down - up) * 0.55F));
+                k *= 0.8F + 0.42F * dirt[i];
+                if (spots[i] > 0.74F) k *= 0.8F;
+                if (wall && dirt[(x * 5 % N)] > 0.56F) k *= 1 - 0.2F * spots[(y / 9) * N + x]; // water has run down here
+            }
+            c[i] = new float[] { (p >> 16 & 255) * k, (p >> 8 & 255) * k * (worn ? 0.99F : 1), (p & 255) * k };
+        }
+        List<List<float[]>> box = new ArrayList<>();
+        box.add(new ArrayList<>(Arrays.asList(c)));
+        while (box.size() < SHADES) { // the box with the longest side is cut in the middle
+            int best = -1, axis = 0;
+            float wide = 2;
+            for (int b = 0; b < box.size(); b++) for (int a = 0; a < 3; a++) {
+                float lo = 999, hi = -1;
+                for (float[] q : box.get(b)) {
+                    lo = Math.min(lo, q[a]);
+                    hi = Math.max(hi, q[a]);
+                }
+                if (hi - lo > wide) {
+                    wide = hi - lo;
+                    best = b;
+                    axis = a;
+                }
+            }
+            if (best < 0) break;
+            int a = axis;
+            List<float[]> b = box.get(best);
+            b.sort((p, q) -> Float.compare(p[a], q[a]));
+            int half = b.size() / 2;
+            box.add(new ArrayList<>(b.subList(half, b.size())));
+            box.set(best, new ArrayList<>(b.subList(0, half)));
+        }
+        List<float[]> few = new ArrayList<>();
+        for (List<float[]> b : box) {
+            float[] m = new float[3];
+            for (float[] q : b) for (int a = 0; a < 3; a++) m[a] += q[a] / b.size();
+            few.add(m);
+        }
+        int[] grid = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+        BufferedImage o = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < c.length; i++) {
+            float d = (grid[i / N % 4 * 4 + i % N % 4] / 15F - 0.5F) * 9, near = 1e9F;
+            float[] to = few.get(0);
+            for (float[] q : few) {
+                float a = q[0] - c[i][0] - d, b = q[1] - c[i][1] - d, e = q[2] - c[i][2] - d, s = a * a * 0.6F + b * b + e * e * 0.4F;
+                if (s < near) {
+                    near = s;
+                    to = q;
+                }
+            }
+            o.setRGB(i % N, i / N, 0xFF000000 | Math.max(0, Math.min(255, Math.round(to[0]))) << 16 | Math.max(0, Math.min(255, Math.round(to[1]))) << 8 | Math.max(0, Math.min(255, Math.round(to[2]))));
+        }
+        return o;
+    }
+
+    /** Depth of the relief, the roughness, and what it is made of: 0 anything, 0.5 skin, 1 metal. */
+    private static float[] stuff(String name) {
+        if (name.startsWith("face:")) return new float[] { 0.5F, 0.52F, 0.5F };
+        if (name.startsWith("pane:")) return new float[] { 0.2F, 0.16F, 0 };
+        switch (name) {
+            case "skin":
+                return new float[] { 0.35F, 0.52F, 0.5F };
+            case "flesh":
+            case "gut":
+                return new float[] { 1.5F, 0.3F, 0.5F };
+            case "metal":
+                return new float[] { 1.1F, 0.42F, 1 };
+            case "club":
+                return new float[] { 0.5F, 0.16F, 0 };
+            case "tile":
+            case "tilewall":
+            case "metro":
+                return new float[] { 1.1F, 0.24F, 0 };
+            case "white":
+                return new float[] { 0, 0.5F, 0 };
+            case "glass":
+                return new float[] { 0.9F, 0.12F, 0 };
+            case "water":
+                return new float[] { 0.8F, 0.08F, 0 };
+            case "leather":
+                return new float[] { 0.9F, 0.42F, 0 };
+            case "wood":
+                return new float[] { 1, 0.4F, 0 };
+            case "planks":
+                return new float[] { 1.3F, 0.6F, 0 };
+            case "city":
+                return new float[] { 0.3F, 0.5F, 0 };
+            case "mire":
+                return new float[] { 1.4F, 0.3F, 0 };
+            case "bone":
+            case "armor":
+                return new float[] { 0.9F, 0.55F, 0 };
+            case "brick":
+            case "ruin":
+            case "stone":
+            case "gothic":
+            case "stairs":
+            case "bark":
+                return new float[] { 2.1F, 0.8F, 0 };
+            case "velvet":
+            case "carpet":
+            case "fur":
+            case "grass":
+            case "dirt":
+                return new float[] { 1.3F, 0.96F, 0 };
+            default:
+                return new float[] { 1.2F, 0.84F, 0 };
+        }
+    }
+
+    /** Red and green: how the surface leans; blue: how rough it is; alpha: what it is. The higher a point the lighter it is painted. */
+    static BufferedImage relief(String name, BufferedImage im) {
+        int w = im.getWidth(), h = im.getHeight();
+        float[] l = light(im), s = stuff(name);
+        BufferedImage o = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        float mean = 0;
+        for (float q : l) mean += q / l.length;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            float dx = l[y * w + (x + 1) % w] - l[y * w + (x + w - 1) % w], dy = l[(y + 1) % h * w + x] - l[(y + h - 1) % h * w + x], k = s[0] * 1.6F / (0.25F + mean);
+            float rough = s[1] + (mean - l[y * w + x]) * 0.55F * (s[1] > 0.1F ? 1 : 0); // cracks and dirt are dull
+            o.setRGB(x, y, Math.round(s[2] * 255) << 24 | lean(-dx * k) << 16 | lean(-dy * k) << 8 | Math.max(10, Math.min(255, Math.round(rough * 255))));
+        }
+        return o;
+    }
+
+    private static int lean(float v) {
+        return Math.max(0, Math.min(255, Math.round((v / (float) Math.sqrt(1 + v * v) * 0.5F + 0.5F) * 255)));
+    }
+
+    private static BufferedImage plain(String name) {
         Random r = new Random(name.hashCode());
         float[] big = noise(r, 6), mid = noise(r, 16), fine = noise(r, 32);
         BufferedImage im = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
@@ -181,6 +347,12 @@ final class Paint {
                     p = rgb(v, v * 0.6F, v * 0.62F);
                     break;
                 }
+                case "mire": { // dead ground: black mud, oil in the cracks, something pale trodden into it
+                    boolean oil = big[i] > 0.6F, crack = Math.abs(mid[i] - 0.5F) < 0.03F;
+                    v = 46 * (0.8F + n * 0.7F) + (fine[i] > 0.86F ? 34 : 0);
+                    p = oil ? rgb(8 + (fine[i] > 0.8F ? 26 : 0), 11 + (fine[i] > 0.8F ? 40 : 0), 8 + (fine[i] > 0.8F ? 22 : 0)) : crack ? rgb(10, 14, 8) : rgb(v * 0.96F, v * 1.02F, v * 0.72F);
+                    break;
+                }
                 case "bone":
                     v = 200 * k - (Math.abs(big[i] - 0.5F) < 0.02F ? 60 : 0);
                     p = rgb(v, v * 0.94F, v * 0.8F);
@@ -193,6 +365,40 @@ final class Paint {
                     p = rgb(v, v, v);
             }
             im.setRGB(x, y, p);
+        }
+        return im;
+    }
+
+    /** A window of the town, seldom washed: 00-03 dark, 1-8 with a light on and now and then somebody behind the curtain. */
+    private static BufferedImage pane(String spec) {
+        BufferedImage im = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
+        Random r = new Random(spec.hashCode() * 31L);
+        float[] big = noise(r, 5), fine = noise(r, 26);
+        boolean dark = spec.length() > 1;
+        int n = Integer.parseInt(spec), at = 14 + r.nextInt(34), lean = r.nextInt(7) - 3;
+        int[] c = { Glow.WARM[(n + 7) % 8] >> 16 & 255, Glow.WARM[(n + 7) % 8] >> 8 & 255, Glow.WARM[(n + 7) % 8] & 255 };
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            int i = y * N + x;
+            float run = fine[(y / 6 % N) * N + x], dirt = big[i] * 0.5F + run * 0.35F + (y > 50 ? (y - 50) * 0.03F : 0) + (y < 5 ? 0.15F : 0); // streaks run down
+            float k = 1 - Math.max(0, Math.min(0.62F, dirt - 0.28F));
+            if (dark) {
+                float sky = 26 + (N - y) * 0.35F, v = sky * k + ((x + y * 2) % 90 < 9 && n != 2 ? 9 : 0) + (dirt > 0.62F ? 22 : 0);
+                if (n == 2 && (y + (x > 31 ? 5 : 0)) % 16 > 1) im.setRGB(x, y, rgb(70 * k, 54 * k, 40 * k)); // nailed up with boards
+                else if (n == 3 && Math.abs(Math.abs(x - 40) - (y - 20) * 0.6F) < 1 && y > 20) im.setRGB(x, y, rgb(120, 124, 130)); // cracked
+                else im.setRGB(x, y, rgb(v * 0.86F, v * 0.95F, v * 1.35F));
+                continue;
+            }
+            float v = 0.96F - Math.abs(x - 32) * 0.004F - y * 0.0035F;
+            boolean curtain = n % 3 == 1 && (x < 15 - y / 9 || x > 48 + y / 9), blind = n % 4 == 2 && y < 40 && y % 5 < 3;
+            if (curtain) v *= 0.52F + 0.16F * (float) Math.sin(x * 1.1);
+            if (blind) v *= 0.45F;
+            float head = (float) Math.hypot((x - at) * 1.05F, (y - 27) * 0.92F);
+            boolean man = (n == 1 || n == 5 || n == 6) && (head < 7.4F || y > 33 && Math.abs(x - at - lean * (y - 33) * 0.03F) < 6 + Math.min(9, (y - 33) * 1.4F));
+            boolean pot = n == 3 && y > 40 && (Math.abs(x - 46) < 6 && y > 54 || Math.hypot(x - 46 + Math.sin(y) * 3, (y - 47) * 1.1) < 8);
+            if (man) v *= 0.16F;
+            if (pot) v *= 0.22F;
+            v *= k;
+            im.setRGB(x, y, rgb(c[0] * v, c[1] * v, c[2] * v));
         }
         return im;
     }
@@ -216,6 +422,34 @@ final class Paint {
             im.setRGB(e, 15, x == 0 || x == 3 ? rgb(30, 22, 26) : eye);
             im.setRGB(e, 14, x == 1 || x == 2 ? eye : rgb(30, 22, 26));
             im.setRGB(e, 11 + (s == 0 ? 3 - x : x) / 2 * -1 + 1, rgb(28, 22, 24));
+        }
+        for (String t : a) for (int s = 0; s < 2; s++) for (int x = 0; x < 4; x++) { // other shapes of the eyes
+            int e = s == 0 ? 8 + x : 20 + x, out = s == 0 ? 3 - x : x, dark = rgb(30, 22, 26);
+            switch (t) {
+                case "round":
+                    im.setRGB(e, 13, x == 1 || x == 2 ? eye : dark);
+                    im.setRGB(e, 14, eye);
+                    im.setRGB(e, 15, eye);
+                    im.setRGB(e, 16, x == 1 || x == 2 ? eye : dark);
+                    if (x == 1 || x == 2) im.setRGB(e, 15, dark);
+                    break;
+                case "narrow":
+                    im.setRGB(e, 14, dark);
+                    im.setRGB(e, 15, eye);
+                    im.setRGB(e, 16, dark);
+                    break;
+                case "slit":
+                    im.setRGB(e, 14, x == 1 ? dark : eye);
+                    im.setRGB(e, 15, x == 1 ? dark : eye);
+                    im.setRGB(e, 16, x == 1 ? dark : x == 2 ? eye : im.getRGB(e, 17));
+                    break;
+                case "slant":
+                    im.setRGB(e, 13, out == 3 ? eye : dark);
+                    im.setRGB(e, 14, out > 0 ? eye : dark);
+                    im.setRGB(e, 15, out < 2 ? eye : dark);
+                    break;
+                default:
+            }
         }
         for (int x = 11; x < 21; x++) im.setRGB(x, 25, rgb(74, 24, 30));
         for (String t : a) switch (t) {

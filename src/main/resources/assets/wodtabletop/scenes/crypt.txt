@@ -574,3 +574,13 @@ prop table 51.6 70.11 0
 prop rug 56.06 67.1 90 
 light 54.5 2.7 69.4 .9 .6 .3 9 0
 obj s_crypt15 shelf 49.47 71.03 90 | Книга с вырезанной серединой
+prop chair 54.75 4.44 -11.91 
+prop chair 57.23 7.11 -82.17 
+prop chair 49.36 7.04 -77.67 
+prop chair 50.38 8.06 4.56 
+prop chair 62.81 19.46 177.33 
+prop chair 60.21 14.77 79 
+prop chair 55.47 65.24 -11.24 
+prop chair 58.56 65.27 -101.38 
+prop chair 52.62 70.11 86.18 
+prop chair 51.6 71.13 2.55 

@@ -28,20 +28,67 @@ final class Models {
             "midwife|ff2020,lips|f4eeea|veil 5a0c14|velvet e0d0c4|6a5a54|.95 c8b8ac|1.28 .9 -4|pearls claws", "nun|705030,lips|e4c8b4|veil 24222c|cloth 34323c|1e1c24|.95 302e38|1 .95 4|pearls", "giovanni|8a7030,beard|d8c4b0|slick 8a8680|suit 24222a|1a181e|.6 3a2228|1.02 .95 8|cane glassesclear",
             "hound|c02020,scar,fangs|cfc0b8|buzz 1a1210|leather 2a2024|241e22|.6 3a1c20|1.12 1.12 14|chain boots", "archon|a08040,scar|e0d8d0|slick 8a8a90|suit 1c1c22|16161a|.95 14141a|1.1 1 -2|rose", "agent|c0d8ff|d8ccc4|short 3a3a3e|suit 5c6068|44484e|.3 5c6068|1.04 .95 -2|glassesclear earpiece",
             "civ1|70604a|d0a890|short 3a2e26|cloth 4a5a6a|2a3038|.4 3c4856|1 1 5|-", "civ2|6080a0,lips|e4c4b0|long 5a3420|cloth b05a50|2a2a38|.7 a04a48|.95 .82 0|scarf", "civ3|507050|b88c70|cap c04a20|cloth c07028|30343c|- 0|1 .95 4|boots", "civ4|806a50,beard|a88874|wild 7a766c|cloth 5a5648|3a362e|.75 4c4638|.97 1.08 20|scarf",
+            "civ5|606870|d6b49c|short 2a221c|suit 3a4048|2c3038|.45 4a4c54|1.03 .95 1|briefcase", "civ6|50a0b0,lips|e2c2ae|slick 6a4a2a|cloth 8ac0c0|e0e6e4|.5 50606a|.96 .84 1|scarf", "civ7|705840,beard|b88c70|cap e0a020|vest e06818|3a4450|- 0|1.06 1.16 6|boots", "civ8|506050|cca890|buzz 2a2420|cloth 4a4a58|2c3444|- 0|.99 .92 12|hoodup pack",
+            "civ9|705080,lips|e6ccbc|slick 1e1614|velvet 6a3050|241c22|.85 8a7a6a|1 .88 -2|pearls furcollar", "civ10|8090a0|d4b8a4|veil 8a4048|cloth 5a4a6a|4a4040|.75 5a5a48|.84 1 20|bag", "civ11|604838,beard|c49878|mane 3a2a1c|leather 26262a|2c3444|- 0|1.1 1.22 4|boots chain", "civ12|8060a0,lips|ece0dc|long 141014|cloth 221c26|1a161c|.9 1c1820|.98 .8 2|chain boots",
+            "civ13|506878,beard|d8bca8|balding b0aca4|suit 5a4a38|3a3430|.6 5c4c3a|1 .96 12|glassesclear briefcase", "civ14|408060,lips|d8ae94|long 7a4a20|cloth d04870|20242c|- 0|.97 .8 -2|-", "civ15|705040|dab49c|cap e8e6e0|cloth e2ded6|3a3c44|- 0|1.02 1.3 3|apron boots", "civ16|506090,beard|c8a088|cap 24406a|cloth 34506a|2a2e38|.35 3a5a7a|1 1.04 8|bag boots",
             "police|506070|d0a890|cap 1c2a4a|cloth 24365c|1c2438|- 0|1.03 1.05 2|earpiece gun lamp", "gargoyle|ff5020,fangs|7c7e84|none 0|stone 9a9ca4|7e8088|- 0|1.24 1.5 18|claws tail horns wings", "lupine|ffb020|6a5a48|mane 3e3226|fur 5a4a38|4a3c2e|- 0|1.4 1.35 30|claws tail ears snout",
             "orderly|808070,stitches|b0a088|buzz 2a2620|cloth d4dcd4|c4ccc6|- 0|1.12 1.25 12|apron", "surgeon|ff60a0,stitches,lips|e4d0c8|balding c0a8a0|cloth 8ab0a0|3a4a48|.9 9cc0b0|1.1 .8 16|glassesclear apron claws", "risen|c0d0c0,stitches|94a08c|wild 5a584a|cloth 5a5e50|3a3c34|.4 505448|.98 .84 24|-",
             "court|e0b040|dcd0cc|slick 1a1418|armor 3a1a26|1e161c|.7 5a1a28|1.08 1.12 0|rose", "sheriff|ff2020,scar,beard|cfc4be|mane 1a1414|leather 1c181c|1a161a|.95 24161a|1.18 1.22 4|chain boots", "prince|ffd060|ece4e0|slick c8b070|velvet 6a1424|1c1218|.98 7a1a2c|1.1 .98 -3|rose pearls",
             "granny|8090a0|d8bca8|slick d0ccc8|cloth 7a4a6a|4a3a4a|.55 6a4460|.86 .95 18|pearls", "maestro|b03050|ece2dc|slick d8d4d0|velvet 5a1828|1a141a|.75 1a1218|1.06 .9 -3|rose", "conductor|607050,lips|e0c0a8|cap 2a4470|cloth 2c4878|22304a|.35 2c4878|1 .92 1|-",
-            "director|e0b060,lips|e8dcd4|slick 101014|suit 5a1a2a|1a1418|.3 3a1420|1.02 .86 2|glassesclear", "kira|c050ff,scar|dcd6d8|wild 1c1a24|cloth 4a3060|2a2834|.5 5a3a70|1 .86 10|glasses scarf", "leshek|ffc020,scar,fangs|b8a898|mane 2a2018|fur 4a3e30|2c2822|.5 3e3428|1.08 1.1 18|claws boots", "barabul|101010|101010|none 0|cloth 101010|101010|- 0|1.06 .84 6|-", "firstborn|ff7010,fangs|7a3430|none 0|flesh 6a2a28|4a1c1a|- 0|1.45 1.4 24|claws tail", "watcher|101010|101010|none 0|cloth 101010|101010|- 0|1.06 .84 6|-", "starved|ff2818,fangs|b8b4ac|wild 2a2420|cloth 4a4640|302e2c|- 0|.98 .78 30|chain", "thirsty|ff3020,fangs|d0c8c4|long 1c1618|cloth 6a2030|241c20|.8 5a1a28|1 .76 16|scarf", "child|60a0ff|e8c8b4|long 6a4a2a|cloth 8a4a50|3a3a4a|.4 8a4a50|.66 .85 2|-" };
+            "director|e0b060,lips|e8dcd4|slick 101014|suit 5a1a2a|1a1418|.3 3a1420|1.02 .86 2|glassesclear", "kira|c050ff,scar|dcd6d8|wild 1c1a24|cloth 4a3060|2a2834|.5 5a3a70|1 .86 10|glasses scarf", "leshek|ffc020,scar,fangs|b8a898|mane 2a2018|fur 4a3e30|2c2822|.5 3e3428|1.08 1.1 18|claws boots", "barabul|101010|101010|none 0|cloth 101010|101010|- 0|1.06 .84 6|-", "firstborn|ff7010,fangs|7a3430|none 0|flesh 6a2a28|4a1c1a|- 0|1.45 1.4 24|claws tail", "watcher|101010|101010|none 0|cloth 101010|101010|- 0|1.06 .84 6|-", "starved|ff2818,fangs|b8b4ac|wild 2a2420|cloth 4a4640|302e2c|- 0|.98 .78 30|chain", "thirsty|ff3020,fangs|d0c8c4|long 1c1618|cloth 6a2030|241c20|.8 5a1a28|1 .76 16|scarf", "wagner|ff5030,scar|c8b8ae|buzz 1a1414|anarch 3a2020|2a2a30|- 0|1.16 1.28 6|chain boots", "luka|80c0ff,beard|d8c0a8|buzz 5a4a3a|armor 4a4c58|2c2e36|.9 d8d4cc|1.1 1.1 2|gun lamp", "renard|a060d0,scar|e0d4cc|slick 2a2024|armor 2a2030|1e1a24|.6 3a2440|1.12 1.05 -2|gun rose",
+            "avenger1|806040,beard|d0a48c|cap 3a3a3a|cloth 6a4a34|2e2c30|.35 5a4030|1.1 1.22 8|boots photo", "avenger2|607050,beard|c49a80|cap 4a5230|cloth 4a5636|3a3e2c|.3 454e30|1.04 1.1 6|boots bandolier lamp", "avenger3|907060,lips|e0bca8|long 3a2418|leather 5a3a40|2a3040|- 0|.97 .85 4|scarf photo boots",
+            "justicar|ffd040|e6dedc|slick e0dcd8|velvet 18141c|100e14|1 1c1420|1.14 1.02 -4|tabard rose chain", "templar|d02020,mask|d8d0cc|none 0|armor 24202a|18161c|.9 7a1420|1.12 1.15 3|cowl tabard boots",
+            "swat|ff4020,mask|c0a890|none 0|armor 23262c|1a1c22|- 0|1.12 1.28 5|gasmask tank boots lamp gun", "swatlead|ff4020,mask|c0a890|none 0|armor e0dcd2|2a2c32|.8 e4e0d6|1.16 1.32 2|gasmask tank boots lamp gun tabard",
+            "quad|ff2020|303438|none 0|cloth 303438|303438|- 0|1 1 0|-", "overseer|a0f0ff|f0ecea|balding d0d0d4|suit e8ecf0|d8dce0|.9 f0f4f8|1.08 .94 -4|visor halo", "trooper|60e0ff|c8c8d0|none 0|armor d4dae0|8a929c|- 0|1.08 1.15 2|visor gun core", "hitmark|60e0ff|9aa2ac|none 0|armor 5a626c|3a4048|- 0|1.26 1.42 6|visor core boots",
+            "tar|ffa020|10140e|none 0|oil 0c100a|0a0e08|- 0|1.16 1.5 26|claws tar", "staker|fff0a0,stitches|8a8a70|none 0|flesh 7a7058|4a4636|- 0|1.3 .74 34|claws quills", "weaver|ff3020,fangs|a08070|none 0|flesh a07068|6a3a38|- 0|1.34 1.5 30|claws chestmaw limbs", "child|60a0ff|e8c8b4|long 6a4a2a|cloth 8a4a50|3a3a4a|.4 8a4a50|.66 .85 2|-" };
         for (String s : all) {
             String[] p = s.split("\\|");
             LOOK.put(p[0], p);
         }
     }
 
+    /** What a player may choose for the looks of his vampire: eyes, their colour, hair, its colour, skin, a mark. */
+    static final String[][] FACE = { { "", "round", "narrow", "slit", "slant" }, { "", "b03030", "ffe040", "60c070", "60a0f0", "b070f0", "f0f0f8", "6a4a30" }, { "", "mohawk", "wild", "mane", "long", "slick", "short", "buzz", "none" },
+        { "", "14100e", "4a3020", "8a5a30", "c8a860", "a03018", "c8c4bc", "305a8a", "6a2a7a" }, { "", "e8dcd6", "cfc0b4", "b89a80", "8a6650", "5c4236", "a8b0a8" }, { "", "clean", "scar", "beard", "stitches", "lips" } };
+
+    private static final String[] DYES = { "2a2e38", "3a3a44", "2c3444", "443c34", "30382e", "6a3a34", "3c5a5e", "7a6a48", "58405e", "8a8478" };
+
+    /** The model with the looks its player has chosen; a digit for each choice after the "@". */
+    static String variant(String model, String look) {
+        int at = look.indexOf('@');
+        if (at < 0 || !LOOK.containsKey(model) || look.length() < at + 7) return model;
+        boolean dyed = look.length() > at + 8 && look.charAt(at + 7) == '~'; // people of the street: the colours of the clothes too
+        String id = model + look.substring(at, at + (dyed ? 9 : 7));
+        if (LOOK.containsKey(id)) return id;
+        String[] l = LOOK.get(model)
+            .clone(), v = new String[6], h = l[3].split(" ");
+        for (int i = 0; i < 6; i++) {
+            int n = id.charAt(model.length() + 1 + i) - '0';
+            v[i] = n > 0 && n < FACE[i].length ? FACE[i][n] : "";
+        }
+        String eyes = l[1].split(",")[0], mark = l[1].substring(eyes.length());
+        if (!v[5].isEmpty()) mark = v[5].equals("clean") ? "" : "," + v[5];
+        l[1] = (v[1].isEmpty() ? eyes : v[1]) + (v[0].isEmpty() ? "" : "," + v[0]) + mark;
+        if (!v[4].isEmpty()) l[2] = v[4];
+        l[3] = (v[2].isEmpty() ? h[0] : v[2]) + " " + (v[3].isEmpty() ? h[1] : v[3]);
+        int dye = dyed ? look.charAt(at + 8) - '0' : 0;
+        if (dye > 0 && !model.equals("civ7") && !model.equals("civ15")) {
+            String[] top = l[4].split(" "), coat = l[6].split(" ");
+            l[4] = top[0] + " " + DYES[dye];
+            l[5] = DYES[(dye * 3 + 1) % 5];
+            if (!coat[0].equals("-")) l[6] = coat[0] + " " + DYES[(dye * 7 + 2) % 10];
+        }
+        LOOK.put(id, l);
+        return id;
+    }
+
     /** Texture and colour of the face for the portraits. */
     static String face(String model) {
         return "face:" + LOOK.getOrDefault(model, LOOK.get("guard"))[1];
+    }
+
+    static int eyes(String model) {
+        return 0xFF000000 | hex(LOOK.getOrDefault(model, LOOK.get("guard"))[1].split(",")[0]);
     }
 
     static int skin(String model) {
@@ -98,7 +145,7 @@ final class Models {
             q[10] = 26;
             q[12] = 62;
         }
-        if ((holds(p, "bat") || holds(p, "axe") || holds(p, "sledge")) && m < 0.5F) {
+        if ((holds(p, "bat") || holds(p, "axe") || holds(p, "fireaxe") || holds(p, "sledge")) && m < 0.5F) {
             q[10] = 60;
             q[12] = 100;
         }
@@ -114,7 +161,7 @@ final class Models {
             q[12] = 46 + breath * 2;
             q[4] = -14;
         } else if (club2) {
-            boolean heavy = club.equals("sledge") || club.equals("axe") || club.equals("bat");
+            boolean heavy = club.equals("sledge") || club.equals("axe") || club.equals("fireaxe") || club.equals("bat");
             q[10] = (heavy ? 34 : 30) + sw * 6;
             q[11] = -24;
             q[12] = (heavy ? 92 : 64) + breath * 2;
@@ -180,7 +227,18 @@ final class Models {
             q[5] += (float) Math.sin(t * 7) * 4;
             q[4] = (float) Math.sin(t * 2.1) * 9;
         }
-        float a = t - p.animStart;
+        float a = t - p.animStart, st = (t - p.stowAt) / Puppet.STOW;
+        if (st >= 0 && st < 1 && !p.sit) { // the hand goes over the shoulder or to the belt
+            float k = (float) Math.sin(st * Math.PI);
+            String w = carried(p, MELEE).isEmpty() ? carried(p, GUNS) : carried(p, MELEE);
+            boolean belt = BELT.contains(" " + w + " ");
+            if (!w.isEmpty()) {
+                q[10] += ((belt ? 34 : 176) - q[10]) * k;
+                q[11] += ((belt ? -42 : 4) - q[11]) * k;
+                q[12] += ((belt ? 64 : 118) - q[12]) * k;
+                q[4] += (belt ? 14 : -8) * k;
+            }
+        }
         switch (p.anim) {
             case "attack": // back swing, then the whole body behind the blow
                 if (a < 0.65F && club2) { // over the head and down with both hands
@@ -349,31 +407,107 @@ final class Models {
         return q;
     }
 
-    private static final String[] MELEE = { "bat", "blade", "katana", "axe", "cane", "knuckles", "dagger", "hammer", "machete", "sledge", "sword" }, GUNS = { "pistol", "smg", "shotgun", "crossbow", "revolver", "sawn", "auto", "rifle", "dragon" };
+    private static final String[] MELEE = { "bat", "blade", "katana", "axe", "cane", "knuckles", "dagger", "hammer", "machete", "sledge", "sword", "fireaxe" }, GUNS = { "pistol", "smg", "shotgun", "crossbow", "revolver", "sawn", "auto", "rifle", "dragon", "uzi", "tommy" };
 
     /** Only heroes and armed foes show what they really have; the rest are dressed as their model is. */
     private static boolean dressed(Puppet p) {
-        return p.hero >= 0 || !p.look.isEmpty();
+        return p.hero >= 0 || !p.look.isEmpty() && p.look.charAt(0) != '@';
     }
 
     private static String first(Puppet p, String[] l) {
+        if (dressed(p) && !p.stowed) for (String s : l) if (wears(p, s)) return s;
+        return "";
+    }
+
+    private static final String BELT = " blade pistol dagger hammer machete revolver sawn cane uzi ";
+
+    /** What is not in the hands hangs where its size lets it: the long things across the back, the short ones on the belt. */
+    private static void hang(Puppet p) {
+        if (!p.stowed || !dressed(p)) return;
+        int back = 0, belt = 0;
+        java.util.List<String> guns = java.util.Arrays.asList(GUNS), all = new java.util.ArrayList<>(guns);
+        all.addAll(java.util.Arrays.asList(MELEE));
+        for (String s : p.look.split(",")) {
+            String full = s.indexOf('.') < 0 ? s : s.substring(0, s.indexOf('.')), id = full.indexOf('+') < 0 ? full : full.substring(0, full.indexOf('+'));
+            if (!all.contains(id) || id.equals("knuckles") || back + belt > 1) continue;
+            glPushMatrix();
+            if (BELT.contains(" " + id + " ")) {
+                int side = belt++ == 0 ? 1 : -1; // under the other hand
+                glTranslatef(side * 0.235F, 0.04F, 0.02F);
+                glRotatef(side * 5, 0, 0, 1);
+                glRotatef(guns.contains(id) ? 6 : id.equals("cane") ? 44 : 192 - HOLD, 1, 0, 0); // point down, a little to the back
+            } else {
+                int side = back++ == 0 ? 1 : -1;
+                glTranslatef(side * 0.12F, guns.contains(id) ? 0.4F : 0.5F, -0.19F - back * 0.03F);
+                glRotatef(side * 28, 0, 0, 1);
+                glRotatef(guns.contains(id) ? 0 : 180 - HOLD, 1, 0, 0); // the handle over the shoulder
+            }
+            weapon(full);
+            glPopMatrix();
+        }
+    }
+
+    private static String carried(Puppet p, String[] l) {
         if (dressed(p)) for (String s : l) if (wears(p, s)) return s;
         return "";
     }
 
+    private static String first(String[] l, Puppet p) {
+        if (dressed(p)) for (String s : l) if (wears(p, s)) return s;
+        return "";
+    }
+
+    /** In the joint of the knee; the sole is at -0.47. */
+    private static void shoe(String id, int c) {
+        tex(id.equals("sneakers") ? "cloth" : "leather");
+        color(c);
+        switch (id) {
+            case "boots":
+                limb(-0.14F, 0.165F, 0.18F, -0.42F, 0.15F, 0.17F, 0, 0);
+                limb(-0.37F, 0.15F, 0.18F, -0.45F, 0.165F, 0.32F, 0, 0.06F);
+                color(0x14100e);
+                at(-0.45F, 0.175F, 0.33F, -0.475F, 0.175F, 0.33F, 0, 0.06F);
+                break;
+            case "sneakers":
+                limb(-0.37F, 0.13F, 0.16F, -0.45F, 0.145F, 0.29F, 0, 0.055F);
+                tex("white");
+                color(0xd8d4c8);
+                at(-0.445F, 0.155F, 0.3F, -0.475F, 0.155F, 0.3F, 0, 0.055F);
+                break;
+            case "oxfords":
+                tex("white");
+                limb(-0.38F, 0.125F, 0.15F, -0.455F, 0.135F, 0.31F, 0, 0.065F);
+                color(0x0c0a0a);
+                at(-0.455F, 0.14F, 0.315F, -0.475F, 0.14F, 0.315F, 0, 0.065F);
+                break;
+            case "cossacks":
+                limb(-0.08F, 0.175F, 0.19F, -0.4F, 0.14F, 0.16F, 0, 0);
+                limb(-0.38F, 0.14F, 0.16F, -0.46F, 0.12F, 0.37F, 0, 0.09F);
+                color(0x2a1a10);
+                at(-0.43F, 0.11F, 0.07F, -0.475F, 0.09F, 0.06F, 0, -0.06F);
+                break;
+            default: // to the knee
+                limb(0, 0.19F, 0.21F, -0.42F, 0.155F, 0.18F, 0, 0);
+                limb(-0.37F, 0.155F, 0.18F, -0.475F, 0.175F, 0.33F, 0, 0.06F);
+        }
+    }
+
     private static boolean wears(Puppet p, String s) {
-        return ("," + p.look + ",").contains("," + s + ",") || ("," + p.look).contains("," + s + ".");
+        return p.plain().contains("," + s + ",") || p.plain().contains("," + s + ".");
     }
 
     /** Which of the six colours. */
     private static int hue(Puppet p, String s) {
-        int i = ("," + p.look).indexOf("," + s + ".");
-        return i < 0 ? 0 : p.look.charAt(i + s.length() + 1) - '0';
+        int i = p.plain()
+            .indexOf("," + s + ".");
+        return i < 0 ? 0 : p.plain()
+            .charAt(i + s.length() + 2) - '0';
     }
 
     /** The weapon is held in both hands: always for long guns, by choice for blades and clubs. */
     private static boolean both(Puppet p, String s) {
-        return dressed(p) && !s.isEmpty() && ("," + p.look).contains("," + s + ".2");
+        return dressed(p) && !s.isEmpty() && p.plain()
+            .contains("," + s + ".2");
     }
 
     /** Lays the left hand on the weapon in the right one, whatever the right arm does. off: where to hold, in the joint of the right hand. */
@@ -403,225 +537,33 @@ final class Models {
     /** A weapon in the fist: the hand looks down along -y, the blade goes forward along +z and a little down, so that it rises when the arm does. */
     private static final float HOLD = 112;
 
+    /** With what is fixed to it: "pistol+silencer". It is the model that the owner turns in the bag. */
     private static void weapon(String id) {
+        String base = id.indexOf('+') < 0 ? id : id.substring(0, id.indexOf('+'));
         part("arm." + id, () -> {
             glPushMatrix();
-            switch (id) {
-                case "bat":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("wood");
-                    color(0xe0c8a0);
-                    limb(-0.12F, 0.035F, 0.035F, 0.72F, 0.085F, 0.085F, 0, 0);
-                    break;
-                case "blade":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("leather");
-                    color(0x3a2a20);
-                    limb(-0.08F, 0.035F, 0.035F, 0.05F, 0.035F, 0.035F, 0, 0);
-                    tex("white");
-                    color(0xc8d0dc);
-                    limb(0.05F, 0.012F, 0.05F, 0.34F, 0.006F, 0.012F, 0, 0);
-                    break;
-                case "katana":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("leather");
-                    color(0x801820);
-                    limb(-0.18F, 0.035F, 0.04F, 0.08F, 0.035F, 0.04F, 0, 0);
-                    tex("white");
-                    color(0xc0a040);
-                    limb(0.08F, 0.09F, 0.09F, 0.1F, 0.09F, 0.09F, 0, 0);
-                    color(0xd4dce8);
-                    limb(0.1F, 0.012F, 0.045F, 0.95F, 0.008F, 0.02F, 0, 0.06F);
-                    break;
-                case "axe":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("wood");
-                    color(0xa07850);
-                    limb(-0.16F, 0.035F, 0.04F, 0.62F, 0.04F, 0.045F, 0, 0);
-                    tex("metal");
-                    color(0xc82020);
-                    limb(0.44F, 0.05F, 0.1F, 0.62F, 0.05F, 0.1F, 0, 0);
-                    glTranslatef(0, 0, 0.12F);
-                    tex("white");
-                    color(0xc0c8d0);
-                    limb(0.38F, 0.02F, 0.16F, 0.68F, 0.02F, 0.2F, 0, 0);
-                    break;
-                case "knuckles":
-                    tex("metal");
-                    color(0xa08040);
-                    limb(-0.05F, 0.13F, 0.07F, 0.05F, 0.13F, 0.07F, 0, 0);
-                    tex("metal");
-                    color(0xc0a050);
-                    limb(0.05F, 0.12F, 0.04F, 0.08F, 0.1F, 0.02F, 0, 0);
-                    break;
-                case "dagger":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("leather");
-                    color(0x2a2030);
-                    limb(-0.09F, 0.035F, 0.035F, 0.05F, 0.035F, 0.035F, 0, 0);
-                    tex("white");
-                    color(0xb09048);
-                    limb(0.05F, 0.13F, 0.03F, 0.07F, 0.13F, 0.03F, 0, 0);
-                    tex("white");
-                    color(0xc8d0dc);
-                    limb(0.07F, 0.04F, 0.014F, 0.4F, 0.004F, 0.004F, 0, 0);
-                    break;
-                case "hammer":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("wood");
-                    color(0xa07848);
-                    limb(-0.12F, 0.035F, 0.035F, 0.34F, 0.035F, 0.035F, 0, 0);
-                    tex("metal");
-                    color(0x9a9aa6);
-                    limb(0.3F, 0.07F, 0.2F, 0.38F, 0.07F, 0.2F, 0, 0);
-                    break;
-                case "machete":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("wood");
-                    color(0x4a3424);
-                    limb(-0.1F, 0.04F, 0.04F, 0.06F, 0.04F, 0.04F, 0, 0);
-                    tex("white");
-                    color(0xb4bcc8);
-                    limb(0.06F, 0.014F, 0.05F, 0.44F, 0.014F, 0.1F, 0, 0);
-                    tex("white");
-                    color(0xb4bcc8);
-                    limb(0.44F, 0.014F, 0.1F, 0.6F, 0.006F, 0.03F, 0, 0);
-                    break;
-                case "sledge":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("wood");
-                    color(0x8a6238);
-                    limb(-0.26F, 0.04F, 0.04F, 0.66F, 0.04F, 0.04F, 0, 0);
-                    tex("metal");
-                    color(0x80808c);
-                    limb(0.6F, 0.15F, 0.36F, 0.78F, 0.15F, 0.36F, 0, 0);
-                    break;
-                case "sword":
-                    glRotatef(HOLD, 1, 0, 0);
-                    tex("leather");
-                    color(0x5a1820);
-                    limb(-0.16F, 0.035F, 0.04F, 0.06F, 0.035F, 0.04F, 0, 0);
-                    tex("white");
-                    color(0xc0a048);
-                    limb(0.06F, 0.06F, 0.24F, 0.09F, 0.06F, 0.24F, 0, 0);
-                    tex("white");
-                    color(0xd0d8e4);
-                    limb(0.09F, 0.014F, 0.06F, 0.8F, 0.012F, 0.045F, 0, 0);
-                    tex("white");
-                    color(0xd0d8e4);
-                    limb(0.8F, 0.012F, 0.045F, 0.95F, 0.004F, 0.004F, 0, 0);
-                    break;
-                case "revolver":
-                    tex("metal");
-                    color(0x80808c);
-                    limb(0.02F, 0.035F, 0.05F, -0.27F, 0.03F, 0.035F, 0, 0);
-                    tex("metal");
-                    color(0x9a9aa6);
-                    limb(-0.02F, 0.065F, 0.07F, -0.1F, 0.065F, 0.07F, 0, 0);
-                    tex("wood");
-                    color(0x6a3a24);
-                    limb(0.04F, 0.03F, 0.05F, 0, 0.03F, 0.13F, 0, -0.07F);
-                    break;
-                case "sawn":
-                    tex("wood");
-                    color(0x7a4a2c);
-                    limb(0.1F, 0.045F, 0.11F, 0, 0.045F, 0.07F, 0, 0);
-                    tex("metal");
-                    color(0x5a5a64);
-                    limb(0, 0.08F, 0.045F, -0.34F, 0.08F, 0.045F, 0, 0);
-                    break;
-                case "auto":
-                    tex("wood");
-                    color(0x7a4a2c);
-                    limb(0.28F, 0.04F, 0.12F, 0.06F, 0.04F, 0.07F, 0, 0);
-                    tex("metal");
-                    color(0x44444e);
-                    limb(0.06F, 0.05F, 0.09F, -0.26F, 0.045F, 0.07F, 0, 0);
-                    tex("wood");
-                    color(0x7a4a2c);
-                    limb(-0.26F, 0.05F, 0.07F, -0.42F, 0.045F, 0.06F, 0, 0);
-                    tex("metal");
-                    color(0x50505a);
-                    limb(-0.42F, 0.02F, 0.02F, -0.66F, 0.02F, 0.02F, 0, 0);
-                    tex("metal");
-                    color(0x504434);
-                    limb(-0.08F, 0.035F, 0.3F, -0.15F, 0.035F, 0.34F, 0, -0.12F);
-                    break;
-                case "rifle":
-                    tex("wood");
-                    color(0x5a3c24);
-                    limb(0.3F, 0.04F, 0.13F, 0, 0.04F, 0.07F, 0, 0);
-                    tex("metal");
-                    color(0x44444e);
-                    limb(0, 0.045F, 0.07F, -0.3F, 0.04F, 0.05F, 0, 0);
-                    tex("metal");
-                    color(0x50505a);
-                    limb(-0.3F, 0.025F, 0.025F, -0.7F, 0.025F, 0.025F, 0, 0);
-                    tex("metal");
-                    color(0x34343c);
-                    limb(-0.7F, 0.045F, 0.045F, -0.86F, 0.045F, 0.045F, 0, 0);
-                    tex("metal");
-                    color(0x34343c);
-                    at(0.04F, 0.04F, 0.04F, -0.2F, 0.04F, 0.04F, 0, 0.052F);
-                    break;
-                case "dragon":
-                    tex("wood");
-                    color(0x3a2420);
-                    limb(0.26F, 0.05F, 0.12F, 0, 0.045F, 0.08F, 0, 0);
-                    tex("metal");
-                    color(0x7a3828);
-                    limb(0, 0.07F, 0.07F, -0.6F, 0.08F, 0.08F, 0, 0);
-                    tex("white");
-                    color(0xff8030);
-                    limb(-0.6F, 0.06F, 0.06F, -0.63F, 0.06F, 0.06F, 0, 0);
-                    tex("metal");
-                    color(0xb09048);
-                    limb(-0.2F, 0.09F, 0.09F, -0.23F, 0.09F, 0.09F, 0, 0);
-                    break;
-                case "cane":
-                    glRotatef(-34, 1, 0, 0);
-                    tex("white");
-                    color(0x1c161c);
-                    limb(0.02F, 0.03F, 0.03F, -0.72F, 0.02F, 0.02F, 0, 0);
-                    color(0xd8d8e4);
-                    limb(0.02F, 0.06F, 0.06F, 0.1F, 0.05F, 0.05F, 0, 0);
-                    break;
-                case "smg":
-                    tex("leather");
-                    color(0x3c3c46);
-                    limb(0.06F, 0.05F, 0.09F, -0.34F, 0.04F, 0.06F, 0, 0);
-                    limb(0.02F, 0.04F, 0.05F, 0, 0.04F, 0.2F, 0, -0.1F);
-                    glTranslatef(0, -0.12F, -0.1F);
-                    limb(0, 0.035F, 0.16F, -0.05F, 0.035F, 0.16F, 0, 0);
-                    break;
-                case "shotgun":
-                    tex("wood");
-                    color(0x7a4a2c);
-                    limb(0.26F, 0.05F, 0.12F, 0, 0.045F, 0.07F, 0, 0);
-                    tex("metal");
-                    color(0x50505a);
-                    limb(0, 0.05F, 0.05F, -0.62F, 0.05F, 0.05F, 0, 0);
-                    break;
-                case "crossbow":
-                    tex("wood");
-                    color(0x6a4630);
-                    limb(0.18F, 0.05F, 0.09F, -0.42F, 0.045F, 0.05F, 0, 0);
-                    tex("metal");
-                    color(0x9098a4);
-                    glTranslatef(0, -0.36F, 0);
-                    limb(-0.02F, 0.62F, 0.03F, 0.02F, 0.62F, 0.03F, 0, 0);
-                    break;
-                default:
-                    tex("leather");
-                    color(0x4a4a54);
-                    limb(0.02F, 0.035F, 0.06F, -0.2F, 0.035F, 0.05F, 0, 0);
-                    limb(0.03F, 0.03F, 0.05F, 0, 0.03F, 0.12F, 0, -0.06F);
+            float[] h = Rigs.hand(base);
+            if (h == null) { // over the fingers
+                glTranslatef(0, -0.02F, 0.02F);
+                glRotatef(180, 1, 0, 0);
+                glScalef(0.17F, 0.2F, 0.3F);
+            } else {
+                if (Rigs.gun(base)) {
+                    glRotatef(-90, 0, 0, 1);
+                    glRotatef(90, 1, 0, 0);
+                } else {
+                    glRotatef(base.equals("cane") ? -34 : HOLD, 1, 0, 0);
+                    glRotatef(-90, 0, 1, 0);
+                }
+                glScalef(h[0], h[0], h[0]);
+                glTranslatef(-h[1], -h[2], 0);
             }
+            Things.raw(id);
             glPopMatrix();
         });
     }
 
-    static final String[] HEAD = { "cap", "beanie", "tophat", "shades", "gasmask", "plague", "crown" }, BODY = { "suit", "hoodie", "fur", "robe", "trench", "scarf", "chain", "belt", "pack" };
+    static final String[] HEAD = { "cap", "beanie", "tophat", "shades", "gasmask", "plague", "crown", "bandana" }, LEGS = { "jeans", "leathers", "cargo", "slacks", "greaves" }, FEET = { "boots", "sneakers", "oxfords", "cossacks", "waders" }, RINGS = { "ring", "signet", "bonering", "wedding", "nut" }, HUNG = { "dogtags", "fang", "eye", "locket" }, BODY = { "sweater", "biker", "suit", "hoodie", "fur", "robe", "trench", "scarf", "chain", "belt", "pack" };
     /** Length of the skirt under each. */
     private static final String[] SKIRT = { "coat .8", "trench .9", "robe .92", "fur .55", "suit .2" };
 
@@ -651,6 +593,33 @@ final class Models {
             case "fur":
                 l = "6a5a48 4a4642 8a7a62 3a2c22 9a948a 5a3a28";
                 break;
+            case "jeans":
+                l = "2c3c58 3e4c68 1e2432 4e5c6c 263650 4a463e";
+                break;
+            case "leathers":
+            case "biker":
+                l = "201c20 2e1e18 1c1e28 341a1a 26241c 2a2a2e";
+                break;
+            case "cargo":
+                l = "4a4a34 3a3c30 5a4e38 2e3234 443a2e 5a5a4c";
+                break;
+            case "greaves":
+                l = "26282c 2a2622 20242c 2c2c28 241e20 303034";
+                break;
+            case "boots":
+            case "cossacks":
+                l = "241c18 3a2416 1a1a1e 4a2e1c 2a2c20 3c1c18";
+                break;
+            case "oxfords":
+                l = "141214 2e1812 1a1c26 3a1a16 1e1e1e 28201a";
+                break;
+            case "waders":
+                l = "3a3c2c 2c2a24 34383a 443a28 26302a 302824";
+                break;
+            case "sweater":
+                l = "1e1c22 3a2024 24303c 34362a 4a443c 2c2434";
+                break;
+            case "slacks":
             case "suit":
             case "hat":
             case "tophat":
@@ -759,6 +728,29 @@ final class Models {
                 }
                 color(0x9a1020);
                 at(0.24F, 0.03F, 0.02F, 0.266F, 0.03F, 0.02F, 0, 0.13F);
+                break;
+            case "bandana":
+                tex("cloth");
+                color(c);
+                at(0.2F, 0.222F, 0.242F, 0.25F, 0.224F, 0.244F, 0, -0.005F);
+                at(0.25F, 0.222F, 0.242F, 0.302F, 0.14F, 0.15F, 0, -0.01F);
+                at(0.1F, 0.1F, 0.02F, 0.22F, 0.05F, 0.03F, 0, -0.13F);
+                break;
+            case "sweater":
+                torso("cloth", c, 0.008F);
+                at(0.54F, 0.2F, 0.2F, 0.63F, 0.17F, 0.18F, 0, 0);
+                color(c + 0x0c0c0c);
+                at(-0.06F, 0.375F, 0.265F, 0, 0.375F, 0.265F, 0, -0.01F);
+                break;
+            case "biker":
+                torso("leather", c, 0.006F);
+                tex("white");
+                color(0xc8c0a8);
+                at(0.26F, 0.22F, 0.02F, 0.44F, 0.26F, 0.02F, 0, -0.15F);
+                color(0x9a1c20);
+                at(0.3F, 0.1F, 0.02F, 0.4F, 0.08F, 0.02F, 0, -0.157F);
+                color(0xa8a8b0);
+                at(0, 0.014F, 0.01F, 0.5F, 0.014F, 0.01F, 0, 0.134F);
                 break;
             case "suit":
                 torso("cloth", c, 0);
@@ -888,6 +880,23 @@ final class Models {
             limb(0.26F, 0.11F, 0.3F, 0.29F, 0.11F, 0.3F, 0, 0);
             limb(0.34F, 0.02F, 0.3F, 0.56F, 0.22F, 0.24F, 0, 0);
         });
+        String hung = first(HUNG, p);
+        if (!hung.isEmpty()) part("on." + hung, () -> {
+            tex("white");
+            color(hung.equals("fang") ? 0x3a2a20 : 0xa8a49a);
+            for (int s = -1; s <= 1; s += 2) {
+                glPushMatrix();
+                glTranslatef(0, 0, 0.142F);
+                limb(0.36F, 0.012F, 0.014F, 0.57F, 0.012F, 0.012F, s * 0.085F, -0.03F);
+                glPopMatrix();
+            }
+            color(hung.equals("fang") ? 0xe8dcc0 : hung.equals("eye") ? 0xe8e8e8 : hung.equals("locket") ? 0xc09a40 : 0xb8bcc4);
+            at(hung.equals("fang") ? 0.25F : 0.29F, hung.equals("fang") ? 0.01F : 0.055F, 0.02F, 0.365F, hung.equals("fang") ? 0.045F : 0.05F, 0.02F, 0, 0.148F);
+            if (hung.equals("eye")) {
+                color(0x2060a0);
+                at(0.315F, 0.024F, 0.01F, 0.34F, 0.024F, 0.01F, 0, 0.16F);
+            }
+        });
         if (wears(p, "skull")) part("on.skull", () -> {
             glPushMatrix();
             glTranslatef(0.17F, -0.08F, 0.13F);
@@ -907,7 +916,7 @@ final class Models {
             if (spare.equals("cane")) glRotatef(34, 1, 0, 0);
             else if (!java.util.Arrays.asList(GUNS)
                 .contains(spare)) glRotatef(-HOLD, 1, 0, 0);
-            weapon(spare);
+            weapon(p.rig(spare));
             glPopMatrix();
         }
     }
@@ -958,6 +967,10 @@ final class Models {
             deer(p, t);
             return;
         }
+        if (p.model.equals("quad")) {
+            screws(p, t);
+            return;
+        }
         boolean claws = (p.flags & 4) != 0;
         if (t - p.lastPose > 1 / 15F || t < p.lastPose) {
             float[] q = target(p, t, claws);
@@ -969,9 +982,15 @@ final class Models {
             if (!busy && both(p, c2)) grab(p.pose, 0.045F, -0.11F);
             else if (!busy && c2.isEmpty() && both(p, g2)) grab(p.pose, -0.26F, 0.02F);
         }
+        round = 0.24F;
+        person(p, t, claws);
+        round = 0;
+    }
+
+    private static void person(Puppet p, float t, boolean claws) {
         float[] q = p.pose;
         if (!Float.isNaN(p.gaze)) q[6] = p.gaze;
-        String model = LOOK.containsKey(p.model) ? p.model : "guard";
+        String model = LOOK.containsKey(p.model) ? variant(p.model, p.look) : "guard";
         String[] l = LOOK.get(model);
         String[] size = l[7].split(" ");
         float h = Float.parseFloat(size[0]), w = Float.parseFloat(size[1]);
@@ -980,21 +999,33 @@ final class Models {
         glTranslatef(0, 0.92F + q[0], 0);
         glRotatef(q[1], 1, 0, 0);
         glRotatef(q[2], 0, 0, 1);
+        String leg = first(LEGS, p), foot = first(FEET, p);
         for (int s = -1; s <= 1; s += 2) {
             glPushMatrix();
             glTranslatef(s * 0.11F, 0, 0);
             glRotatef(-q[s < 0 ? 13 : 15], 1, 0, 0);
-            part(model + ".thigh", () -> {
-                tex("cloth");
-                color(hex(l[5]));
+            part((leg.isEmpty() ? model : leg + hue(p, leg)) + ".thigh", () -> {
+                tex(leg.equals("leathers") ? "leather" : "cloth");
+                color(leg.isEmpty() ? hex(l[5]) : cloth(leg, hue(p, leg)));
                 limb(0.04F, 0.2F, 0.22F, -0.45F, 0.14F, 0.15F, 0, 0);
+                if (leg.equals("cargo")) limb(-0.16F, 0.215F, 0.12F, -0.32F, 0.2F, 0.12F, 0, 0);
             });
             glTranslatef(0, -0.45F, 0);
             glRotatef(q[s < 0 ? 14 : 16], 1, 0, 0);
-            part(model + ".shin", () -> {
-                tex("cloth");
-                color(hex(l[5]));
+            part(model + ".shin" + leg + hue(p, leg) + foot + hue(p, foot), () -> {
+                tex(leg.equals("leathers") ? "leather" : "cloth");
+                color(leg.isEmpty() ? hex(l[5]) : cloth(leg, hue(p, leg)));
                 limb(0.02F, 0.145F, 0.16F, -0.4F, 0.11F, 0.12F, 0, 0);
+                if (leg.equals("greaves")) {
+                    tex("metal");
+                    color(0x5a5e58);
+                    limb(0.05F, 0.15F, 0.12F, -0.12F, 0.15F, 0.1F, 0, 0.05F);
+                    limb(-0.13F, 0.13F, 0.1F, -0.32F, 0.11F, 0.09F, 0, 0.045F);
+                }
+                if (!foot.isEmpty()) {
+                    shoe(foot, cloth(foot, hue(p, foot)));
+                    return;
+                }
                 boolean boots = l[8].contains("boots") || l[8].contains("lamp");
                 tex("leather");
                 color(0x1c1a1e);
@@ -1009,15 +1040,17 @@ final class Models {
         boolean shootNow = p.anim.equals("shoot") && t - p.animStart < 0.6F;
         String held = !gun.isEmpty() && (shootNow || melee.isEmpty()) ? gun : melee;
         String left = "";
-        if (p.hero >= 0 && !claws) { // a weapon in each hand
-            String[] both = p.look.split(",");
+        if (p.hero >= 0 && !claws && !p.stowed) { // a weapon in each hand
+            String[] both = p.plain()
+                .substring(1)
+                .split(",");
             java.util.List<String> all = new java.util.ArrayList<>(java.util.Arrays.asList(MELEE));
             all.addAll(java.util.Arrays.asList(GUNS));
             if (both.length > 1 && all.contains(both[0]) && all.contains(both[1])) left = both[0].equals(held) ? both[1] : both[0];
         }
         String second = left;
-        if (!p.sit) clothes(p, "");
-        else clothes(p, "");
+        clothes(p, "");
+        hang(p);
         String[] coat = skirt(p, l[6]);
         part(model + ".torso", () -> {
             String[] c = l[4].split(" ");
@@ -1044,6 +1077,29 @@ final class Models {
                 color(0xc8c0b0);
                 at(-0.3F, 0.32F, 0.02F, 0.34F, 0.26F, 0.02F, 0, 0.14F);
             }
+            if (l[8].contains("bag") || l[8].contains("pack")) {
+                boolean sack = l[8].contains("pack");
+                tex("leather");
+                color(sack ? 0x3a4a5a : 0x6a5238);
+                if (sack) {
+                    at(0.05F, 0.3F, 0.16F, 0.5F, 0.26F, 0.14F, 0, -0.2F);
+                    pair(0.13F, 0.1F, 0.04F, 0.27F, 0.55F, 0.04F, 0.24F, 0);
+                } else {
+                    at(-0.18F, 0.1F, 0.32F, 0.08F, 0.09F, 0.28F, 0.25F, 0);
+                    at(0.08F, 0.03F, 0.26F, 0.56F, 0.03F, 0.2F, 0.17F, 0);
+                }
+            }
+            if (l[8].contains("furcollar")) {
+                tex("fur");
+                color(0xb8a890);
+                at(0.46F, 0.4F, 0.3F, 0.6F, 0.3F, 0.27F, 0, 0);
+            }
+            if (c[0].equals("vest")) { // seen from afar
+                tex("white");
+                color(0xe8f0a0);
+                limb(0.12F, 0.372F, 0.246F, 0.17F, 0.377F, 0.248F, 0, 0);
+                limb(0.3F, 0.388F, 0.249F, 0.35F, 0.394F, 0.247F, 0, 0);
+            }
             if (l[8].contains("camera")) {
                 tex("leather");
                 color(0x2a2a30);
@@ -1063,6 +1119,52 @@ final class Models {
                 color(0xfff6d0);
                 at(0.46F, 0.05F, 0.27F, 0.51F, 0.05F, 0.27F, -0.13F, 0);
             }
+            if (l[8].contains("photo")) { // whom they have lost
+                tex("white");
+                color(0xe8e0d0);
+                at(0.32F, 0.1F, 0.02F, 0.44F, 0.1F, 0.02F, -0.09F, 0.15F);
+                color(0x4a3a34);
+                at(0.345F, 0.07F, 0.02F, 0.425F, 0.07F, 0.02F, -0.09F, 0.154F);
+                color(0xd8b8a0);
+                at(0.37F, 0.03F, 0.02F, 0.41F, 0.03F, 0.02F, -0.09F, 0.158F);
+            }
+            if (l[8].contains("bandolier")) for (int i = 0; i < 8; i++) {
+                tex("metal");
+                color(i % 2 == 0 ? 0xb02820 : 0xa03018);
+                at(0.1F + i * 0.055F, 0.035F, 0.035F, 0.16F + i * 0.055F, 0.035F, 0.035F, -0.16F + i * 0.045F, 0.145F);
+                color(0xc8a040);
+                at(0.1F + i * 0.055F, 0.038F, 0.038F, 0.115F + i * 0.055F, 0.038F, 0.038F, -0.16F + i * 0.045F, 0.145F);
+            }
+            if (l[8].contains("tabard")) {
+                boolean red = l[0].equals("templar"), white = l[0].equals("swatlead");
+                tex("cloth");
+                color(white ? 0xe8e4da : red ? 0x8a1422 : 0x2a1830);
+                at(-0.3F, 0.24F, 0.02F, 0.5F, 0.2F, 0.02F, 0, 0.15F);
+                tex("white");
+                color(white ? 0xb01818 : 0xd8b050); // a cross for some, a crowned key for the others
+                at(0.14F, 0.035F, 0.02F, 0.44F, 0.035F, 0.02F, 0, 0.163F);
+                at(white ? 0.32F : 0.17F, white ? 0.14F : 0.09F, 0.02F, white ? 0.36F : 0.21F, white ? 0.14F : 0.09F, 0.02F, white ? 0 : 0.03F, 0.163F);
+                if (!white) at(0.4F, 0.11F, 0.02F, 0.46F, 0.13F, 0.02F, 0, 0.163F);
+            }
+            if (l[8].contains("tank")) {
+                tex("metal");
+                for (int s = -1; s <= 1; s += 2) {
+                    color(s < 0 ? 0x8a2018 : 0x6a7058);
+                    at(0.08F, 0.13F, 0.13F, 0.5F, 0.13F, 0.13F, s * 0.085F, -0.2F);
+                    color(0x9a9ca0);
+                    at(0.5F, 0.06F, 0.06F, 0.56F, 0.04F, 0.04F, s * 0.085F, -0.2F);
+                }
+                color(0x3a3e30); // cans on the belt
+                for (int i = -1; i <= 1; i++) at(-0.02F, 0.06F, 0.06F, 0.09F, 0.06F, 0.06F, i * 0.1F, 0.16F);
+            }
+            if (l[8].contains("core")) {
+                tex("metal");
+                color(0x2a3038);
+                at(0.24F, 0.17F, 0.04F, 0.42F, 0.17F, 0.04F, 0, 0.14F);
+                tex("white");
+                color(0x70f0ff);
+                at(0.29F, 0.08F, 0.02F, 0.37F, 0.08F, 0.02F, 0, 0.168F);
+            }
             if (l[8].contains("wings")) for (int s = -1; s <= 1; s += 2) {
                 glPushMatrix();
                 glTranslatef(s * 0.12F, 0.46F, -0.13F);
@@ -1080,6 +1182,50 @@ final class Models {
                 limb(0.3F, 0.34F, 0.02F, 0.6F, 0.05F, 0.015F, -s * 0.14F, 0);
                 glPopMatrix();
             }
+            if (l[8].contains("tar")) { // it has no skin, it only runs down for ever
+                tex("white");
+                for (int i = 0; i < 11; i++) {
+                    double a = i * 0.571;
+                    float x = (float) Math.sin(a) * 0.21F, z = (float) Math.cos(a) * 0.15F, y = 0.56F - (i * 7 % 5) * 0.05F, run = 0.25F + (i * 5 % 7) * 0.06F;
+                    color(i % 4 == 0 ? 0x1c2814 : 0x070a06);
+                    at(y - run, 0.05F, 0.05F, y, 0.09F, 0.08F, x, z);
+                }
+                color(0x040604);
+                at(0.46F, 0.5F, 0.34F, 0.66F, 0.24F, 0.22F, 0, -0.03F);
+                color(0xff9020); // an ember somewhere inside
+                at(0.24F, 0.05F, 0.02F, 0.3F, 0.08F, 0.02F, 0.03F, 0.125F);
+            }
+            if (l[8].contains("quills")) for (int i = 0; i < 9; i++) { // stakes that have grown through the back
+                glPushMatrix();
+                glTranslatef((i % 3 - 1) * 0.13F, 0.18F + i / 3 * 0.17F, -0.1F);
+                glRotatef(-62 + i / 3 * 13, 1, 0, 0);
+                glRotatef((i % 3 - 1) * -24, 0, 0, 1);
+                tex("bark");
+                color(0x9a8468);
+                limb(0, 0.05F, 0.05F, 0.36F + i * 5 % 4 * 0.09F, 0.008F, 0.008F, 0, 0);
+                glPopMatrix();
+            }
+            if (l[8].contains("chestmaw")) {
+                tex("white");
+                color(0x240406);
+                at(0.06F, 0.12F, 0.03F, 0.46F, 0.15F, 0.03F, 0, 0.115F);
+                tex("bone");
+                color(0xe8dcb8);
+                for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 6; i++) {
+                    glPushMatrix();
+                    glTranslatef(s * 0.085F, 0.09F + i * 0.065F, 0.135F);
+                    glRotatef(s * 78, 0, 0, 1);
+                    limb(0, 0.035F, 0.03F, 0.085F, 0.006F, 0.006F, 0, 0.012F);
+                    glPopMatrix();
+                }
+                tex("flesh"); // a second head that did not want to
+                color(0xb08878);
+                at(0.5F, 0.15F, 0.15F, 0.72F, 0.13F, 0.14F, 0.23F, 0.03F);
+                color(0x100404);
+                at(0.62F, 0.03F, 0.01F, 0.65F, 0.03F, 0.01F, 0.2F, 0.105F);
+                at(0.62F, 0.03F, 0.01F, 0.65F, 0.03F, 0.01F, 0.26F, 0.105F);
+                at(0.54F, 0.06F, 0.01F, 0.58F, 0.04F, 0.01F, 0.23F, 0.108F);
+            }
             if (l[8].contains("tail")) {
                 tex("cloth");
                 color(0xa07868);
@@ -1090,6 +1236,26 @@ final class Models {
                 glPopMatrix();
             }
         });
+        if (l[8].contains("limbs")) for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 3; k++) { // arms of other people out of the back, never still
+            boolean pale = k == 1;
+            float w2 = (float) Math.sin(t * (1.3 + k * 0.37) + k * 2 + s) * (p.down() ? 0 : 9);
+            glPushMatrix();
+            glTranslatef(s * 0.13F, 0.2F + k * 0.15F, -0.12F);
+            glRotatef(s * (52 + k * 8) + w2, 0, 1, 0);
+            glRotatef(-58 + k * 26 + w2, 1, 0, 0);
+            part("weaver.arm" + k, () -> {
+                tex("flesh");
+                color(pale ? 0xc0a090 : 0x9a6a60);
+                limb(0, 0.09F, 0.09F, 0.42F, 0.06F, 0.06F, 0, 0);
+                glTranslatef(0, 0.42F, 0);
+                glRotatef(96, 1, 0, 0);
+                limb(0, 0.06F, 0.06F, 0.46F, 0.035F, 0.035F, 0, 0);
+                tex("bone");
+                color(0xd8c8a0);
+                limb(0.46F, 0.03F, 0.03F, 0.74F, 0.004F, 0.004F, 0, 0.05F);
+            });
+            glPopMatrix();
+        }
         if (!coat[0].equals("-")) {
             // the skirt of the coat is hung from the waist and swings with the steps
             float len = Float.parseFloat(coat[0]);
@@ -1142,17 +1308,21 @@ final class Models {
             glTranslatef(0, -0.32F, 0.02F);
             boolean shooting = p.anim.equals("shoot") && t - p.animStart < 0.6F;
             if (dressed(p)) {
-                if (!right && (wears(p, "ring") || wears(p, "watch"))) {
-                    boolean ring = wears(p, "ring");
-                    part("on.hand" + ring, () -> {
+                int rings = 0;
+                String worn = "";
+                for (String s2 : p.look.split(",")) for (String r2 : RINGS) if (s2.equals(r2) || s2.startsWith(r2 + ".")) if (rings++ == (right ? 1 : 0)) worn = r2;
+                boolean ring = !worn.isEmpty();
+                String on = worn;
+                if (ring || !right && wears(p, "watch")) {
+                    part("on.hand" + on, () -> {
                         tex("white");
-                        color(0xe0b840);
+                        color(on.equals("bonering") ? 0xe0d4b8 : on.equals("nut") ? 0x8a8a92 : on.equals("signet") ? 0xb8b8c0 : 0xe0b840);
                         if (ring) limb(-0.01F, 0.075F, 0.125F, 0.012F, 0.075F, 0.125F, 0, -0.01F);
                         else limb(0.09F, 0.105F, 0.115F, 0.13F, 0.105F, 0.115F, 0, -0.02F);
                     });
                 }
-                if (right && !p.sit && !held.isEmpty()) weapon(held);
-                if (!right && !p.sit && !second.isEmpty()) weapon(second);
+                if (right && !p.sit && !held.isEmpty()) weapon(p.rig(held));
+                if (!right && !p.sit && !second.isEmpty()) weapon(p.rig(second));
             } else if (right && (p.flags & 32) != 0 && !claws && (shooting || !l[8].contains("bat") && !l[8].contains("cane"))) part("gun", () -> {
                 tex("leather");
                 color(0x4a4a54);
@@ -1366,6 +1536,7 @@ final class Models {
     }
 
     private static void head(String[] l) {
+        round = 0.13F;
         int skin = hex(l[2]);
         tex("skin");
         color(skin);
@@ -1474,7 +1645,60 @@ final class Models {
                 break;
             default:
         }
-        if (l[8].contains("cowl") || l[8].contains("hood")) {
+        if (l[8].contains("gasmask")) {
+            boolean chief = l[0].equals("swatlead");
+            tex("metal");
+            color(chief ? 0xd8d4ca : 0x20242a);
+            limb(0.13F, 0.27F, 0.3F, 0.27F, 0.27F, 0.29F, 0, -0.01F);
+            limb(0.27F, 0.27F, 0.29F, 0.36F, 0.15F, 0.17F, 0, -0.01F);
+            tex("leather");
+            color(0x16181a);
+            limb(0, 0.15F, 0.25F, 0.16F, 0.21F, 0.26F, 0, 0.005F);
+            for (int s = -1; s <= 1; s += 2) {
+                glPushMatrix();
+                glTranslatef(s * 0.075F, 0, 0.13F);
+                tex("metal");
+                color(0x5a6048);
+                limb(0, 0.07F, 0.09F, 0.075F, 0.07F, 0.09F, 0, 0);
+                glTranslatef(-s * 0.025F, 0, 0.004F);
+                tex("white");
+                color(0xff5028);
+                limb(0.105F, 0.065F, 0.02F, 0.15F, 0.065F, 0.02F, 0, 0);
+                glPopMatrix();
+            }
+        }
+        if (l[8].contains("visor")) {
+            boolean bare = l[8].contains("halo");
+            tex("metal");
+            if (!bare) {
+                color(l[0].equals("hitmark") ? 0x59616b : 0xdfe5ea);
+                limb(-0.01F, 0.19F, 0.24F, 0.14F, 0.25F, 0.28F, 0, 0);
+                limb(0.14F, 0.25F, 0.28F, 0.3F, 0.24F, 0.27F, 0, 0);
+                limb(0.3F, 0.24F, 0.27F, 0.36F, 0.13F, 0.15F, 0, 0);
+            }
+            tex("white");
+            color(0x0a1418);
+            limb(0.1F, bare ? 0.2F : 0.24F, bare ? 0.25F : 0.29F, 0.18F, bare ? 0.2F : 0.24F, bare ? 0.25F : 0.29F, 0, 0.002F);
+            color(0x80f4ff);
+            limb(0.13F, bare ? 0.19F : 0.2F, bare ? 0.255F : 0.297F, 0.15F, bare ? 0.19F : 0.2F, bare ? 0.255F : 0.297F, 0, 0.003F);
+            if (bare) for (int i = 0; i < 12; i++) { // what they do not notice themselves
+                double a = i * Math.PI / 6;
+                glPushMatrix();
+                glTranslatef((float) Math.sin(a) * 0.2F, 0.42F, (float) Math.cos(a) * 0.2F);
+                limb(0, 0.05F, 0.05F, 0.015F, 0.05F, 0.05F, 0, 0);
+                glPopMatrix();
+            }
+        }
+        if (l[8].contains("hoodup")) { // the face stays free
+            tex("cloth");
+            color(hex(l[4].split(" ")[1]));
+            limb(0.18F, 0.25F, 0.27F, 0.31F, 0.19F, 0.2F, 0, -0.02F);
+            glPushMatrix();
+            glTranslatef(0, 0, -0.1F);
+            limb(-0.08F, 0.28F, 0.16F, 0.22F, 0.25F, 0.14F, 0, 0);
+            glPopMatrix();
+            for (int q = -1; q <= 1; q += 2) at(-0.04F, 0.04F, 0.2F, 0.24F, 0.035F, 0.22F, q * 0.115F, -0.01F);
+        } else if (l[8].contains("cowl") || l[8].contains("hood")) {
             boolean up = l[8].contains("cowl");
             tex("cloth");
             color(up ? 0x3a2430 : 0x57553c);
@@ -1497,6 +1721,55 @@ final class Models {
                 glPopMatrix();
             }
         }
+    }
+
+    /** Four screws, a gun and a red eye that does not blink. */
+    private static void screws(Puppet p, float t) {
+        glPushMatrix();
+        glTranslatef(0, p.down() ? 0.14F : 1.75F + (float) Math.sin(t * 2.1 + p.id) * 0.1F, 0);
+        glRotatef(p.down() ? 24 : p.moving * 14, 1, 0, p.down() ? 0.6F : 0);
+        part("quad.body", () -> {
+            tex("metal");
+            color(0x2c3036);
+            limb(-0.08F, 0.26F, 0.4F, 0.06F, 0.34F, 0.5F, 0, 0);
+            limb(0.06F, 0.34F, 0.5F, 0.12F, 0.18F, 0.26F, 0, 0);
+            color(0x7a8088);
+            for (int i = 0; i < 4; i++) {
+                glPushMatrix();
+                glRotatef(45 + i * 90, 0, 1, 0);
+                glTranslatef(0, 0.03F, 0.3F);
+                glRotatef(90, 1, 0, 0);
+                limb(-0.2F, 0.05F, 0.05F, 0.26F, 0.035F, 0.035F, 0, 0);
+                glPopMatrix();
+            }
+            color(0x16181c); // the barrel
+            glPushMatrix();
+            glTranslatef(0, -0.13F, 0.1F);
+            limb(-0.03F, 0.09F, 0.24F, 0.05F, 0.09F, 0.24F, 0, 0);
+            glRotatef(90, 1, 0, 0);
+            limb(0, 0.045F, 0.045F, 0.34F, 0.035F, 0.035F, 0, 0);
+            glPopMatrix();
+            tex("white");
+            color(0xb81818);
+            at(0.122F, 0.03F, 0.14F, 0.126F, 0.03F, 0.14F, 0, 0);
+            at(0.122F, 0.09F, 0.03F, 0.126F, 0.09F, 0.03F, 0, 0.03F);
+        });
+        for (int i = 0; i < 4; i++) {
+            glPushMatrix();
+            glRotatef(45 + i * 90, 0, 1, 0);
+            glTranslatef(0, 0.07F, 0.54F);
+            glRotatef(p.down() ? i * 40 : t * 1900 % 360 * (i % 2 == 0 ? 1 : -1), 0, 1, 0);
+            tex("white");
+            color(0x50565e);
+            limb(0, 0.5F, 0.035F, 0.012F, 0.5F, 0.035F, 0, 0);
+            glPopMatrix();
+        }
+        uni("emit", p.down() ? 0 : 1);
+        tex("white");
+        color(p.down() ? 0x300808 : 0xff2818);
+        at(-0.03F, 0.08F, 0.03F, 0.04F, 0.08F, 0.03F, 0, 0.25F);
+        uni("emit", 0);
+        glPopMatrix();
     }
 
     private static void deer(Puppet p, float t) {
@@ -1542,13 +1815,13 @@ final class Models {
 
     // ---------------------------------------------------------------- things
 
-    private static void b(String tex, int color, double x, double y, double z, double w, double h, double d) {
+    static void b(String tex, int color, double x, double y, double z, double w, double h, double d) {
         tex(tex);
         color(color);
         box((float) (x - w / 2), (float) y, (float) (z - d / 2), (float) (x + w / 2), (float) (y + h), (float) (z + d / 2));
     }
 
-    private static void t(String tex, int color, double x, double z, int n, double r0, double r1, double y0, double y1) {
+    static void t(String tex, int color, double x, double z, int n, double r0, double r1, double y0, double y1) {
         tex(tex);
         color(color);
         glPushMatrix();
@@ -1570,22 +1843,25 @@ final class Models {
 
     /** Glowing thing. The uniform cannot live in a display list, so bright parts are drawn as a second list. */
     static void prop(String type, int seed, boolean glow) {
-        part("prop." + type + (type.equals("deadtree") || type.equals("tomb") || type.equals("skyline") || type.equals("bush") ? seed % 4 : "") + glow, () -> build(type, new Random(seed % 4 * 77L + type.hashCode()), glow));
+        if (Street.varied(type)) {
+            int n = seed % Street.KINDS;
+            part("prop." + type + n + glow, () -> Street.build(type, n, new Random(n * 77L + type.hashCode()), glow));
+            return;
+        }
+        part("prop." + type + (type.equals("deadtree") || type.equals("stake") || type.equals("tomb") || type.equals("skyline") || type.equals("bush") ? seed % 4 : "") + glow, () -> build(type, new Random(seed % 4 * 77L + type.hashCode()), glow));
     }
 
     private static final int W = 0xffffff;
 
+    /** The next thing drawn is water. */
+    static boolean wet;
+
     private static void build(String type, Random r, boolean glow) {
+        if (Street.build(type, 0, r, glow)) return;
         if (glow) {
             switch (type) {
-                case "car":
-                    for (int s = -1; s <= 1; s += 2) {
-                        b("white", 0xfff0c0, s * 0.62, 0.55, 2.02, 0.34, 0.14, 0.06);
-                        b("white", 0xd01818, s * 0.62, 0.6, -2.02, 0.34, 0.12, 0.06);
-                    }
-                    break;
                 case "lamp":
-                    b("white", 0xffd890, 0, 3.72, 0.7, 0.3, 0.08, 0.5);
+                    b("white", 0xffe2a8, 0, 3.7, 0.78, 0.22, 0.05, 0.42);
                     break;
                 case "candles":
                     for (int i = 0; i < 5; i++) t("white", 0xffc860, (i - 2) * 0.16, i % 2 * 0.1, 4, 0.025, 0, 1.24 + i % 3 * 0.1, 1.38 + i % 3 * 0.1);
@@ -1689,15 +1965,6 @@ final class Models {
             return;
         }
         switch (type) {
-            case "car":
-                b("leather", 0x5a1a20, 0, 0.32, 0, 1.7, 0.5, 4);
-                tex("leather");
-                color(0x481418);
-                limb(0.82F, 1.6F, 2.4F, 1.35F, 1.2F, 1.5F, 0, -0.1F);
-                b("white", 0x1a2430, 0, 0.9, -0.1, 1.5, 0.34, 1.95);
-                for (int i = 0; i < 4; i++) b("leather", 0x18181c, i % 2 == 0 ? -0.78 : 0.78, 0, i < 2 ? 1.3 : -1.3, 0.24, 0.62, 0.62);
-                b("metal", 0xb0b0b8, 0, 0.34, 2.02, 1.7, 0.14, 0.08);
-                break;
             case "dumpster":
                 b("metal", 0x6a9a78, 0, 0.12, 0, 1.7, 0.95, 1);
                 b("metal", 0x48604e, 0, 1.07, -0.05, 1.76, 0.08, 1.1);
@@ -1727,8 +1994,10 @@ final class Models {
                 t("metal", 0x503028, 0, 0, 7, 0.35, 0.35, 0.44, 0.52);
                 break;
             case "lamp":
-                t("metal", 0x606068, 0, 0, 5, 0.12, 0.06, 0, 3.8);
-                b("metal", 0x606068, 0, 3.8, 0.4, 0.1, 0.1, 1);
+                t("metal", 0x4c4c54, 0, 0, 8, 0.15, 0.13, 0, 0.5);
+                t("metal", 0x4c4c54, 0, 0, 8, 0.08, 0.05, 0.5, 3.86);
+                b("metal", 0x4c4c54, 0, 3.84, 0.32, 0.07, 0.07, 0.72);
+                b("metal", 0x3c3c44, 0, 3.75, 0.78, 0.32, 0.12, 0.56);
                 break;
             case "hydrant":
                 t("metal", 0xe04030, 0, 0, 6, 0.16, 0.13, 0, 0.6);
@@ -1738,19 +2007,6 @@ final class Models {
                 for (int i = 0; i < 4; i++) b("metal", 0xa02828, i % 2 == 0 ? -0.45 : 0.45, 0, i < 2 ? -0.45 : 0.45, 0.09, 2.2, 0.09);
                 b("metal", 0xa02828, 0, 2.17, 0, 1, 0.16, 1);
                 b("leather", 0x2a2a30, 0, 1, -0.36, 0.34, 0.5, 0.14);
-                break;
-            case "puddle":
-                tex("water");
-                color(0xc0d0ff);
-                glBegin(GL_POLYGON);
-                glNormal3f(0, 1, 0);
-                for (int i = 0; i < 9; i++) {
-                    double a = i * Math.PI * 2 / 9;
-                    float d = 0.9F + r.nextFloat() * 0.8F;
-                    glTexCoord2f((float) Math.sin(a) * d, (float) Math.cos(a) * d);
-                    glVertex3f((float) Math.sin(a) * d * 1.3F, 0.03F, (float) Math.cos(a) * d);
-                }
-                glEnd();
                 break;
             case "sign_velvet":
                 b("metal", 0x30202a, 0, 2.85, 0, 3.8, 1.2, 0.12);
@@ -2422,6 +2678,109 @@ final class Models {
                 t("white", 0x060508, 0, 0, 11, 1.2, 1.1, 0.002, 0.024);
                 spill(0);
                 break;
+            case "stake": { // he was brought here alive
+                int[] cloth = { 0x4a4650, 0x6a3028, 0x3a4a5a, 0x8a8478 };
+                int c = cloth[r.nextInt(4)];
+                float tilt = r.nextInt(16) - 8, head = 26 + r.nextInt(40), high = 1.15F + r.nextFloat() * 0.5F;
+                tex("bark");
+                color(0x8a7458);
+                glPushMatrix();
+                glRotatef(tilt * 0.4F, 0, 0, 1);
+                limb(-0.5F, 0.17F, 0.17F, high + 0.55F, 0.12F, 0.12F, 0, 0);
+                glTranslatef(0, high, 0);
+                tex("white");
+                color(0x3a0608); // what has run down
+                limb(-0.7F, 0.13F, 0.18F, 0.05F, 0.16F, 0.21F, 0, 0);
+                glRotatef(tilt, 0, 0, 1);
+                glRotatef(10, 1, 0, 0);
+                tex("cloth");
+                color(c);
+                limb(0, 0.32F, 0.22F, 0.56F, 0.42F, 0.24F, 0, -0.03F);
+                color(0x26242c);
+                for (int s = -1; s <= 1; s += 2) {
+                    glPushMatrix();
+                    glTranslatef(s * 0.11F, 0.04F, 0);
+                    glRotatef(s * (6 + r.nextInt(12)), 0, 0, 1);
+                    glRotatef(r.nextInt(24) - 6, 1, 0, 0);
+                    limb(0, 0.17F, 0.18F, -0.8F, 0.1F, 0.11F, 0, 0);
+                    tex("skin");
+                    color(0xa09a88);
+                    limb(-0.8F, 0.09F, 0.1F, -0.88F, 0.08F, 0.2F, 0, 0.05F);
+                    tex("cloth");
+                    glPopMatrix();
+                }
+                for (int s = -1; s <= 1; s += 2) {
+                    glPushMatrix();
+                    glTranslatef(s * 0.24F, 0.5F, -0.02F);
+                    glRotatef(s * (12 + r.nextInt(26)), 0, 0, 1);
+                    glRotatef(-r.nextInt(30), 1, 0, 0);
+                    color(c);
+                    limb(0, 0.12F, 0.12F, -0.34F, 0.1F, 0.1F, 0, 0);
+                    tex("skin");
+                    color(0xa09a88);
+                    limb(-0.34F, 0.08F, 0.08F, -0.7F, 0.06F, 0.07F, 0, 0);
+                    tex("cloth");
+                    glPopMatrix();
+                }
+                tex("bark");
+                color(0x5a2a20);
+                limb(0.4F, 0.1F, 0.1F, 0.98F, 0.012F, 0.012F, 0.05F, 0.1F); // and out again
+                glTranslatef(0, 0.58F, -0.03F);
+                glRotatef(-head, 1, 0, 0);
+                tex("skin");
+                color(0xaaa490);
+                limb(0, 0.1F, 0.1F, 0.08F, 0.12F, 0.13F, 0, 0);
+                limb(0.06F, 0.15F, 0.17F, 0.3F, 0.17F, 0.2F, 0, 0);
+                tex("white");
+                color(0x0c0406);
+                at(0.09F, 0.07F, 0.02F, 0.15F, 0.08F, 0.02F, 0, 0.09F);
+                at(0.2F, 0.03F, 0.02F, 0.23F, 0.03F, 0.02F, -0.04F, 0.095F);
+                at(0.2F, 0.03F, 0.02F, 0.23F, 0.03F, 0.02F, 0.04F, 0.095F);
+                glPopMatrix();
+                spill(4);
+                t("white", 0x24060a, 0.1, 0.05, 9, 0.55, 0.45, 0.002, 0.02);
+                spill(0);
+                break;
+            }
+            case "spire":
+                tex("stone");
+                color(0x343c2c);
+                limb(-0.4F, 2.2F, 1.8F, 3, 1.3F, 1.1F, 0.3F, 0);
+                glPushMatrix();
+                glTranslatef(0.3F, 3, 0);
+                limb(0, 1.3F, 1.1F, 3.4F, 0.12F, 0.12F, -0.9F, 0.3F);
+                glPopMatrix();
+                for (int i = 0; i < 6; i++) b("white", 0x050705, Math.sin(i) * 0.7, -0.3, Math.cos(i) * 0.6, 0.12, 1 + r.nextDouble() * 2.4, 0.12);
+                break;
+            case "oilring": { // a ring of oil, and nobody pours it
+                spill(4);
+                tex("white");
+                for (int ring = 0; ring < 2; ring++) {
+                    color(ring == 0 ? 0x050705 : 0x18220f);
+                    double in = ring == 0 ? 5.6 : 6.15, wide = ring == 0 ? 1.9 : 0.35;
+                    glBegin(GL_QUADS);
+                    glNormal3f(0, 1, 0);
+                    for (int i = 0; i < 72; i++) {
+                        double a = i * Math.PI / 36, e = (i + 1) * Math.PI / 36, w1 = wide + Math.sin(i * 1.7) * wide * 0.16, w2 = wide + Math.sin((i + 1) * 1.7) * wide * 0.16;
+                        if (i == 71) w2 = wide;
+                        double[][] q = { { a, in }, { a, in + w1 }, { e, in + w2 }, { e, in } };
+                        for (double[] v : q) {
+                            glTexCoord2f(0, 0);
+                            glVertex3f((float) (Math.sin(v[0]) * v[1]), 0.022F + ring * 0.006F, (float) (Math.cos(v[0]) * v[1]));
+                        }
+                    }
+                    glEnd();
+                }
+                spill(0);
+                break;
+            }
+            case "fallen": // somebody has left in a hurry
+                glPushMatrix();
+                glTranslatef(0, 0.3F, 0);
+                glRotatef(-92, 1, 0, 0);
+                build("chair", r, glow);
+                glPopMatrix();
+                break;
             case "slick": // oil that has found its way
                 spill(4);
                 for (int i = 0; i < 5; i++) t("white", 0x050407, (i - 2) * 0.5 + r.nextDouble() * 0.2, r.nextDouble() * 0.7 - 0.35, 9, 0.35 + r.nextDouble() * 0.3, 0.3, 0.002, 0.02 + i * 0.002);
@@ -2570,6 +2929,10 @@ final class Models {
                 return new float[] { 0.62F, -0.12F };
             case "pier":
                 return new float[] { 1.45F, 0.05F };
+            case "den":
+                return new float[] { -1.45F, 0.15F };
+            case "bridge":
+                return new float[] { 0.2F, -0.7F };
             case "refuge":
                 return new float[] { -0.75F, -0.02F };
             default:
@@ -2588,7 +2951,8 @@ final class Models {
             }
             ups.put(f, up);
             tex(f.tex);
-            color(W);
+            boolean wetted = s.rain && " asphalt sidewalk concrete planks gravel stone roof helipad ".contains(" " + f.tex + " ") && (f.x1 - f.x0) * (f.z1 - f.z0) > (f.tex.equals("asphalt") || f.tex.equals("sidewalk") ? 0 : 150);
+            glColor4f(1, 1, 1, wetted ? 0.45F : 1);
             glBegin(GL_QUADS);
             flat(f.x0, f.z0, f.x1, f.z1, f.h0 + up, f.h1 + up, f.alongX, f.x1 - f.x0 > 70);
             glEnd();

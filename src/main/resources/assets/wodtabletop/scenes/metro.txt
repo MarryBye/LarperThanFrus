@@ -474,3 +474,43 @@ civs 2 62 40 84 58
 civs 4 20 11 51 23
 alt kira 72 41 180
 alt broker 47 57 180
+prop chair 12.82 30 86.03 
+prop chair 23.62 44.86 188.32 
+prop chair 21.34 42.25 80.17 
+prop chair 30.18 37.62 170.04 
+prop chair 29.16 38.64 -82.77 
+prop chair 27.76 40.74 103.12 
+prop chair 25.72 40.74 -76.24 
+prop tipped 6.58 22.21 134.09 
+prop trash 5.84 13.05 325.33 
+prop litter 9.59 21.67 198.06 1.19
+prop litter 8.44 15.07 301.49 1.44
+prop litter 7.45 11.43 171.39 1.32
+prop mud 32.39 48.14 12.24 0.88
+prop mud 67.52 37.24 43.83 0.84
+prop mud 38.55 5.23 96.78 1.29
+prop mud 85.05 39.6 44.81 0.81
+prop mud 73.71 53.09 196.29 1.32
+prop mud 30.68 55.04 268.43 1.27
+prop mud 45.74 5.56 331.21 1.28
+prop mud 80.76 42.51 93.82 1.3
+prop mud 68.42 21.99 342.6 1.4
+prop tuft 23.98 9.58 174.47 1.41
+prop tuft 42.99 49.14 320.19 1.04
+prop tuft 51.1 48.99 32.47 0.95
+prop tuft 85.43 55.57 299.52 1.12
+prop tuft 18.76 7.18 99.93 1.18
+prop tuft 51.87 47.34 287.76 1.3
+prop tuft 8.19 41.02 307.89 1.09
+prop tuft 72.08 34.71 239.6 1.35
+prop tuft 85.72 40.88 67.61 1.17
+prop tuft 8.2 42.33 125.77 0.85
+prop tuft 75.15 4.73 324.23 1.17
+prop tuft 85.46 57.46 36.61 1.09
+prop tuft 26.24 4.71 281.71 0.98
+prop tuft 47.81 48.62 285.07 1.22
+prop tuft 85.83 47.65 343.46 1.38
+prop tuft 9.39 47.46 57.49 0.75
+prop tuft 19.93 49.05 334.06 1.17
+prop tuft 44.74 48.69 257.45 1.04
+prop tuft 34.85 36.01 88.76 1.09

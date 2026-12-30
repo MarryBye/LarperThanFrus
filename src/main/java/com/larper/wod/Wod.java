@@ -44,14 +44,21 @@ public class Wod {
     public static Proxy proxy;
 
     public static int dim = 78;
-    public static boolean voice = true;
+    /** How much light the table gets: 3 everything, 0 the plain picture. */
+    public static int light = 3;
+    /** Loudness in per cent: the storyteller and the others who speak, music, weather, everything else. */
+    public static final int[] VOLUME = { 100, 100, 100, 100, 100 };
+    private static final String[] VOLUMES = { "volumeVoice", "volumeMusic", "volumeWeather", "volumeSounds", "volumeSteps" };
+    private static Configuration config;
     public static SimpleNetworkWrapper net;
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent e) {
         Configuration c = new Configuration(e.getSuggestedConfigurationFile());
         dim = c.getInt("dimensionId", "general", 78, -1000, 1000, "Dimension and provider id of the table");
-        voice = c.getBoolean("voice", "client", true, "Voice of the storyteller (speech engine of the system)");
+        for (int i = 0; i < VOLUME.length; i++) VOLUME[i] = c.getInt(VOLUMES[i], "client", 100, 0, 100, "Loudness at the table, per cent");
+        light = c.getInt("light", "client", 3, 0, 3, "Light at the table: 3 everything, 2 without mirrors, 1 shadows only, 0 plain");
+        config = c;
         if (c.hasChanged()) c.save();
         DimensionManager.registerProviderType(dim, Nowhere.class, false);
         DimensionManager.registerDimension(dim, dim);
@@ -62,6 +69,16 @@ public class Wod {
         FMLCommonHandler.instance()
             .bus()
             .register(Host.INSTANCE);
+    }
+
+    /** The sound is as the player left it, next time too. */
+    public static void keepSound() {
+        if (config == null) return;
+        for (int i = 0; i < VOLUME.length; i++) config.get("client", VOLUMES[i], 100)
+            .set(VOLUME[i]);
+        config.get("client", "light", 3)
+            .set(light);
+        config.save();
     }
 
     @Mod.EventHandler
