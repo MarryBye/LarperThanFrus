@@ -25,6 +25,9 @@ public final class Hero extends Sheet {
     /** Grown in fights: experience, gifts not chosen yet. */
     public int xp, points;
     public final List<Gear> bag = new ArrayList<>();
+    /** The body he drinks from, and for how long. */
+    Actor sip;
+    int sipT;
     /** The body whose pockets are open. */
     Actor loot;
     /** The trader whose goods lie before him, and since when. */

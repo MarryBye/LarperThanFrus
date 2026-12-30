@@ -144,7 +144,7 @@ S.cast = {
   rnd2_scout: { s: '8 3 4 3 3 0 1 undead', talk: 'scout', again: 'scout2', look: 'Кожаная куртка, алая «А» на рукаве. Она тебя ждала.' },
   broker: { s: '10 3 3 1 5 0 2 undead', talk: 'broker', again: 'broker2', look: 'Крысолов. Лицо как расплавленная свеча, глаза умные.' },
   rnd1_child: { s: '5 1 4 1 4 0 1 undead', talk: 'agatha', again: 'agatha2', look: 'Слепая Агата. Слышит, как ты думаешь.' },
-  rnd2_courier: { s: '7 3 4 2 2 0 1 undead', talk: 'courier', again: 'courier2', look: 'Курьер Анархов. Прячет сумку за спину.' },
+  rnd2_courier: { s: '7 3 4 2 2 0 1 undead', talk: 'courier', again: 'courier', look: 'Курьер Анархов. Прячет сумку за спину.' },
   rnd1_hermit: { s: '10 2 3 3 5 0 2 undead', talk: 'hermit', again: 'hermit2', look: 'Старик в рясе из мешковины. Луна в его глазах полная, хотя сегодня новолуние.' },
   deer1: { s: '3 1 4 1 1 0 0', look: 'Олень замер. Его сердце бьётся медленно и сладко.' }, deer2: { s: '3 1 4 1 1 0 0', look: 'Тёплый. Живой. Близко.' }, deer3: { s: '3 1 4 1 1 0 0', look: 'Он чует тебя, но не бежит.' },
   doctor: { s: '4 1 2 2 4 0 0', talk: 'doctor', again: 'doctor2', look: 'Доктор Вейс. Руки чистые, совесть нет.' },

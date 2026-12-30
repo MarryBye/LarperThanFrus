@@ -58,6 +58,9 @@ public final class Actor {
     }
     /** A mortal who has seen too much and runs to tell it. */
     public boolean panic;
+    /** What a witness will tell: 1 a crime of men, 2 what no man can do. One who has been calmed sees nothing any more and goes home. */
+    int saw;
+    boolean calmed;
     /** Had done nothing to the party when it began. */
     boolean folk;
     /** He walks at the side of this one. */
@@ -116,7 +119,7 @@ public final class Actor {
 
     JsonArray pack() {
         JsonArray a = new JsonArray();
-        int f = (down ? 1 : 0) | (sneak ? 2 : 0) | (claws ? 4 : 0) | (path.isEmpty() ? 0 : 8) | (cover ? 16 : 0) | (gun && !beast ? 32 : 0) | (human ? 64 : 0) | (panic ? 128 : 0) | (bare() ? 0 : 256) | (beast ? 512 : 0) | (starved() && hero == null && !beast ? 1024 : 0) | ((hero == null && scared > 0 || sheet.has("fear")) && !beast ? 2048 : 0) | (sitting ? 4096 : 0) | (rising ? 8192 : 0) | (bleeding ? 16384 : 0) | (chief ? 32768 : 0);
+        int f = (down ? 1 : 0) | (sneak ? 2 : 0) | (claws ? 4 : 0) | (path.isEmpty() ? 0 : 8) | (cover ? 16 : 0) | (gun && !beast ? 32 : 0) | (human ? 64 : 0) | (panic && saw > 0 ? 128 : 0) | (bare() ? 0 : 256) | (beast ? 512 : 0) | (starved() && hero == null && !beast ? 1024 : 0) | ((hero == null && scared > 0 || sheet.has("fear")) && !beast ? 2048 : 0) | (sitting ? 4096 : 0) | (rising ? 8192 : 0) | (bleeding ? 16384 : 0) | (chief ? 32768 : 0);
         a.add(new JsonPrimitive(id));
         a.add(new JsonPrimitive(model));
         a.add(new JsonPrimitive(name));
@@ -131,7 +134,7 @@ public final class Actor {
         a.add(new JsonPrimitive(key == null ? "" : key));
         a.add(new JsonPrimitive(hero == null ? look : hero.look()));
         a.add(new JsonPrimitive(hero == null ? magic : ""));
-        a.add(new JsonPrimitive(side == ENEMY && !down ? Math.min(100, Math.round(notice * 20) * 5) : 0));
+        a.add(new JsonPrimitive((side == ENEMY || hero != null) && !down ? Math.min(100, Math.round(notice * 20) * 5) : 0));
         return a;
     }
 }

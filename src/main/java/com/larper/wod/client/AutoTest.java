@@ -725,6 +725,19 @@ public class AutoTest {
             if (s == 1040) bye(0);
             return;
         }
+        if (first == 9) { // the police, a witness and a drink from the dead
+            if (s == 90) jump("station");
+            if (s == 130) Audio.hush();
+            if (s == 140) jump("cops");
+            if (s == 146) for (Puppet p : PUPPETS.values()) if (p.hero >= 0) go(p.x, p.z - 1, 9, 10);
+            if (s == 170) shoot("97_cops");
+            if (s == 170) check("he drinks", PUPPETS.values().stream().anyMatch(p -> p.hero >= 0 && p.notice > 0));
+            if (s == 170) check("the crime is shown", i(state, "crime") == 3);
+            if (s == 200) shoot("97_drink");
+            if (s == 260) check("he has drunk", PUPPETS.values().stream().noneMatch(p -> p.hero >= 0 && p.notice > 0));
+            if (s == 270) bye(0);
+            return;
+        }
         if (first == 8) { // eyes that do not sleep, the empty street, the price of the marks
             Scene.Cam eye = Stage.shown == null || Stage.shown.cams.isEmpty() ? null : Stage.shown.cams.get(0);
             if (s == 90) jump("station");

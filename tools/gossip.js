@@ -3,7 +3,7 @@
 module.exports = S => {
   const who = {}, all = (k, l) => l.split(' ').forEach(m => who[m] = k);
   all('folk', 'civ1 civ2 civ3 civ4 civ5 civ6 civ7 civ8 civ9 civ10 civ11 civ12 civ13 civ14 civ15 civ16 dancer punk photo granny conductor');
-  all('vamp', 'lady court archon hound sheriff seneschal merc renard'); all('anarch', 'anarch scout baron wagner'); all('guard', 'guard bouncer'); all('cop', 'police swat'); all('inq', 'inquisitor sister luka templar');
+  all('vamp', 'lady court archon hound sheriff seneschal merc renard'); all('anarch', 'anarch scout baron wagner'); all('guard', 'guard bouncer'); all('cop', 'police police2 police3 swat'); all('inq', 'inquisitor sister luka templar');
   all('ghoul', 'ratghoul risen starved'); all('cult', 'cultist'); all('med', 'orderly surgeon doctor'); all('gray', 'agent trooper overseer');
   const talk = {
     'folk folk': [

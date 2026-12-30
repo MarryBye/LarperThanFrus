@@ -29,6 +29,9 @@ public final class Post {
     /** Only those who are named stay. */
     static void alone(Session s, String... keep) { s.actors.removeIf(a -> a.hero == null && !Arrays.asList(keep).contains(a.key)); s.later.clear(); }
 
+    static Actor by(Session s, Hero h, double x, double z) { float[] p = s.free(h.actor.x + x, h.actor.z + z, null); Actor c = s.spawn("civ" + (800 + s.actors.size()), "civ1", "Прохожий", p[0], p[1], 0); c.still = true; return c; }
+    static Actor kill(Session s, Hero h, String how) { Actor c = by(s, h, 1, 0); c.folk = true; s.blow = how; s.damage(c, 99, h.actor); s.blow = ""; return c; }
+
     public static void main(String[] x) {
         for (int seed = 1; seed < 9; seed++) {
             // he speaks first, then again and again, then he has had enough
@@ -61,23 +64,45 @@ public final class Post {
         for (String place : "club metro forest clinic station opera pavilion flat morgue refuge aurora crypt".split(" ")) for (int seed = 1; seed < 4; seed++) {
             Session s = at(place, seed, 2); Hero h = hero(s); s.actors.removeIf(a -> a.hero == null && !Session.innocent(a)); s.later.clear(); s.masq = 0;
             Actor w = null; for (Actor a : s.actors) if (Session.innocent(a)) { w = a; break; } if (w == null) continue;
-            Actor keep = w; s.actors.removeIf(a -> a.hero == null && a != keep); double x0 = w.x, z0 = w.z; w.panic = true; w.still = w.sitting = false; int i = 0; double lx = 0, lz = 0;
+            Actor keep = w; s.actors.removeIf(a -> a.hero == null && a != keep); double x0 = w.x, z0 = w.z; w.panic = true; w.saw = 2; w.still = w.sitting = false; int i = 0; double lx = 0, lz = 0;
             for (; i < 20 * 120 && s.actors.contains(w); i++) { h.actor.hidden = true; s.later.clear(); lx = w.x; lz = w.z; run(s, 1); if (s.masq > 0 && s.actors.contains(w)) check(false, place + ": a mark before he is away"); }
             if (s.actors.contains(w)) { stay++; b.append(" ").append(place).append(" ").append((int) w.x).append("/").append((int) w.z); continue; }
             ran++; far += i; check(s.masq == 1, place + ": a witness costs " + s.masq);
             check(lx < 0 || lz < 0 || lx > s.scene.w || lz > s.scene.d || Math.hypot(lx - s.scene.spawnX, lz - s.scene.spawnZ) < 2, place + ": he was gone at " + (int) lx + " " + (int) lz);
         }
         check(ran > 20 && stay < 4, "witnesses who find no way out:" + b);
-        // murder: in the street one mark, in a room none
-        int open = 0, shut = 0;
-        for (String place : "club station flat morgue opera".split(" ")) for (int seed = 1; seed < 4; seed++) for (int k = 0; k < 60; k++) {
-            Session s = k == 0 || true ? at(place, seed, 2) : null; Random r = new Random(k * 31 + seed); double px = r.nextDouble() * s.scene.w, pz = r.nextDouble() * s.scene.d; if (!s.scene.walkable(px, pz)) continue; if (k > 12) break;
-            Hero h = hero(s); alone(s); s.scene.cams.clear(); s.masq = 0; boolean street = s.street(px, pz);
-            h.actor.x = px; h.actor.z = pz; float[] p = s.free(px + 1, pz, null); street = s.street(p[0], p[1]); Actor c = s.spawn("civ778", "civ1", "Прохожий", p[0], p[1], 0); s.hostile(c); s.damage(c, 99, h.actor);
-            check(s.masq == (street ? 1 : 0), place + ": murder " + (street ? "in the street" : "behind walls") + " costs " + s.masq); if (street) open++; else shut++;
+        // murder: three are forgiven, every one after them costs a mark
+        int calm = 0, called = 0;
+        for (String place : "club station flat opera".split(" ")) for (int seed = 1; seed < 5; seed++) {
+            Session s = at(place, seed, 2); Hero h = hero(s); alone(s); s.scene.cams.clear(); s.masq = 0;
+            for (int k = 1; k < 6; k++) { Actor c = kill(s, h, "blunt"); check(s.masq == Math.max(0, k - 3) && s.crime == 0, place + ": murder " + k + " costs " + s.masq + ", crime " + s.crime); s.actors.remove(c); }
+            // one looks on: a bat is a matter for the police, claws are not
+            for (String how : new String[] { "blunt", "claw" }) {
+                s = at(place, seed, 2); h = hero(s); alone(s); s.scene.cams.clear(); s.masq = 0; s.crime = 0; Actor w = by(s, h, 2.5, 0); kill(s, h, how);
+                boolean plain = how.equals("blunt"); check(w.panic && w.saw == (plain ? 1 : 2), place + ": " + how + " seen as " + w.saw);
+                if (seed % 2 == 0) { // calmed next to the bodies: he goes and never turns round again
+                    s.soothe(w); boolean again = false; for (int i = 0; i < 20 * 90 && s.actors.contains(w); i++) { h.actor.hidden = true; s.later.clear(); run(s, 1); again |= w.panic; }
+                    check(!again && !s.actors.contains(w) && s.masq + s.crime == 0, place + ": the calmed one, again " + again + " here " + s.actors.contains(w) + " marks " + s.masq + "/" + s.crime); calm++; continue;
+                }
+                s.told(w); check(s.masq == (plain ? 0 : 1) && s.crime == (plain ? 1 : 0), place + ": " + how + " told " + s.masq + "/" + s.crime);
+                if (!plain) continue;
+                s.actors.removeIf(a -> a.hero == null); int n = 0; for (int i = 0; i < 20 * 50 && n == 0; i++) { run(s, 1); for (Actor a : s.actors) if (a.kind.startsWith("police")) n++; }
+                check(n == 2, place + ": the patrol at 1 is " + n); if (n > 0) called++;
+                s.fight = null; s.go(place.equals("club") ? "flat" : "club"); alone(s); for (int i = 0; i < 20 * 60; i++) { run(s, 1); for (Actor a : s.actors) if (a.kind.startsWith("police")) n = 99; } check(s.crime == 0 && n < 99, place + ": the police follows, crime " + s.crime);
+            }
+            // a brawl frightens and is forgotten
+            s = at(place, seed, 2); h = hero(s); alone(s); s.scene.cams.clear(); Actor w = by(s, h, 2.5, 0); s.seen(h.actor, "драку", 11); check(w.panic && w.saw == 0, place + ": a brawl"); run(s, 100); check(!w.panic && s.masq + s.crime == 0, place + ": a brawl is remembered");
+            // blood from the dead takes its time
+            s = at(place, seed, 2); h = hero(s); alone(s); s.scene.cams.clear(); Actor c = kill(s, h, "blunt"); h.hunger = 5; h.actor.hp = 1; h.sip = c; for (int i = 0; i < 60; i++) s.tick(); boolean soon = h.hunger < 5; for (int i = 0; i < 20; i++) s.tick();
+            check(!soon && h.hunger == 2 && h.actor.hp > 4 && h.sip == null, place + ": a drink, hunger " + h.hunger + " hp " + h.actor.hp); w = by(s, h, 2, 0); run(s, 45); check(w.panic && w.saw == 2, place + ": the dry body is seen as " + w.saw);
         }
-        check(open > 5 && shut > 5, "streets " + open + " rooms " + shut);
-        System.out.println("GAME posts: witnesses gone " + ran + " in " + far / Math.max(1, ran) / 20 + " s, stayed " + stay + b + "; murder in the street " + open + ", behind walls " + shut + "; wrong " + bad);
+        { // a camera and a plain murder: once
+            Session s = at("station", 3, 2); Hero h = hero(s); alone(s); s.masq = 0; Scene.Cam cam = s.scene.cams.get(0); int most = 0;
+            for (int i = 0; i < 900; i++) { double t = Math.toRadians(cam.yaw + (i / 35 % 5 - 2) * 14), r = 1.5 + i / 7 % 5 * .7; h.actor.path.clear(); h.actor.x = cam.x + Math.sin(t) * r; h.actor.z = cam.z + Math.cos(t) * r; s.filmed(h.actor, 1); s.later.clear(); s.fight = null; s.tick(); most = Math.max(most, s.crime); }
+            check(most == 1 && s.masq == 0, "the camera and a murder: " + most + "/" + s.masq); s.tape(true); check(s.crime == 0, "wiped, crime " + s.crime);
+        }
+        check(calm > 8 && called > 4, "calmed " + calm + " patrols " + called);
+        System.out.println("GAME posts: witnesses gone " + ran + " in " + far / Math.max(1, ran) / 20 + " s, stayed " + stay + b + "; calmed " + calm + ", patrols " + called + "; wrong " + bad);
         if (bad > 0) System.exit(1);
     }
 }

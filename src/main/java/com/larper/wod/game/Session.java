@@ -71,7 +71,6 @@ public final class Session {
     private final JsonArray route = new JsonArray();
     /** For the bots: nobody looks at the figures, so they are not sent. */
     public static boolean blind;
-    private int leaks;
     /** Guards who talk before they strike: the tick at which a group loses patience (0 = it does not wait) and how often it has warned; groups that were talked round. */
     private final Map<String, int[]> watch = new java.util.HashMap<>();
     private final Set<String> passed = new HashSet<>();
@@ -312,6 +311,9 @@ public final class Session {
                     r = false;
                     for (Hero q : heroes.values()) r |= q.items.contains(v);
                     break;
+                case "cash":
+                    r = h != null && h.cash >= Integer.parseInt(v);
+                    break;
                 case "disc":
                     r = h != null && h.disc();
                     break;
@@ -397,6 +399,9 @@ public final class Session {
                         give(q, v);
                         if (v.equals("flash")) openFlash(q);
                     }
+                    break;
+                case "pay":
+                    if (h != null) h.cash = Math.max(0, h.cash - Integer.parseInt(v));
                     break;
                 case "take":
                     if (h != null) h.items.remove(v);
@@ -487,18 +492,20 @@ public final class Session {
                 case "hush": // the witness believes it was nothing
                     if (h != null && h.partner != null) {
                         for (Actor q : actors) if (q == h.partner || q.panic && !q.down && q.dist(h.partner) < 7) { // whoever stands near believes it as well
-                            q.panic = q.flee = false;
-                            q.path.clear();
+                            soothe(q);
                         }
                         flags.add("hushed");
-                        note(h, "Свидетель успокоился. Маскарад цел.");
+                        note(h, "Свидетель успокоился и уходит домой.");
                     }
                     break;
                 case "away": // somebody walks home and forgets
                     if (h != null && h.partner != null) away(h, h.partner);
                     break;
                 case "panic":
-                    if (h != null && h.partner != null) h.partner.panic = true;
+                    if (h != null && h.partner != null) {
+                        h.partner.saw = 2;
+                        h.partner.panic = true;
+                    }
                     break;
                 case "pass":
                     if (h != null && h.partner != null && watch.containsKey(h.partner.group)) {
@@ -580,12 +587,82 @@ public final class Session {
         dirty = true;
     }
 
-    /** One who has seen it and got away beyond the edge of the place costs one mark. */
+    /** What the police of men know, 0 to 5. No end of the night in it: only patrols, one man more for every point. */
+    int crime;
+    /** Something has been reported in this place; when the next patrol comes; the cameras have a plain murder; how many people of the street have been killed here. */
+    private boolean hot, crimed;
+    private int copsAt, slain;
+
+    void crime(int n) {
+        if (doom || wombTurn > 0 || held != null) return;
+        crime = Math.max(0, Math.min(5, crime + n));
+        dirty = true;
+        if (n < 1) return;
+        noisy = true;
+        if (!hot) copsAt = ticks + 20 * (20 + rnd.nextInt(15));
+        hot = true;
+        fx("k", "sound", "s", "breach");
+        log("Вас ищет полиция. Криминал " + crime + "/5.");
+    }
+
+    /** While they stay where it has happened, a new patrol comes when the last one is gone. */
+    private void patrol() {
+        if (!hot || crime < 1 || ticks < copsAt || fight != null || mission != null || wombTurn > 0 || held != null || doom) return;
+        for (Actor a : actors) if (a.hunts && !a.down && a.kind.startsWith("police")) return;
+        int was = actors.size();
+        raid(crime + 1, "police", "", 15);
+        if (actors.size() == was) raid(crime + 1, "police", "", 8);
+        boolean came = actors.size() > was;
+        if (came) log("Сирена. Наряд полиции: " + (crime + 1) + ".");
+        copsAt = ticks + (came ? 20 * (110 + rnd.nextInt(60)) : 60);
+    }
+
+    /** Remembers nothing, sees nothing more and goes home. */
+    void soothe(Actor a) {
+        a.panic = a.flee = false;
+        a.calmed = true;
+        a.saw = 0;
+        a.path.clear();
+        a.rest = 40;
+        if (a.key == null || !a.key.startsWith("civ")) return;
+        a.still = a.sitting = false;
+        a.mate = null;
+        a.rest = 0;
+        double[] to = null;
+        for (double[] g : rim()) if (to == null || a.dist(g[0], g[1]) < a.dist(to[0], to[1])) to = g;
+        a.path.addAll(scene.path(a.x, a.z, to[0], to[1]));
+        a.flee = !a.path.isEmpty();
+    }
+
+    /** Drinks from a dead body: it takes time, and whoever comes by sees it. */
+    private void sip(Hero h) {
+        Actor a = h.actor, b = h.sip;
+        if (b == null) return;
+        if (a == null || a.down || a.beast || fight != null || !a.path.isEmpty() || h.node != null || !actors.contains(b) || a.dist(b) > 3) {
+            h.sip = null;
+            if (a != null) a.notice = 0;
+            return;
+        }
+        h.sipT++;
+        a.notice = Math.min(1, h.sipT / 70F);
+        if (h.sipT % 25 == 1) anim(a, "feed");
+        if (h.sipT % 10 == 1) seen(a, "как пьют кровь из тела", 9);
+        if (h.sipT < 70) return;
+        h.sip = null;
+        a.notice = 0;
+        used.add("drained:" + b.id);
+        bitten.add(b);
+        hunger(h, -3);
+        damage(a, -Math.max(5, a.max * 3 / 10), null);
+        note(h, "Выпито до дна. Голод -3, раны затянулись. Тело лучше спрятать.");
+    }
+
+    /** One who has seen it and got away beyond the edge of the place costs one mark: of the Masquerade, or of the police if it was a crime of men. */
     void told(Actor a) {
         actors.remove(a);
-        log("Свидетель ушёл: " + a.name + " всё расскажет.");
-        leaks++;
-        masq(1);
+        log("Свидетель ушёл: " + a.name + (a.saw == 1 ? " звонит в полицию." : " всё расскажет."));
+        if (a.saw == 1) crime(1);
+        else masq(1);
     }
 
     /** What is under the feet there. */
@@ -660,11 +737,18 @@ public final class Session {
         return scene != null && !scene.cams.isEmpty() && mission == null && wombTurn == 0 && held == null && pc != 1;
     }
 
-    void filmed(Actor by) {
-        if (taped || doom || !watched() || by.down) return;
+    void filmed(Actor by, int what) {
+        if (what < 1 || (what > 1 ? taped : crimed) || doom || !watched() || by.down) return;
         boolean on = false;
         for (Scene.Cam c : scene.cams) on |= scene.films(c, ticks, by.x, by.z);
         if (!on) return;
+        if (what == 1) { // once for a place, like the other record
+            crimed = true;
+            log("Камера сняла преступление: " + by.name + ".");
+            crime(1);
+            cams();
+            return;
+        }
         taped = true;
         flags.add("taped");
         tapeCost = pc == 2 ? 2 : Math.max(0, Math.min(2, MASQ - 1 - masq)); // nothing is lost for good while it can still be wiped
@@ -684,6 +768,7 @@ public final class Session {
         if (clean) {
             log(taped ? "Записи стёрты. Камеры слепы." : "Камеры слепы.");
             if (taped) masq(-tapeCost);
+            if (crimed) crime(-1);
         } else {
             log(taped ? "Система заблокирована. Запись уже не стереть." : "Система заблокирована.");
             if (taped) masq(tapeOwed);
@@ -693,7 +778,7 @@ public final class Session {
     }
 
     private void cams() {
-        if (scene != null) all("cams", o("on", watched(), "t", ticks, "red", taped));
+        if (scene != null) all("cams", o("on", watched(), "t", ticks, "red", taped || crimed));
     }
 
     /** What stays behind and is found in the morning. */
@@ -703,18 +788,12 @@ public final class Session {
             masq(tapeOwed);
         }
         tapeOwed = 0;
-        taped = false;
+        taped = crimed = false;
         if (!noisy && masq > 0 && !doom && wombTurn == 0 && !scene.name.equals("street")) {
             log("Вы не оставили следов. В городе о вас говорят чуть тише.");
             masq(-1);
         }
-        boolean dry = false;
-        for (Actor a : bitten) dry |= a.down && actors.contains(a) && street(a.x, a.z);
         bitten.clear();
-        if (dry) {
-            log("Утром найдут тело без крови и с двумя ранками на шее.");
-            masq(1);
-        }
     }
 
     void hunger(Sheet h, int n) {
@@ -773,13 +852,12 @@ public final class Session {
                     deadNames.add(a.model + "|" + a.name);
                 }
                 if (by != null && by.hero != null && !a.model.equals("deer") && wombTurn == 0 && scene != null) {
-                    filmed(by);
-                    if (a.human && (a.folk || a.side == Actor.NEUTRAL || innocent(a))) {
-                        seen(by, "убийство", 12);
-                        if (mission == null && street(a.x, a.z)) {
-                            log("Убийство на открытой улице. К утру о нём будут знать.");
-                            masq(1);
-                        }
+                    boolean power = by.beast || by.claws || !blow.isEmpty() && "claw bite magic".contains(blow);
+                    if (blow.equals("bite") && a.human) bitten.add(a);
+                    if (!a.kind.startsWith("police") || power) seen(by, power ? "убийство не по-людски" : "убийство", 12, power ? 2 : 1);
+                    if (a.human && mission == null && (a.folk || a.side == Actor.NEUTRAL || innocent(a)) && ++slain > 3) {
+                        log("Слишком много трупов для одной ночи. Следствие задаёт вопросы.");
+                        masq(1);
                     }
                 }
                 if ("marcus".equals(a.key)) for (Hero h : heroes.values()) if (h.secret.equals("save")) note(h, "Маркус мёртв. Тайная цель провалена.");
@@ -1557,7 +1635,7 @@ public final class Session {
         String g = "raid" + nextId;
         for (int i = 0; i < n; i++) {
             float[] f = free(at[0], at[1], null);
-            Actor a = foe(type, g, f[0], f[1], 0);
+            Actor a = foe(type.equals("police") ? new String[] { "police", "police2", "police3" }[i % 3] : type, g, f[0], f[1], 0);
             a.hunts = true;
             a.patrolX = at[2];
             a.patrolZ = at[3];
@@ -1971,7 +2049,7 @@ public final class Session {
         int n = c == null ? cast(e) != null && !e.human ? 2 : 0 : Gear.num(c, "veil", 0);
         if (level() > 1 && n > 0 && lured.computeIfAbsent(e.group.isEmpty() ? e.key : e.group, k -> ticks + 20 * 25) < ticks) return false; // the blood hunt does not wait for ever
         if (n == 0 || mission != null || wombTurn > 0 || scene.name.equals("roof") || to.beast || n == 1 && path().equals("blood")) return false;
-        for (Actor a : actors) if (a.hero == null && !a.down && (innocent(a) || "watch".equals(a.key) || a.kind.equals("police") || a.kind.equals("guard")) && a.human && !a.group.equals(e.group.isEmpty() ? "-" : e.group)) for (Actor q : new Actor[] { e, to }) if (a.dist(q) < 10 && scene.sees(a.x, a.z, q.x, q.z)) return true;
+        for (Actor a : actors) if (a.hero == null && !a.down && (innocent(a) || "watch".equals(a.key) || a.kind.startsWith("police") || a.kind.equals("guard")) && a.human && !a.group.equals(e.group.isEmpty() ? "-" : e.group)) for (Actor q : new Actor[] { e, to }) if (a.dist(q) < 10 && scene.sees(a.x, a.z, q.x, q.z)) return true;
         return false;
     }
 
@@ -2020,7 +2098,7 @@ public final class Session {
         }
         double d = seen.dist(e);
         boolean first = e.notice < 0.3F;
-        e.notice += (float) ((d < 2.5 ? 0.12 : 0.055 - 0.0035 * d) * (seen.sneak ? 0.55 : 1) * (e.search > ticks ? 1.6 : 1));
+        e.notice += (float) (0.8 * (d < 2.5 ? 0.12 : 0.055 - 0.0035 * d) * (seen.sneak ? 0.55 : 1) * (e.search > ticks ? 1.6 : 1));
         if (first && e.notice >= 0.3F) { // he stops and looks closer
             e.path.clear();
             e.rest = Math.max(e.rest, 30);
@@ -2133,11 +2211,13 @@ public final class Session {
     private void away(Hero h, Actor a) {
         if (!a.human || a.down || a.hero != null) return;
         if (a.panic) flags.add("hushed");
-        a.panic = a.still = a.sitting = false;
-        a.flee = true;
-        a.rest = 0;
-        a.path.clear();
-        a.path.addAll(scene.path(a.x, a.z, scene.spawnX, scene.spawnZ));
+        soothe(a);
+        if (!a.flee) {
+            a.still = a.sitting = false;
+            a.flee = true;
+            a.rest = 0;
+            a.path.addAll(scene.path(a.x, a.z, scene.spawnX, scene.spawnZ));
+        }
         note(h, a.name + " уходит.");
     }
 
@@ -2155,6 +2235,7 @@ public final class Session {
         if (r.won) away(h, a);
         else {
             note(h, a.name + " смотрит на твои зубы.");
+            a.saw = 2;
             a.panic = true;
         }
     }
@@ -2162,14 +2243,17 @@ public final class Session {
     /** The dead are seen too. */
     private void bodies() {
         for (Actor b : new ArrayList<>(actors)) if (b.down && b.hero == null && !b.model.equals("deer")) for (Actor a : actors) {
-            if (a.down || a.side != Actor.NEUTRAL || a.panic || a.flee || !innocent(a) || a.dist(b) > 7 || !scene.sees(a.x, a.z, b.x, b.z) || !used.add("saw:" + a.key + ":" + b.id)) continue;
-            alarm(a);
-            log(a.name + " находит тело и бежит!");
+            if (a.down || a.side != Actor.NEUTRAL || a.panic || a.flee || a.calmed || !innocent(a) || a.dist(b) > 7 || !scene.sees(a.x, a.z, b.x, b.z) || !used.add("saw:" + a.key + ":" + b.id)) continue;
+            boolean dry = bitten.contains(b);
+            alarm(a, dry ? 2 : 1);
+            log(a.name + (dry ? " находит тело без капли крови и бежит!" : " находит тело и бежит!"));
             return;
         }
     }
 
-    private void alarm(Actor a) {
+    private void alarm(Actor a, int what) {
+        a.saw = Math.max(a.saw, what);
+        if (a.panic) return;
         a.panic = true;
         a.rest = 0;
         a.still = a.sitting = false;
@@ -2393,7 +2477,7 @@ public final class Session {
         if (fight != null || mission != null || wombTurn > 0 || held != null || scene == null || h.actor == null) return;
         Actor by = null;
         for (Actor a : actors) {
-            if (a.hero != null || a.down || a.panic || a.flee || !a.human || a.side != Actor.NEUTRAL || a == ward || "watch posse friend".contains(a.key == null ? "-" : a.key) || a.model.equals("deer") || !innocent(a) && cast(a) == null) continue;
+            if (a.hero != null || a.down || a.panic || a.flee || a.calmed || !a.human || a.side != Actor.NEUTRAL || a == ward || "watch posse friend".contains(a.key == null ? "-" : a.key) || a.model.equals("deer") || !innocent(a) && cast(a) == null) continue;
             boolean busy = false;
             for (Hero q : heroes.values()) busy |= q.partner == a;
             if (!busy && spots(a, h.actor) && (by == null || a.dist(h.actor) < by.dist(h.actor))) by = a;
@@ -2420,7 +2504,7 @@ public final class Session {
         if (was < 6 || rnd.nextInt(3) == 0) {
             log(by.name + " зовёт на помощь.");
             if (Story.ROOT.getAsJsonObject("crowd")
-                .has(scene.name) && !scene.name.equals("forest") && used.add("called:" + scene.name + turn)) later(20 * (10 + rnd.nextInt(10)), () -> comes(many(0), "police", "Сирена. Кто-то всё-таки позвонил.", 12));
+                .has(scene.name) && !scene.name.equals("forest") && used.add("called:" + scene.name + turn)) crime(1);
             else for (Actor e : actors) if (e.side == Actor.ENEMY && !e.down && e.rest < 200 && e.dist(h.actor) < 24) {
                 e.rest = 0;
                 go(e, h.actor.x, h.actor.z);
@@ -2654,20 +2738,25 @@ public final class Session {
 
     /** Something no mortal should see. Whoever has seen it runs to tell the others; the party may still catch and calm him. */
     int seen(Actor by, String what, double far) {
+        return seen(by, what, far, what.equals("драку") || what.equals("стрельбу") ? 0 : 2);
+    }
+
+    /** kind: 0 a brawl, people only hide until it is over; 1 a crime for the police; 2 a breach of the Masquerade. */
+    int seen(Actor by, String what, double far, int kind) {
         if (scene == null || wombTurn > 0 || !phase.equals(SCENE)) return 0;
-        if (by.hero != null && !what.equals("драку") && !what.equals("стрельбу")) filmed(by); // a brawl is nothing for the city, blood and the powers are
+        if (by.hero != null) filmed(by, kind); // a brawl is nothing for the city
         double r = far * (by.hero == null ? 1 : Math.max(0.4, 1 - 0.2 * by.hero.bonus("quiet")));
         int ran = 0;
         Actor shift = null;
         for (Actor a : actors) {
             if ("watch".equals(a.key) && !a.group.isEmpty() && a.side == Actor.NEUTRAL && !a.down && (a.human || what.equals("расправу")) && a.dist(by) <= r && scene.sees(a.x, a.z, by.x, by.z)) shift = a;
-            if (a.side != Actor.NEUTRAL || a.down || a.flee || a.panic || !a.human || !innocent(a)) continue;
+            if (a.side != Actor.NEUTRAL || a.down || a.calmed || (a.panic ? a.saw >= kind : a.flee) || !a.human || !innocent(a)) continue;
             if (a.dist(by) > r || !scene.sees(a.x, a.z, by.x, by.z)) continue;
             boolean busy = false;
             for (Hero h : heroes.values()) busy |= h.partner == a;
             if (busy) continue;
-            alarm(a);
-            if (ran++ == 0) log(a.name + " видит " + what + " и бежит! Догоните и поговорите, пока не поздно.");
+            alarm(a, kind);
+            if (kind > 0 && ran++ == 0) log(a.name + " видит " + what + " и бежит! " + (kind > 1 ? "Это уже Маскарад. Догоните, пока не поздно." : "Догоните, пока не позвонил в полицию."));
         }
         if (ran > 1) log("Свидетелей: " + ran + ".");
         if (shift != null) { // whoever was talked round changes his mind
@@ -3299,7 +3388,13 @@ public final class Session {
             visited.add(place);
             track("p:" + place);
         }
-        leaks = pc = tapeCost = tapeOwed = 0;
+        if (!road && crime > 0) {
+            crime--;
+            log("Полиция потеряла след. Криминал " + crime + "/5.");
+        }
+        hot = crimed = false;
+        slain = 0;
+        pc = tapeCost = tapeOwed = 0;
         taped = found = noisy = false;
         rim = null;
         posts.clear();
@@ -4655,7 +4750,7 @@ public final class Session {
                 }
                 if (a.panic) {
                     a.path.clear();
-                    talk(h, a, "witness");
+                    talk(h, a, a.saw == 1 ? "witness_plain" : "witness");
                     return;
                 }
                 if ("watch".equals(a.key) && a.group.isEmpty()) {
@@ -4724,15 +4819,15 @@ public final class Session {
                 return;
             case "feed":
                 if (a.down && a.human && a.hero == null && !a.model.equals("deer")) { // the blood is still warm
-                    if (!used.add("drained:" + a.id)) {
+                    for (Hero q : heroes.values()) if (q != h && q.sip == a) return;
+                    if (used.contains("drained:" + a.id)) {
                         note(h, "Здесь уже пусто.");
                         return;
                     }
-                    anim(h.actor, "feed");
-                    hunger(h, -1);
-                    seen(h.actor, "клыки", 9);
-                    bitten.add(a);
-                    note(h, "Кровь ещё тёплая. Голод -1.");
+                    h.actor.path.clear();
+                    h.actor.face(a.x, a.z);
+                    h.sip = a;
+                    h.sipT = 0;
                     return;
                 }
                 if (!a.human || a.down || a.side == Actor.HERO || "marcus".equals(a.key)) return;
@@ -4756,9 +4851,13 @@ public final class Session {
                 Roll r = roll(h, h.name, "Охота: Харизма", h.stat(2) + 1, 1);
                 hunger(h, -2);
                 seen(h.actor, "клыки", 9);
-                if (r.won) note(h, "Поцелуй стирает ему память. Голод отступает.");
+                if (r.won) {
+                    note(h, "Поцелуй стирает ему память. Голод отступает.");
+                    soothe(a);
+                }
                 else {
                     note(h, "Он вырывается с криком.");
+                    a.saw = 2;
                     a.panic = true;
                     a.still = false;
                 }
@@ -5108,10 +5207,13 @@ public final class Session {
             return true;
         }
         if (to.panic) flags.add("hushed");
-        to.panic = to.flee = false;
-        to.path.clear();
-        to.rest = 100;
+        soothe(to);
         log(to.name + " моргает и не помнит последнего часа.");
+        if (label.startsWith(Story.str(Story.obj("moves", "madness"), "n"))) for (Actor q : new ArrayList<>(actors)) // the lunatic clouds everybody around
+            if (q != to && !q.down && q.side == Actor.NEUTRAL && q.panic && q.human && q.dist(to) < 6) {
+                soothe(q);
+                log(q.name + " тоже забывает, зачем бежал.");
+            }
         return true;
     }
 
@@ -5177,7 +5279,7 @@ public final class Session {
                 to.path.clear();
                 h.actor.face(to.x, to.z);
                 if (to.panic) {
-                    to.panic = to.flee = false;
+                    soothe(to);
                     flags.add("hushed");
                 }
                 log(h.name + " приказывает: «Замри». " + to.name + " повинуется.");
@@ -5430,11 +5532,12 @@ public final class Session {
             if (ticks % 10 == 0) patience();
             if (ticks % 5 == 0 && stirred && mission == null && wombTurn == 0) posts();
             if (ticks % 20 == 7) bodies();
+            if (ticks % 20 == 17) patrol();
         }
         if (ticks % 4 == 0) mirage();
         if (!scene.cams.isEmpty()) {
             if (ticks % 40 == 0) cams();
-            if (ticks % 5 == 0) for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && (h.actor.beast || h.actor.claws)) filmed(h.actor);
+            if (ticks % 5 == 0) for (Hero h : heroes.values()) if (h.actor != null && !h.actor.down && (h.actor.beast || h.actor.claws)) filmed(h.actor, 2);
         }
         if (fight != null) fight.tick();
         if (scene == null || !ending.isEmpty()) return;
@@ -5460,6 +5563,7 @@ public final class Session {
         }
         for (Hero h : new ArrayList<>(heroes.values())) {
             Actor a = h.actor;
+            sip(h);
             if (a == null || a.down || fight != null && fight.has(a)) continue;
             if (h.clock(1)) {
                 sync(h);
@@ -5482,10 +5586,6 @@ public final class Session {
         }
         for (Actor a : new ArrayList<>(actors)) if (a.panic && !a.down && a.dist(a.patrolX, a.patrolZ) < 1.2 && a.flee) {
             told(a);
-            if (leaks == 1) {
-                if (mission == null && Story.ROOT.getAsJsonObject("crowd")
-                    .has(scene.name) && !scene.name.equals("forest") && rnd.nextInt(2) == 0) later(20 * (15 + rnd.nextInt(20)), () -> comes(many(0), "police", "Сирена. Кто-то всё-таки позвонил.", 12));
-            }
         }
         actors.removeIf(a -> a.flee && !a.panic && a.path.isEmpty() && (fight == null || !fight.has(a)));
         for (Actor a : actors) if (a.hero == null && !a.down && (fight == null || !fight.has(a))) idle(a);
@@ -5579,6 +5679,12 @@ public final class Session {
         if (a.panic) { // to the way out, faster than a walk and slower than a vampire
             for (Hero h : heroes.values()) if (h.partner == a) {
                 a.flee = false;
+                return;
+            }
+            if (a.saw == 0 && fight == null) { // it was only a brawl
+                a.panic = a.flee = false;
+                a.path.clear();
+                a.rest = 60;
                 return;
             }
             if (fight != null) { // while blood is shed they only hide; whoever is left standing has time to look for them
@@ -5759,7 +5865,7 @@ public final class Session {
     }
 
     private JsonObject state(Hero me) {
-        JsonObject s = o("turn", turn, "phase", phase, "scene", scene == null ? "elysium" : scene.name, "masq", masq, "top", MASQ, "turns", TURNS, "me", me.index, "time", ticks);
+        JsonObject s = o("turn", turn, "phase", phase, "scene", scene == null ? "elysium" : scene.name, "masq", masq, "crime", crime, "top", MASQ, "turns", TURNS, "me", me.index, "time", ticks);
         JsonArray l = new JsonArray();
         for (Hero h : heroes.values()) {
             JsonArray it = new JsonArray();
@@ -6169,6 +6275,33 @@ public final class Session {
                 damage(a, 99, h.actor);
                 return;
             }
+            return;
+        }
+        if (to.equals("cops")) { // three officers, a body and somebody who drinks from it
+            Hero h = heroes.values()
+                .iterator()
+                .next();
+            Actor me = h.actor;
+            later.clear();
+            actors.removeIf(a -> a.hero == null);
+            String[] l = { "police", "police2", "police3" };
+            for (int i = 0; i < 3; i++) {
+                float[] p = free(me.x - 2 + i * 2, me.z - 2.5, null);
+                Actor a = foe(l[i], "", p[0], p[1], 0);
+                a.side = Actor.NEUTRAL;
+                a.still = true;
+            }
+            float[] p = free(me.x + 1, me.z, null);
+            Actor b = civ(p[0], p[1], p[0], p[1]);
+            b.down = true;
+            b.hp = 0;
+            crime = 3;
+            hot = false;
+            me.path.clear();
+            me.face(b.x, b.z);
+            h.sip = b;
+            h.sipT = 0;
+            dirty = true;
             return;
         }
         if (to.equals("bite")) {

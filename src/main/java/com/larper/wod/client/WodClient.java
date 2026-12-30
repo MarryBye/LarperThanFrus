@@ -696,7 +696,7 @@ public class WodClient extends Wod.Proxy {
             case "alert":
                 cry("alert", 0.7F, a, around());
                 if (!s(o, "s").isEmpty()) cry(Gfx.RND.nextInt(3) > 0 ? "scream" : "panic", 0.7F, a, throat(p).equals("m") ? 0.84F : 1.04F);
-                if (p != null && "hunter inquisition swat swat_fire trooper agent police guard".contains(p.model)) cry("radio", 0.45F, a, 1);
+                if (p != null && "hunter inquisition swat swat_fire trooper agent police police2 police3 guard".contains(p.model)) cry("radio", 0.45F, a, 1);
                 else if (p != null && (p.model.equals("quad") || p.model.equals("hitmark"))) cry("scan", 0.5F, a, 1);
                 break;
             case "turn":

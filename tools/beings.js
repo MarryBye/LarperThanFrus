@@ -9,6 +9,7 @@ module.exports = S => {
   const old = S.powers, m = (id, art, lv, rouse, v5, o) => { M[id] = Object.assign(M[id] || {}, { art, lv, v5 }, rouse ? { rouse } : {}, o); if (!rouse) delete M[id].rouse; delete M[id].blood; M[id].d = M[id].d.replace(/ (Проверка Пробуждения|Голод \+1)\./g, '') + ['', ' Проверка Пробуждения.', ' Две проверки Пробуждения.'][rouse]; };
   const born = (id, v, glow, o) => Object.assign({ r: 0 }, v, { glow }, o);
   M.celerity = born('celerity', old[0][0], 0); M.crush = born('crush', old[0][1], 0, { cd: 2 }); M.auspex = born('auspex', old[1][0], 1); M.madness = born('madness', old[1][1], 1); M.shape = born('shape', old[2][0], 2); M.dominate = born('dominate', old[3][0], 3); M.terror = born('terror', old[3][1], 3, { cd: 3 });
+  M.madness.d = M.madness.d.replace('забывает, что видел.', 'забывает, что видел, и все свидетели рядом с ним тоже.');
   m('celerity', C, 2, 1, 'Fleetness'); m('crush', P, 1, 0, 'Lethal Body'); m('auspex', A, 1, 0, 'Heightened Senses'); m('madness', D, 2, 1, 'Dementation', { am: O }); m('shape', T, 2, 1, 'Feral Weapons'); m('dominate', D, 1, 0, 'Compel'); m('terror', R, 1, 0, 'Daunt');
   Object.assign(M.terror, { d: 'Присутствие. Враги в 7 шагах бьют хуже, с трёх успехов теряют ход. Вне боя: +2 кубика Харизмы на 3 минуты.' });
   m('blink', C, 3, 1, 'Blink'); m('quicken', C, 4, 1, 'Draught of Elegance'); m('storm', C, 5, 1, 'Lightning Strike');
@@ -79,7 +80,7 @@ module.exports = S => {
     for (const q of (o.like || '').split(' ').filter(Boolean)) if (!(c || '').split(' ').every(z => may(CL[z], q, lv + 1))) bad.push(f + ' ' + c + ' cannot learn ' + q);
   };
   const K = S.foes, boss = (k, x) => HP * S.boss[k].hp * .5, foe = (k, f, c, lv, x) => { if (!K[k]) return bad.push('foe ' + k); sheet(K[k], f, c, lv, S.boss[k] ? Object.assign({ chief: 1, x: boss(k) }, x) : x); };
-  foe('guard', 'mortal', '', 1); foe('police', 'mortal', '', 1); foe('av_father', 'mortal', '', 1); foe('av_hunter', 'mortal', '', 1); foe('av_sister', 'mortal', '', 1);
+  foe('guard', 'mortal', '', 1); foe('police', 'mortal', '', 1); foe('police2', 'mortal', '', 1); foe('police3', 'mortal', '', 1); foe('av_father', 'mortal', '', 1); foe('av_hunter', 'mortal', '', 1); foe('av_sister', 'mortal', '', 1);
   foe('ratghoul', 'ghoul', 'nosferatu', 1); foe('orderly', 'ghoul', 'tzimisce', 1); foe('elders', 'ghoul', 'ventrue', 1);
   foe('hunter', 'inquisition', '', 1); foe('inquisition', 'inquisition', '', 1); foe('swat', 'inquisition', '', 2); foe('swat_fire', 'inquisition', '', 2); foe('swat_lead', 'inquisition', '', 4); foe('slayer', 'inquisition', '', 4); foe('inquisition_boss', 'inquisition', '', 5, { keep: 3 }); foe('inquisition_hand', 'inquisition', '', 4);
   foe('drone', 'technocracy', '', 1); foe('trooper', 'technocracy', '', 1); foe('agent', 'technocracy', '', 4); foe('overseer', 'technocracy', '', 5); foe('hitmark', 'construct', '', 2); foe('quad', 'machine', '', 1);

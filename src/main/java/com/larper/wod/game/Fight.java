@@ -980,7 +980,8 @@ public final class Fight {
         // superficial damage is halved for everybody; claws, fangs and fire are aggravated, and so are blades and bullets for mortals
         String base = held != null ? held.base : "";
         boolean whole = claws || how.equals("feed") || how.equals("claw") || shot && Gear.burns(base) || b.human && (shot || held != null && held.cuts());
-        if (r.messy && a.hero != null) s.seen(a, "расправу", 12);
+        if (r.messy && a.hero != null) s.seen(a, "расправу", 12, a.claws || a.beast || how.equals("feed") ? 2 : 0);
+        if (a.hero != null && how.equals("feed")) s.seen(a, "клыки", 9);
         String kind = claws || how.equals("feed") || how.equals("claw") ? "" : shot && Gear.burns(base) ? "fire" : shot ? "gun" : how.equals("throw") || held != null && held.cuts() ? "blade" : held == null ? "fist" : "blunt";
         int blow = a.beast ? 3 + h.level / 3 : shot ? h.shot() : h.blow(held) + (a.claws ? 2 : 0);
         float skin = Session.through(b, kind);
@@ -1118,7 +1119,7 @@ public final class Fight {
         int fly = 8 + (int) (d * 1.3);
         wait = fly + 24;
         s.fx("k", "toss", "id", a.id, "w", what, "p", prop >= 0, "x", x0, "z", z0, "tx", x, "tz", z, "t", fly, "to", hit && !bomb ? b.id : -1, "s", bomb ? Story.str(o, "kind") : blade != null ? "metal" : Story.str(o, "s"));
-        if (a.hero != null && (st > 4 || bomb && !what.equals("gas"))) s.seen(a, st > 4 ? "силу, которой у людей нет" : "взрыв", 14);
+        if (a.hero != null && (st > 4 || bomb && !what.equals("gas"))) s.seen(a, st > 4 ? "силу, которой у людей нет" : "взрыв", 14, st > 4 ? 2 : 1);
         if (b.side == Actor.NEUTRAL && !a.beast) s.hostile(b);
         add(b);
         final double fx = x, fz = z;

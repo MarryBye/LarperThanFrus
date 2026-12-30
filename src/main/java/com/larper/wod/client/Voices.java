@@ -30,7 +30,7 @@ final class Voices {
         for (int i = 0; i < ALL.length; i++) NAMES[i] = (String) ALL[i][0];
     }
 
-    private static final List<String> LADIES = Arrays.asList("lady", "dancer", "scout", "sister", "midwife", "nun", "civ2", "conductor", "director", "kira", "thirsty", "civ6", "civ9", "civ10", "civ12", "civ14", "child", "granny", "avenger3");
+    private static final List<String> LADIES = Arrays.asList("lady", "dancer", "scout", "sister", "midwife", "nun", "civ2", "conductor", "director", "kira", "thirsty", "civ6", "civ9", "civ10", "civ12", "civ14", "child", "granny", "avenger3", "police3");
 
     private Voices() {}
 

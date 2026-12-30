@@ -842,7 +842,15 @@ public class WodScreen extends GuiScreen {
             rect(x + i * 11, y + 3, 8, small.line - 7, i < m ? RED : 0xFF201418);
             Gfx.frame(x + i * 11, y + 3, 8, small.line - 7, 0xFF5A3A3C);
         }
-        area(18, y, x + 100, small.line, "Маскарад " + m + " из " + i(state, "top") + "|Каждый свидетель, который убежал за край локации, это одна отметка. Убийство на открытой улице тоже одна. Кровь, когти и Дисциплины на камере: две. 1-4: вас ищут смертные мстители. 5-7: кровавая охота, архонты и любой мертвец города. 8-9: штурмовая группа Инквизиции. 10: Технократия, и назад дороги нет. До десятой отметки можно откупиться и замести следы.", null);
+        area(18, y, x + 100, small.line, "Маскарад " + m + " из " + i(state, "top") + "|Свидетель увидел клыки, когти, Дисциплину или выпитое тело и убежал за край локации: одна отметка. То же на камере: две. Больше трёх убитых прохожих в одном месте: по одной за каждого. 1-4: вас ищут смертные мстители. 5-7: кровавая охота, архонты и любой мертвец города. 8-9: штурмовая группа Инквизиции. 10: Технократия, и назад дороги нет. До десятой отметки можно откупиться и замести следы.", null);
+        float cx = x + i(state, "top") * 11 + 16, cb = cx + small.width("Криминал") + 6;
+        int cr = i(state, "crime");
+        small.draw("Криминал", cx, y, DIM);
+        for (int i = 0; i < 5; i++) {
+            rect(cb + i * 11, y + 3, 8, small.line - 7, i < cr ? 0xFF4070D0 : 0xFF141820);
+            Gfx.frame(cb + i * 11, y + 3, 8, small.line - 7, 0xFF3A4A6A);
+        }
+        area(cx, y, cb + 56 - cx, small.line, "Криминал " + cr + " из 5|Обычное убийство, если свидетель ушёл или сняла камера. Пока вы там, где наследили, приезжают наряды: двое и ещё по одному за каждую отметку после первой. В новой локации отметок на одну меньше, и там вас не ищут, пока снова не увидят.", null);
         if (i(state, "kills") + i(state, "spared") > 0) { // the trail of the party
             float is = small.line + 2, y2 = y + small.line + 2;
             String p = s(state, "path"), word = p.equals("blood") ? "Кровавый след" : p.equals("mercy") ? "Чистые руки" : p.equals("none") ? "Следа нет" : "Ни то ни сё";
@@ -1368,6 +1376,12 @@ public class WodScreen extends GuiScreen {
             float[] q = Stage.project(p.x, p.y + (p.down() ? 0.7 : Models.eyeHeight(p) + 0.15), p.z);
             if (q == null || q[2] > 60) continue;
             if ((p.flags & 128) != 0 && !p.down()) normal.mid("! свидетель !", q[0], q[1] - small.line - normal.line, now % 0.8 < 0.5 ? 0xFFFF6040 : 0xFFFFD040);
+            if (p.notice > 0 && p.hero >= 0 && !p.down()) { // drinks
+                float s = normal.line * 1.2F, ey = q[1] - normal.line - s - 6;
+                rect(q[0] - 34, ey - 3, 68, s + 14, 0xB0100808);
+                Icons.draw("blood", q[0] - s / 2, ey, s, 1);
+                bar(q[0] - 30, ey + s + 2, 60, 6, p.notice / 100F, 0xFFC01828);
+            }
             if (p.notice > 0 && p.side == 1 && !p.down() && !fighting) { // an eye that fills up
                 float k = p.notice / 100F, s = normal.line * (1.1F + 0.3F * k), ey = q[1] - normal.line - s - 6;
                 int c = k < 0.5F ? 0xFFE0C060 : k < 0.8F ? 0xFFF08030 : 0xFFFF3020;
